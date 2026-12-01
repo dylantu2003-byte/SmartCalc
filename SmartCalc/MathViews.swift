@@ -138,14 +138,25 @@ struct AnswerCard: View {
     let solution: MathSolution
     var showsProblem = true
 
+    private var answerHasFraction: Bool {
+        solution.answer.items.contains { item in
+            if case .fraction = item { return true }
+            return false
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if showsProblem {
                 MathLine(row: solution.problem, size: 15)
                     .foregroundStyle(.secondary)
             }
-            MathLine(row: solution.answer, size: 24)
-                .foregroundStyle(.orange)
+            // Long answers shrink to fit the screen instead of running off the edge.
+            FitToSize(alignment: .leading) {
+                MathView(row: solution.answer, size: 24)
+                    .foregroundStyle(.orange)
+            }
+            .frame(height: answerHasFraction ? 54 : 32)
             ForEach(solution.notes, id: \.self) { note in
                 Text(note)
                     .font(.footnote)

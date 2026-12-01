@@ -79,6 +79,10 @@ shot 07b-solve-derivative 6 -startPage solve -demoProblem "d/dx x³ − 3x"
 shot 07c-solve-minimum 6 -startPage solve -demoProblem "minimum of x² − 4x + 1"
 shot 07d-solve-cubic 6 -startPage solve -demoProblem "x³ − 6x² + 11x − 6 = 0"
 shot 07e-calculator-integral 6 -startPage calculator -demoKeys "I2x="
+shot 07f-solve-system 6 -startPage solve -demoProblem "2x + y = 5, x − y = 1"
+shot 07g-solve-inequality 6 -startPage solve -demoProblem "x² − 5x + 6 < 0"
+shot 07h-solve-trig 6 -startPage solve -demoProblem "2sin(x) + 1 = 0"
+shot 07i-solve-minimum-fits 6 -startPage solve -demoProblem "minimum of x² − 4x + 1"
 shot 08-ask-tip 6 -startPage ask -demoQuery "15% tip on 84.50 split 3 ways"
 shot 09-tip 6 -startPage tip -tipBill 84.5 -tipPercent 18 -tipPeople 3
 shot 10-history 6 -startPage history

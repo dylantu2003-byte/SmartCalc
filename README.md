@@ -23,7 +23,7 @@ Things you can ask:
 
 Units it knows: length, weight, volume (including cooking measures), speed, time and temperature.
 
-What Solve can do: arithmetic with fractions, powers and roots; equations with x, x², x³ and up to x¹² (exact answers by factoring where possible, otherwise decimals); simplifying; and calculus on polynomials: derivatives (`d/dx x³ − 3x`), integrals (`∫ 2x dx`, `integral of x² from 0 to 3`) and minimums or maximums (`minimum of x² − 4x + 1`). It works with one unknown letter at a time. The calculator's abc keys include **d/dx ∫ min max** for the same problems.
+What Solve can do: arithmetic with fractions, powers and roots; equations with x, x², x³ and up to x¹² (exact answers by factoring where possible, otherwise decimals); simplifying; and calculus on polynomials: derivatives (`d/dx x³ − 3x`), integrals (`∫ 2x dx`, `integral of x² from 0 to 3`) and minimums or maximums (`minimum of x² − 4x + 1`). It also solves two equations with two letters (`2x + y = 5, x − y = 1`), inequalities (`2x + 3 < 11`, `x² − 5x + 6 < 0`, or in words like "is at least") and trig equations in degrees (`sin(x) = 0.5`, `2sin(x) + 1 = 0`). Other problems use one unknown letter at a time. The calculator's abc keys include **d/dx ∫ min max** for the same problems.
 
 The Apple Watch has no camera, so you can't photograph a problem like in Photomath. Writing it with Scribble is the watch equivalent.
 

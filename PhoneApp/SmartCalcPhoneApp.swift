@@ -27,6 +27,10 @@ struct PhoneSolveView: View {
         "∫ 2x dx",
         "integral of x² from 0 to 3",
         "minimum of x² − 4x + 1",
+        "2x + y = 5, x − y = 1",
+        "2x + 3 < 11",
+        "x² − 5x + 6 < 0",
+        "sin(x) = 0.5",
     ]
 
     var body: some View {

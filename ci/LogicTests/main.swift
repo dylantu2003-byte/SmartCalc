@@ -392,6 +392,54 @@ calculator.type("x^3>−8~0=")
 check("keypad x³ − 8 = 0", calculator.solution?.answerText == "x = 2",
       "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
 
+// MARK: Systems, inequalities and trig
+
+let algebra: [(String, String)] = [
+    ("2x + y = 5, x − y = 1", "x = 2, y = 1"),
+    ("x + y = 10 and x − y = 2", "x = 6, y = 4"),
+    ("3a + 2b = 12; a − b = −1", "a = 2, b = 3"),
+    ("y = 2x, x + y = 9", "x = 3, y = 6"),
+    ("x + y = 2, 2x + 2y = 4", "Infinitely many solutions"),
+    ("x + y = 2, x + y = 3", "No solution"),
+    ("2x + 3 < 11", "x < 4"),
+    ("−2x ≥ 6", "x ≤ −3"),
+    ("5 − x > 2", "x < 3"),
+    ("2x + 1 is greater than 7", "x > 3"),
+    ("3x <= 2x + 5", "x ≤ 5"),
+    ("x is at least 4 minus x", "x ≥ 2"),
+    ("x² − 5x + 6 < 0", "2 < x < 3"),
+    ("x² − 4 ≥ 0", "x ≤ −2 or x ≥ 2"),
+    ("x² + 1 > 0", "Every number works"),
+    ("x² + 1 < 0", "No solution"),
+    ("x^2 ≤ 0", "x = 0"),
+    ("x³ − x > 0", "−1 < x < 0 or x > 1"),
+    ("sin(x) = 0.5", "x = 30° or x = 150°"),
+    ("cos x = 0", "x = 90° or x = 270°"),
+    ("2sin(x) + 1 = 0", "x = 210° or x = 330°"),
+    ("tan(x) = 1", "x = 45° or x = 225°"),
+    ("sin(x) = 2", "No solution"),
+]
+for (problem, expected) in algebra {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("solve \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("solve \(problem)", false, "threw \(error)")
+    }
+}
+
+if let system = try? MathSolver.solve("2x + y = 5, x − y = 1") {
+    let explanations = system.steps.map(\.explanation)
+    check("system steps eliminate and substitute",
+          explanations.contains { $0.contains("cancel") } && explanations.contains { $0.hasPrefix("Put x = 2") },
+          "steps: \(explanations)")
+}
+
+if let flip = try? MathSolver.solve("−2x ≥ 6") {
+    check("dividing by a negative explains the flip",
+          flip.steps.contains { $0.explanation.contains("flips the sign") }, "steps: \(flip.steps.map(\.explanation))")
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
