@@ -1,0 +1,482 @@
+import Foundation
+
+// MARK: - Layout for the screen
+
+/// Math laid out for drawing: text, stacked fractions, raised exponents and root signs.
+struct MathRow: Equatable {
+    var items: [MathItem]
+
+    init(_ items: [MathItem] = []) {
+        self.items = items
+    }
+
+    static func text(_ string: String) -> MathRow {
+        MathRow([.text(string)])
+    }
+
+    static func + (lhs: MathRow, rhs: MathRow) -> MathRow {
+        MathRow(lhs.items + rhs.items)
+    }
+
+    /// One-line text version, e.g. "x² − 5x + 6 = 0" or "1/2 + 1/3".
+    var plainText: String {
+        items.map(\.plainText).joined()
+    }
+}
+
+indirect enum MathItem: Equatable {
+    case text(String)
+    case fraction(MathRow, MathRow)
+    case power(MathRow)            // raised; belongs to whatever comes before it
+    case root(MathRow)
+    case placeholder(active: Bool) // an empty box while typing
+    case cursor
+
+    var plainText: String {
+        switch self {
+        case .text(let string):
+            return string
+        case .fraction(let top, let bottom):
+            return MathItem.wrapped(top) + "/" + MathItem.wrapped(bottom)
+        case .power(let exponent):
+            return superscriptText(exponent.plainText) ?? "^" + MathItem.wrapped(exponent)
+        case .root(let inner):
+            return "√" + MathItem.wrapped(inner)
+        case .placeholder:
+            return "□"
+        case .cursor:
+            return ""
+        }
+    }
+
+    private static func wrapped(_ row: MathRow) -> String {
+        let text = row.plainText.trimmingCharacters(in: .whitespaces)
+        let isSimple = !text.isEmpty && text.allSatisfy { $0.isNumber || $0.isLetter || $0 == "." }
+        return isSimple ? text : "(\(text))"
+    }
+}
+
+/// "2" → "²", "−1" → "⁻¹". Nil if the text has anything else in it.
+func superscriptText(_ text: String) -> String? {
+    let map: [Character: Character] = [
+        "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+        "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "−": "⁻", "-": "⁻",
+    ]
+    guard !text.isEmpty else { return nil }
+    var result = ""
+    for character in text {
+        guard let mapped = map[character] else { return nil }
+        result.append(mapped)
+    }
+    return result
+}
+
+// MARK: - Expression tree
+
+/// A math problem as a tree. Fractions written with a bar stay `.fraction`, so they
+/// are drawn stacked; `.group` keeps the user's own brackets.
+indirect enum MathExpr: Equatable {
+    case number(Num)
+    case variable(String)
+    case constant(String)                     // "π" or "e"
+    case add(MathExpr, MathExpr)
+    case subtract(MathExpr, MathExpr)
+    case multiply(MathExpr, MathExpr, implicit: Bool)
+    case divide(MathExpr, MathExpr)           // written with ÷
+    case fraction(MathExpr, MathExpr)         // written stacked
+    case scaledFraction(Int, Int)             // a fraction kept unsimplified on purpose, like 3/6 while adding
+    case power(MathExpr, MathExpr)
+    case root(MathExpr)
+    case negate(MathExpr)
+    case group(MathExpr)                      // brackets
+    case plusMinus(MathExpr, MathExpr)        // a ± b, only for showing the quadratic formula
+
+    var children: [MathExpr] {
+        switch self {
+        case .number, .variable, .constant, .scaledFraction:
+            return []
+        case .add(let a, let b), .subtract(let a, let b), .divide(let a, let b),
+             .fraction(let a, let b), .power(let a, let b), .plusMinus(let a, let b):
+            return [a, b]
+        case .multiply(let a, let b, _):
+            return [a, b]
+        case .root(let a), .negate(let a), .group(let a):
+            return [a]
+        }
+    }
+
+    func withChildren(_ c: [MathExpr]) -> MathExpr {
+        switch self {
+        case .number, .variable, .constant, .scaledFraction: return self
+        case .add: return .add(c[0], c[1])
+        case .subtract: return .subtract(c[0], c[1])
+        case .multiply(_, _, let implicit): return .multiply(c[0], c[1], implicit: implicit)
+        case .divide: return .divide(c[0], c[1])
+        case .fraction: return .fraction(c[0], c[1])
+        case .power: return .power(c[0], c[1])
+        case .plusMinus: return .plusMinus(c[0], c[1])
+        case .root: return .root(c[0])
+        case .negate: return .negate(c[0])
+        case .group: return .group(c[0])
+        }
+    }
+
+    func subexpression(at path: ArraySlice<Int>) -> MathExpr {
+        guard let first = path.first else { return self }
+        return children[first].subexpression(at: path.dropFirst())
+    }
+
+    func replacing(at path: ArraySlice<Int>, with replacement: MathExpr) -> MathExpr {
+        guard let first = path.first else { return replacement }
+        var newChildren = children
+        newChildren[first] = newChildren[first].replacing(at: path.dropFirst(), with: replacement)
+        return withChildren(newChildren)
+    }
+
+    var variables: Set<String> {
+        if case .variable(let name) = self { return [name] }
+        return children.reduce(into: Set<String>()) { $0.formUnion($1.variables) }
+    }
+
+    /// A plain value that needs no more working out.
+    var isValue: Bool {
+        switch self {
+        case .number, .scaledFraction, .constant: return true
+        default: return false
+        }
+    }
+}
+
+// MARK: - Drawing an expression
+
+extension MathExpr {
+    /// How tightly this binds, for deciding where brackets are needed.
+    var precedence: Int {
+        switch self {
+        case .add, .subtract, .plusMinus: return 1
+        case .multiply, .divide: return 2
+        case .negate: return 3
+        case .number(let n):
+            if n.isNegative { return 3 }
+            return n.isExactNonInteger ? 4 : 6
+        case .scaledFraction(let top, _): return top < 0 ? 3 : 4
+        case .fraction: return 4
+        case .power: return 5
+        case .variable, .constant, .group, .root: return 6
+        }
+    }
+
+    var startsWithMinus: Bool {
+        switch self {
+        case .number(let n): return n.isNegative
+        case .scaledFraction(let top, _): return top < 0
+        case .negate: return true
+        case .add(let a, _), .subtract(let a, _), .plusMinus(let a, _), .divide(let a, _): return a.startsWithMinus
+        case .multiply(let a, _, _): return a.startsWithMinus
+        default: return false
+        }
+    }
+
+    /// For showing `a + (−b)` as `a − b`.
+    var withoutLeadingMinus: MathExpr? {
+        switch self {
+        case .number(let n) where n.isNegative: return .number(n.negated)
+        case .scaledFraction(let top, let bottom) where top < 0: return .scaledFraction(-top, bottom)
+        case .negate(let inner): return inner
+        default: return nil
+        }
+    }
+
+    /// Whether this can sit right after a number with no × sign: 2x, 3(x + 1), 4π, 5√2.
+    var canFollowImplicitly: Bool {
+        switch self {
+        case .variable, .constant, .group, .root: return true
+        case .power(let base, _): return base.canFollowImplicitly
+        default: return false
+        }
+    }
+
+    var row: MathRow {
+        switch self {
+        case .number(let n):
+            return MathExpr.row(for: n)
+        case .variable(let name), .constant(let name):
+            return MathRow.text(name)
+        case .scaledFraction(let top, let bottom):
+            let bar = MathItem.fraction(MathRow.text(String(abs(top))), MathRow.text(String(bottom)))
+            let items: [MathItem] = top < 0 ? [.text("−"), bar] : [bar]
+            return MathRow(items)
+        case .add(let a, let b):
+            if let positive = b.withoutLeadingMinus {
+                return a.child(1) + MathRow.text(" − ") + positive.child(2)
+            }
+            return a.child(1) + MathRow.text(" + ") + b.child(2)
+        case .subtract(let a, let b):
+            let right = b.startsWithMinus ? MathExpr.parenthesized(b.row) : b.child(2)
+            return a.child(1) + MathRow.text(" − ") + right
+        case .plusMinus(let a, let b):
+            return a.child(1) + MathRow.text(" ± ") + b.child(2)
+        case .multiply(let a, let b, let implicit):
+            if implicit && b.canFollowImplicitly {
+                return a.child(2) + b.row
+            }
+            let right = b.startsWithMinus ? MathExpr.parenthesized(b.row) : b.child(3)
+            return a.child(2) + MathRow.text(" × ") + right
+        case .divide(let a, let b):
+            let right = b.startsWithMinus ? MathExpr.parenthesized(b.row) : b.child(3)
+            return a.child(2) + MathRow.text(" ÷ ") + right
+        case .fraction(let a, let b):
+            return MathRow([.fraction(a.row, b.row)])
+        case .power(let base, let exponent):
+            return base.child(6) + MathRow([.power(exponent.row)])
+        case .root(let inner):
+            return MathRow([.root(inner.row)])
+        case .negate(let inner):
+            return MathRow.text("−") + inner.child(4)
+        case .group(let inner):
+            return MathExpr.parenthesized(inner.row)
+        }
+    }
+
+    func child(_ minimumPrecedence: Int) -> MathRow {
+        precedence < minimumPrecedence ? MathExpr.parenthesized(row) : row
+    }
+
+    static func parenthesized(_ row: MathRow) -> MathRow {
+        MathRow.text("(") + row + MathRow.text(")")
+    }
+
+    static func row(for number: Num) -> MathRow {
+        switch number {
+        case .exact(let r):
+            if r.isInteger { return MathRow.text(r.plainText) }
+            let bar = MathItem.fraction(MathRow.text(String(abs(r.numerator))), MathRow.text(String(r.denominator)))
+            let items: [MathItem] = r.isNegative ? [.text("−"), bar] : [bar]
+            return MathRow(items)
+        case .approx(let d):
+            return MathRow.text(NumberFormat.display(d))
+        }
+    }
+
+    static func equationRow(_ left: MathExpr, _ right: MathExpr) -> MathRow {
+        left.row + MathRow.text(" = ") + right.row
+    }
+}
+
+// MARK: - Reading problems
+
+/// Reads problems typed, written or built on the keypad, such as "3(x − 2) = 2x + 5",
+/// "x² − 5x + 6", "1/2 + 1/3" or the keypad's "⟦1⟧⁄⟦2⟧ + 2^⟦3⟧".
+///
+/// `a/b` becomes a stacked fraction and binds tighter than × and ÷, so 3/4 ÷ 1/2 means (3/4) ÷ (1/2).
+enum MathParser {
+    enum Token: Equatable {
+        case number(String)
+        case variable(String)
+        case constant(String)
+        case plus, minus, times, divide, slash, fractionBar, caret, root
+        case leftParen, rightParen, boxOpen, boxClose
+        case squared, cubed
+    }
+
+    static func parse(_ text: String) throws -> MathExpr {
+        let tokens = try tokenize(ExpressionEvaluator.autoClosed(text))
+        guard !tokens.isEmpty else { throw CalcError.syntax("Nothing to solve") }
+        var parser = Parser(tokens: tokens)
+        let expression = try parser.expression()
+        guard parser.isAtEnd else { throw CalcError.syntax("Check the problem") }
+        return expression
+    }
+
+    static func tokenize(_ text: String) throws -> [Token] {
+        func isDigit(_ c: Character) -> Bool { c.isASCII && c.isNumber }
+
+        let chars = Array(text)
+        var tokens: [Token] = []
+        var i = 0
+        while i < chars.count {
+            let c = chars[i]
+            if c.isWhitespace {
+                i += 1
+                continue
+            }
+            if isDigit(c) || c == "." {
+                var j = i
+                while j < chars.count && (isDigit(chars[j]) || chars[j] == ".") { j += 1 }
+                tokens.append(.number(String(chars[i..<j])))
+                i = j
+                continue
+            }
+            if c.isLetter && c != "π" {
+                var j = i
+                while j < chars.count && chars[j].isLetter && chars[j] != "π" { j += 1 }
+                let word = String(chars[i..<j]).lowercased()
+                switch word {
+                case "pi": tokens.append(.constant("π"))
+                case "e": tokens.append(.constant("e"))
+                case "sqrt", "root": tokens.append(.root)
+                default:
+                    guard word.count == 1 else { throw CalcError.syntax("I don't know “\(word)”") }
+                    tokens.append(.variable(word))
+                }
+                i = j
+                continue
+            }
+            switch c {
+            case "+": tokens.append(.plus)
+            case "-", "−", "–": tokens.append(.minus)
+            case "*", "×", "·": tokens.append(.times)
+            case "÷": tokens.append(.divide)
+            case "/": tokens.append(.slash)
+            case "⁄": tokens.append(.fractionBar)
+            case "^": tokens.append(.caret)
+            case "√": tokens.append(.root)
+            case "(", "[": tokens.append(.leftParen)
+            case ")", "]": tokens.append(.rightParen)
+            case "⟦": tokens.append(.boxOpen)
+            case "⟧": tokens.append(.boxClose)
+            case "²": tokens.append(.squared)
+            case "³": tokens.append(.cubed)
+            case "π": tokens.append(.constant("π"))
+            default: throw CalcError.syntax("Unexpected “\(c)”")
+            }
+            i += 1
+        }
+        return tokens
+    }
+
+    private struct Parser {
+        let tokens: [Token]
+        var position = 0
+
+        var isAtEnd: Bool { position >= tokens.count }
+        var current: Token? { isAtEnd ? nil : tokens[position] }
+
+        // expression := term (('+' | '−') term)*
+        mutating func expression() throws -> MathExpr {
+            var left = try term()
+            while let token = current, token == .plus || token == .minus {
+                position += 1
+                let right = try term()
+                left = token == .plus ? .add(left, right) : .subtract(left, right)
+            }
+            return left
+        }
+
+        // term := signed (('×' | '÷') signed | implicit fraction)*
+        mutating func term() throws -> MathExpr {
+            var left = try signed()
+            while let token = current {
+                switch token {
+                case .times:
+                    position += 1
+                    let right = try signed()
+                    left = .multiply(left, right, implicit: false)
+                case .divide:
+                    position += 1
+                    let right = try signed()
+                    left = .divide(left, right)
+                case .variable, .constant, .leftParen, .boxOpen, .root:
+                    let right = try fraction()
+                    left = .multiply(left, right, implicit: true)
+                default:
+                    return left
+                }
+            }
+            return left
+        }
+
+        mutating func signed() throws -> MathExpr {
+            if current == .minus {
+                position += 1
+                let inner = try signed()
+                return .negate(inner)
+            }
+            if current == .plus {
+                position += 1
+                return try signed()
+            }
+            return try fraction()
+        }
+
+        // fraction := power ('/' power)*
+        mutating func fraction() throws -> MathExpr {
+            var top = try power()
+            while current == .slash {
+                position += 1
+                let bottom = try power()
+                top = .fraction(top, bottom)
+            }
+            return top
+        }
+
+        // power := postfix ('^' exponent)?
+        mutating func power() throws -> MathExpr {
+            let base = try postfix()
+            guard current == .caret else { return base }
+            position += 1
+            let exponent = try exponentOperand()
+            return .power(base, exponent)
+        }
+
+        mutating func exponentOperand() throws -> MathExpr {
+            if current == .minus {
+                position += 1
+                let inner = try exponentOperand()
+                return .negate(inner)
+            }
+            return try power()
+        }
+
+        // postfix := primary ('²' | '³')*
+        mutating func postfix() throws -> MathExpr {
+            var operand = try primary()
+            while let token = current, token == .squared || token == .cubed {
+                position += 1
+                operand = .power(operand, .number(.integer(token == .squared ? 2 : 3)))
+            }
+            return operand
+        }
+
+        mutating func primary() throws -> MathExpr {
+            guard let token = current else { throw CalcError.syntax("Finish the problem") }
+            position += 1
+            switch token {
+            case .number(let text):
+                guard let value = Rational(decimal: text) else { throw CalcError.syntax("Bad number \(text)") }
+                return .number(.exact(value))
+            case .variable(let name):
+                return .variable(name)
+            case .constant(let name):
+                return .constant(name)
+            case .leftParen:
+                let inner = try expression()
+                guard current == .rightParen else { throw CalcError.syntax("Missing )") }
+                position += 1
+                return .group(inner)
+            case .boxOpen:
+                let top = try boxContents()
+                guard current == .fractionBar else { return top }
+                position += 1
+                guard current == .boxOpen else { throw CalcError.syntax("Fill in the fraction") }
+                position += 1
+                let bottom = try boxContents()
+                return .fraction(top, bottom)
+            case .root:
+                let inner = try (current == .boxOpen || current == .leftParen ? primary() : postfix())
+                if case .group(let contents) = inner { return .root(contents) }
+                return .root(inner)
+            default:
+                throw CalcError.syntax("Check the problem")
+            }
+        }
+
+        /// Reads up to the closing ⟧. The opening ⟦ has already been read.
+        mutating func boxContents() throws -> MathExpr {
+            let inner = try expression()
+            guard current == .boxClose else { throw CalcError.syntax("Check the problem") }
+            position += 1
+            return inner
+        }
+    }
+}

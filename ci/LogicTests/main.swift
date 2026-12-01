@@ -111,40 +111,171 @@ for nonsense in ["banana", "tip", "how many apples in a tree"] {
     check("ask rejects \"\(nonsense)\"", answer == nil, "got \(String(describing: answer))")
 }
 
-// MARK: Keypad
+// MARK: Solver: arithmetic with fractions and powers (exact answers)
+
+let arithmetic: [(String, String)] = [
+    ("1/2 + 1/3", "5/6"),
+    ("1/2 − 3/4", "−1/4"),
+    ("2 + 1/3", "7/3"),
+    ("0.5 + 1/4", "3/4"),
+    ("6/8", "3/4"),
+    ("2 × 3/4", "3/2"),
+    ("3/4 ÷ 1/2", "3/2"),
+    ("(2/3)^2", "4/9"),
+    ("(2/3)² + 2³", "76/9"),
+    ("2^3 + 4×5", "28"),
+    ("2^-1", "1/2"),
+    ("√(9/4)", "3/2"),
+    ("12 × (3 + 4) − 2³", "76"),
+    ("5 − 7", "−2"),
+    ("10 ÷ 4", "5/2"),
+]
+for (problem, expected) in arithmetic {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("solve \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+        check("solve \(problem) shows steps", !solution.steps.isEmpty || !problem.contains(where: { "+−×÷/^√²³".contains($0) }),
+              "no steps")
+    } catch {
+        check("solve \(problem)", false, "threw \(error)")
+    }
+}
+
+if let steps = try? MathSolver.solve("1/2 + 1/3").steps.map(\.explanation) {
+    check("fraction steps explain the common bottom number",
+          steps.contains { $0.contains("same bottom number") } && steps.contains { $0.contains("top numbers") },
+          "steps: \(steps)")
+}
+
+let approximate = try? MathSolver.solve("√2")
+check("√2 is a decimal", approximate?.answerText == "1.414213562", "got \(String(describing: approximate?.answerText))")
+
+// MARK: Solver: equations
+
+let equations: [(String, String)] = [
+    ("2x + 3 = 11", "x = 4"),
+    ("3(x − 2) = 2x + 5", "x = 11"),
+    ("x/4 + 1 = 3", "x = 8"),
+    ("11 = 2x + 3", "x = 4"),
+    ("1/2x + 1/3 = 1", "x = 4/3"),
+    ("5 − x = 2", "x = 3"),
+    ("3y = 7", "y = 7/3"),
+    ("x² − 5x + 6 = 0", "x = 2 or x = 3"),
+    ("x^2 = 9", "x = −3 or x = 3"),
+    ("x² + 2x = 0", "x = −2 or x = 0"),
+    ("2x² + 3x − 2 = 0", "x = −2 or x = 1/2"),
+    ("x² − 4x + 4 = 0", "x = 2"),
+    ("x² + 1 = 0", "No real solution"),
+    ("2x + 1 = 2x + 3", "No solution"),
+    ("x + x = 2x", "Every number works"),
+    ("two x plus three equals eleven", "x = 4"),
+    ("x squared minus 9 equals 0", "x = −3 or x = 3"),
+    ("2 + 2 = 4", "True"),
+]
+for (problem, expected) in equations {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("solve \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("solve \(problem)", false, "threw \(error)")
+    }
+}
+
+if let linear = try? MathSolver.solve("3(x − 2) = 2x + 5") {
+    let explanations = linear.steps.map(\.explanation)
+    check("linear steps expand, move and check",
+          explanations.first == "Expand brackets and combine like terms"
+            && explanations.contains("Subtract 2x from both sides")
+            && explanations.contains("Add 6 to both sides")
+            && (explanations.last ?? "").hasPrefix("Check"),
+          "steps: \(explanations)")
+}
+
+// MARK: Solver: simplifying
+
+let simplifications: [(String, String)] = [
+    ("2x + 3x − 4", "5x − 4"),
+    ("(x + 1)(x − 1)", "x² − 1"),
+    ("(x + 2)²", "x² + 4x + 4"),
+]
+for (problem, expected) in simplifications {
+    let solution = try? MathSolver.solve(problem)
+    check("simplify \(problem)", solution?.answerText == expected, "got \(String(describing: solution?.answerText))")
+}
+
+for bad in ["1/0", "x³ = 8", "2x + 3y = 5", "= 5", "x/x = 1", "hello there"] {
+    let solution = try? MathSolver.solve(bad)
+    check("solve rejects \"\(bad)\"", solution == nil, "got \(String(describing: solution?.answerText))")
+}
+
+// MARK: Keypad with fraction and exponent boxes
 
 let calculator = CalculatorModel()
 
 calculator.type("12×(3+4)=")
-check("keys 12×(3+4)=", calculator.mainText == "84", "shows \(calculator.mainText)")
+check("keys 12×(3+4)=", calculator.solution?.answerText == "84", "got \(String(describing: calculator.solution?.answerText))")
 
 calculator.type("+1=")
-check("keeps going from the answer", calculator.mainText == "85", "shows \(calculator.mainText)")
+check("keeps going from the answer", calculator.solution?.answerText == "85", "got \(String(describing: calculator.solution?.answerText))")
+
+calculator.reset()
+calculator.type("1/2>+1/3>=")
+check("keys 1/2 + 1/3 = 5/6", calculator.solution?.answerText == "5/6", "got \(String(describing: calculator.solution?.answerText))")
+
+calculator.type("+1/6>=")
+check("keeps going from a fraction answer", calculator.solution?.answerText == "1", "got \(String(describing: calculator.solution?.answerText))")
+
+calculator.reset()
+calculator.type("2^3+1=")
+check("+ ends an exponent", calculator.solution?.answerText == "9", "got \(String(describing: calculator.solution?.answerText))")
+
+calculator.reset()
+calculator.type("2^3>+1/2>")
+check("live preview of a fraction sum", calculator.subText == "= 17/2", "shows \(calculator.subText)")
+
+calculator.reset()
+calculator.type("3/")
+check("a/b pulls the number into the top", calculator.row.linearText == "⟦3⟧⁄⟦⟧" && calculator.isInsideBox,
+      "row \(calculator.row.linearText)")
+calculator.type("4=")
+check("= moves out of the box first", !calculator.isInsideBox && calculator.solution == nil, "still inside")
+calculator.type("=")
+check("then = solves", calculator.solution?.answerText == "3/4", "got \(String(describing: calculator.solution?.answerText))")
+
+calculator.reset()
+calculator.type("/>>=")
+check("empty boxes are an error", calculator.errorMessage == "Fill in the empty boxes",
+      "error \(String(describing: calculator.errorMessage))")
 
 calculator.reset()
 calculator.type("5+×")
-check("new operator replaces the old one", calculator.expression == "5×", "expression \(calculator.expression)")
+check("new operator replaces the old one", calculator.row.linearText == "5×", "row \(calculator.row.linearText)")
 
 calculator.reset()
 calculator.type("5×−3=")
-check("minus after × makes a negative", calculator.mainText == "−15", "shows \(calculator.mainText)")
+check("minus after × makes a negative", calculator.solution?.answerText == "−15", "got \(String(describing: calculator.solution?.answerText))")
 
 calculator.reset()
 calculator.type("7=8")
-check("a digit after = starts fresh", calculator.expression == "8", "expression \(calculator.expression)")
+check("a digit after = starts fresh", calculator.row.linearText == "8", "row \(calculator.row.linearText)")
 
 calculator.reset()
 calculator.type("2(3=")
-check("bracket after a number multiplies", calculator.mainText == "6", "shows \(calculator.mainText)")
+check("bracket after a number multiplies", calculator.solution?.answerText == "6", "got \(String(describing: calculator.solution?.answerText))")
 
 calculator.reset()
 calculator.type("1.2.3")
-check("only one decimal point per number", calculator.expression == "1.23", "expression \(calculator.expression)")
+check("only one decimal point per number", calculator.row.linearText == "1.23", "row \(calculator.row.linearText)")
 
 calculator.reset()
-calculator.type("9÷0=")
+calculator.type("9/0>=")
 check("divide by zero shows an error", calculator.errorMessage == "Can't divide by zero",
       "error \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("2^<<")
+check("⌫ removes an empty exponent box", calculator.row.linearText == "" && !calculator.isInsideBox,
+      "row \(calculator.row.linearText)")
 
 // MARK: Result
 

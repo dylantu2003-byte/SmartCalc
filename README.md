@@ -4,11 +4,12 @@ A calculator for Apple Watch that also understands plain-English questions. It's
 
 ## What it does
 
-Swipe up and down, or turn the Digital Crown, to move between four pages:
+Swipe up and down, or turn the Digital Crown, to move between five pages:
 
 | Page | What it does |
 |---|---|
-| **Calculator** | Full expressions with brackets and correct order of operations. A live preview shows the answer as you type. **( )** is one smart bracket key that opens or closes as needed. **fn** swaps the top row for **% √ xʸ π**. |
+| **Calculator** | Works like a school math calculator. **a/b** makes a stacked fraction, and the number you just typed becomes its top. **xʸ** makes a raised exponent. While you're inside a box, **=** turns into **→**, which moves to the next box. Typing **+ − × ÷** also ends an exponent. Answers are exact (1/2 + 1/3 = 5/6, with ≈ 0.8333 underneath), and a live preview shows the answer as you type. **Tap an answer to see the steps.** **fn** swaps the top row for **( ) √ π ÷**. |
+| **Solve** | Write a problem with your finger (Scribble), say it, or type it, for example `3(x − 2) = 2x + 5`, `x² − 5x + 6 = 0`, `1/2 + 1/3` or `(x + 1)(x − 1)`. You get the answer and every step: common bottom numbers, powers written out, moving terms across, factoring, the quadratic formula, and a check at the end. |
 | **Ask** | Tap the field, then speak, scribble or type a question (see the examples below). The answer is saved to History, and you can send it to the calculator. |
 | **Tip** | Tap **Bill** to enter the amount. Then tap the Tip % or People wheel and turn the Crown. It shows the tip, the total and each person's share. |
 | **History** | Your last 100 answers. Tap one to send it to the calculator, swipe left to delete it. |
@@ -21,23 +22,31 @@ Things you can ask:
 - `twelve times seven plus three`, `square root of 144`, `2 to the power of 10`, `half of 250`
 
 Units it knows: length, weight, volume (including cooking measures), speed, time and temperature.
-Calculator notes: `80 + 15%` = 92, as on most calculators. Trig functions use degrees.
+
+What Solve can do: arithmetic with fractions, powers and roots, linear equations, quadratic equations (by factoring or the formula), and simplifying expressions up to x². It works with one unknown letter at a time.
+
+The Apple Watch has no camera, so you can't photograph a problem like in Photomath. Writing it with Scribble is the watch equivalent.
 
 ## Files
 
 If you have [XcodeGen](https://github.com/yonaskolb/XcodeGen) on a Mac (`brew install xcodegen`), running `xcodegen generate` in this folder creates `SmartCalc.xcodeproj` for you. Otherwise, add the files by hand as described below.
 
-All 8 files in the `SmartCalc` folder go into the Xcode project:
+All 13 files in the `SmartCalc` folder go into the Xcode project:
 
 | File | Contents |
 |---|---|
-| `SmartCalcApp.swift` | App entry point and the four-page layout |
-| `CalculatorView.swift` | Keypad and display |
-| `CalculatorModel.swift` | Keypad logic: what each key does |
+| `SmartCalcApp.swift` | App entry point and the five-page layout |
+| `CalculatorView.swift` | Keypad, display and the steps sheet |
+| `CalculatorModel.swift` | Keypad logic, including fraction and exponent boxes and the cursor |
+| `MathViews.swift` | Draws math: stacked fractions, exponents, roots and steps |
+| `SolveView.swift` | The Solve page |
+| `MathSolver.swift` | Step-by-step solving: fractions, powers, linear and quadratic equations |
+| `MathExpr.swift` | Reads problems and lays them out for drawing |
+| `ExactMath.swift` | Exact fractions, so answers stay as 5/6 instead of 0.8333 |
 | `AskView.swift` | The Ask page |
 | `TipView.swift` | The tip splitter and its number pad |
 | `HistoryView.swift` | History page and saved history |
-| `MathEngine.swift` | Expression parser/evaluator and number formatting |
+| `MathEngine.swift` | Decimal expression evaluator (used by Ask) and number formatting |
 | `SmartParser.swift` | Plain-English understanding and unit conversion |
 
 ## Putting it on your watch
@@ -61,7 +70,7 @@ You need a **Mac with Xcode**, an **iPhone paired with the watch**, and an **App
 
 1. In the left sidebar, open the **SmartCalc Watch App** folder.
 2. Delete the two `.swift` files Xcode created there, `ContentView.swift` and the one ending in `App.swift`. Choose **Move to Trash**.
-3. Drag all 8 `.swift` files from this `SmartCalc` folder into that **SmartCalc Watch App** folder in Xcode.
+3. Drag all 13 `.swift` files from this `SmartCalc` folder into that **SmartCalc Watch App** folder in Xcode.
 4. In the dialog that appears, tick **Copy items if needed** and make sure the **SmartCalc Watch App** target is ticked. Then click **Finish**.
 
 ### 3. Try it in the simulator
@@ -122,7 +131,7 @@ Pay-as-you-go doesn't give you admin rights. Xcode and the watchOS simulator are
 
 ### 4. Build and run
 
-Follow steps 1–3 of "Putting it on your watch" above: make the project, add the 8 files, and run it in the Apple Watch simulator. You don't need to sign in to Xcode with your Apple ID for the simulator.
+Follow steps 1–3 of "Putting it on your watch" above: make the project, add the 13 files, and run it in the Apple Watch simulator. You don't need to sign in to Xcode with your Apple ID for the simulator.
 
 If Xcode shows a red error, copy the message: select it and press ⌘C (Windows key + C). Paste it to Claude for a fix.
 

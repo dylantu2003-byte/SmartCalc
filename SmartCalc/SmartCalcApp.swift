@@ -14,18 +14,19 @@ struct SmartCalcApp: App {
     }
 }
 
-/// Four pages; swipe up/down or turn the Digital Crown to move between them.
+/// Five pages; swipe up/down or turn the Digital Crown to move between them.
 struct ContentView: View {
     enum Page: Hashable {
-        case calculator, ask, tip, history
+        case calculator, solve, ask, tip, history
     }
 
     @Environment(CalculatorModel.self) private var calculator
     @State private var page: Page = ContentView.startPage
 
-    /// Launching with `-startPage ask` (or tip / history) opens that page. Used for screenshots.
+    /// Launching with `-startPage solve` (or ask / tip / history) opens that page. Used for screenshots.
     private static var startPage: Page {
         switch UserDefaults.standard.string(forKey: "startPage") {
+        case "solve": return .solve
         case "ask": return .ask
         case "tip": return .tip
         case "history": return .history
@@ -37,6 +38,8 @@ struct ContentView: View {
         TabView(selection: $page) {
             CalculatorView()
                 .tag(Page.calculator)
+            SolveView(onUseResult: useResult)
+                .tag(Page.solve)
             AskView(onUseResult: useResult)
                 .tag(Page.ask)
             TipView()

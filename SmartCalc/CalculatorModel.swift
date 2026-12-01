@@ -4,8 +4,8 @@ import Observation
 /// A key on the calculator keypad.
 enum CalcKey: Hashable {
     case digit(String)
-    case op(String)        // "+", "−", "×", "÷", "^"
-    case dot, paren, percent, sqrt, pi, clear, backspace, equals, fn
+    case op(String)        // "+", "−", "×", "÷"
+    case dot, paren, fraction, power, sqrt, pi, right, clear, backspace, equals, fn
 
     enum Style {
         case number, operation, function, equals
@@ -14,12 +14,14 @@ enum CalcKey: Hashable {
     var label: String {
         switch self {
         case .digit(let digit): return digit
-        case .op(let symbol): return symbol == "^" ? "xʸ" : symbol
+        case .op(let symbol): return symbol
         case .dot: return "."
         case .paren: return "( )"
-        case .percent: return "%"
+        case .fraction: return "a/b"
+        case .power: return "xʸ"
         case .sqrt: return "√"
         case .pi: return "π"
+        case .right: return "→"
         case .clear: return "C"
         case .backspace: return "⌫"
         case .equals: return "="
@@ -33,13 +35,14 @@ enum CalcKey: Hashable {
         case .op("+"): return "plus"
         case .op("−"): return "minus"
         case .op("×"): return "times"
-        case .op("÷"): return "divided by"
-        case .op: return "to the power of"
+        case .op: return "divided by"
         case .dot: return "point"
         case .paren: return "parenthesis"
-        case .percent: return "percent"
+        case .fraction: return "fraction"
+        case .power: return "exponent"
         case .sqrt: return "square root"
         case .pi: return "pi"
+        case .right: return "next box"
         case .clear: return "clear"
         case .backspace: return "delete"
         case .equals: return "equals"
@@ -57,7 +60,150 @@ enum CalcKey: Hashable {
     }
 }
 
-/// The calculator's state: what's typed, the live preview, and the last result.
+// MARK: - What's typed: rows of symbols with boxes for fractions, exponents and roots
+
+struct EditRow: Equatable {
+    var items: [EditItem] = []
+
+    func row(at path: ArraySlice<SlotRef>) -> EditRow? {
+        guard let first = path.first else { return self }
+        guard items.indices.contains(first.item), let child = items[first.item].slot(first.slot) else { return nil }
+        return child.row(at: path.dropFirst())
+    }
+
+    mutating func update(at path: ArraySlice<SlotRef>, _ change: (inout EditRow) -> Void) {
+        guard let first = path.first else {
+            change(&self)
+            return
+        }
+        guard items.indices.contains(first.item), var child = items[first.item].slot(first.slot) else { return }
+        child.update(at: path.dropFirst(), change)
+        items[first.item] = items[first.item].replacingSlot(first.slot, with: child)
+    }
+
+    /// Text for MathParser: a fraction becomes ⟦top⟧⁄⟦bottom⟧, a power ^⟦…⟧ and a root √⟦…⟧.
+    var linearText: String {
+        var text = ""
+        for item in items {
+            switch item {
+            case .symbol(let symbol):
+                text += symbol
+            case .fraction(let top, let bottom):
+                text += "⟦\(top.linearText)⟧⁄⟦\(bottom.linearText)⟧"
+            case .power(let exponent):
+                text += "^⟦\(exponent.linearText)⟧"
+            case .root(let inner):
+                text += "√⟦\(inner.linearText)⟧"
+            }
+        }
+        return ExpressionEvaluator.autoClosed(text)
+    }
+
+    var hasEmptyBox: Bool {
+        items.contains { item in
+            switch item {
+            case .symbol:
+                return false
+            case .fraction(let top, let bottom):
+                return top.items.isEmpty || bottom.items.isEmpty || top.hasEmptyBox || bottom.hasEmptyBox
+            case .power(let inner), .root(let inner):
+                return inner.items.isEmpty || inner.hasEmptyBox
+            }
+        }
+    }
+
+    /// How it looks on screen, with the cursor and empty boxes drawn in.
+    func display(cursor: EditorCursor?, path: [SlotRef] = []) -> MathRow {
+        let cursorHere = cursor?.path == path
+        if items.isEmpty {
+            if path.isEmpty {
+                let empty: [MathItem] = cursorHere ? [.cursor] : [.text("0")]
+                return MathRow(empty)
+            }
+            return MathRow([.placeholder(active: cursorHere)])
+        }
+        var result: [MathItem] = []
+        for (index, item) in items.enumerated() {
+            if cursorHere && cursor?.index == index { result.append(.cursor) }
+            switch item {
+            case .symbol(let symbol):
+                result.append(.text(EditRow.spaced(symbol)))
+            case .fraction(let top, let bottom):
+                result.append(.fraction(
+                    top.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)]),
+                    bottom.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 1)])
+                ))
+            case .power(let exponent):
+                result.append(.power(exponent.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
+            case .root(let inner):
+                result.append(.root(inner.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
+            }
+        }
+        if cursorHere && cursor?.index == items.count { result.append(.cursor) }
+        return MathRow(result)
+    }
+
+    private static func spaced(_ symbol: String) -> String {
+        ["+", "−", "×", "÷"].contains(symbol) ? "\u{2009}\(symbol)\u{2009}" : symbol
+    }
+}
+
+indirect enum EditItem: Equatable {
+    case symbol(String)
+    case fraction(EditRow, EditRow)
+    case power(EditRow)
+    case root(EditRow)
+
+    var slotCount: Int {
+        switch self {
+        case .symbol: return 0
+        case .fraction: return 2
+        case .power, .root: return 1
+        }
+    }
+
+    func slot(_ index: Int) -> EditRow? {
+        switch self {
+        case .symbol:
+            return nil
+        case .fraction(let top, let bottom):
+            if index == 0 { return top }
+            return index == 1 ? bottom : nil
+        case .power(let inner), .root(let inner):
+            return index == 0 ? inner : nil
+        }
+    }
+
+    func replacingSlot(_ index: Int, with row: EditRow) -> EditItem {
+        switch self {
+        case .symbol: return self
+        case .fraction(let top, let bottom): return index == 0 ? .fraction(row, bottom) : .fraction(top, row)
+        case .power: return .power(row)
+        case .root: return .root(row)
+        }
+    }
+
+    var isEmptyStructure: Bool {
+        guard slotCount > 0 else { return false }
+        return (0..<slotCount).allSatisfy { slot($0)?.items.isEmpty ?? true }
+    }
+}
+
+/// Which box: item `item` of the row, and its `slot` (0 = top/exponent/inside, 1 = bottom).
+struct SlotRef: Equatable {
+    var item: Int
+    var slot: Int
+}
+
+struct EditorCursor: Equatable {
+    var path: [SlotRef] = []
+    var index = 0
+}
+
+// MARK: - The calculator
+
+/// The keypad calculator: builds a problem with stacked fractions and exponents,
+/// and solves it exactly with steps.
 @Observable
 final class CalculatorModel {
     enum Outcome {
@@ -66,42 +212,44 @@ final class CalculatorModel {
         case failed
     }
 
-    private(set) var expression = ""
-    private(set) var resultText: String? = nil
-    private(set) var lastInput = ""
+    private(set) var row = EditRow()
+    private(set) var cursor = EditorCursor()
+    private(set) var solution: MathSolution? = nil
     private(set) var errorMessage: String? = nil
-    private(set) var justEvaluated = false
     var fnMode = false
 
-    private static let operators: Set<Character> = ["+", "−", "×", "÷", "^"]
-    /// After these, a new number needs an implied "×" (e.g. ")5" → ")×5").
-    private static let valueEnders = ")π%!"
+    private static let operators: Set<String> = ["+", "−", "×", "÷"]
 
-    // MARK: - What the display shows
+    /// True while typing inside a fraction, exponent or root, where "=" becomes "→".
+    var isInsideBox: Bool { !cursor.path.isEmpty }
 
-    /// Big line: the result after "=", otherwise what's being typed.
-    var mainText: String {
-        if justEvaluated, let resultText { return resultText }
-        return expression.isEmpty ? "0" : expression
+    /// The big display: the answer after "=", otherwise the problem with a cursor.
+    var displayRow: MathRow {
+        solution?.answer ?? row.display(cursor: cursor)
     }
 
-    /// Small line: an error, the finished expression, or a live preview of the answer.
+    /// The small line: an error, the finished problem, or a live preview of the answer.
     var subText: String {
         if let errorMessage { return errorMessage }
-        if justEvaluated { return lastInput + " =" }
+        if let solution {
+            let note = solution.notes.first.map { "   \($0)" } ?? ""
+            return solution.problem.plainText + " =" + note
+        }
         if let preview { return "= " + preview }
         return " "
     }
 
     private var preview: String? {
-        guard !expression.isEmpty,
-              expression.contains(where: { "+−×÷^%√π!(".contains($0) }),
-              let value = try? ExpressionEvaluator.evaluate(expression)
+        guard !row.items.isEmpty, !row.hasEmptyBox else { return nil }
+        let text = row.linearText
+        guard text.contains(where: { "+−×÷⟦√(π".contains($0) }),
+              let expression = try? MathParser.parse(text),
+              let value = try? MathSolver.evaluate(expression)
         else { return nil }
-        return NumberFormat.display(value)
+        return value.plainText
     }
 
-    // MARK: - Keys
+    // MARK: Keys
 
     @discardableResult
     func press(_ key: CalcKey) -> Outcome {
@@ -110,109 +258,71 @@ final class CalculatorModel {
 
         switch key {
         case .digit(let digit):
-            if justEvaluated { reset() }
-            appendImpliedMultiplication()
-            expression += digit
-
+            startFreshIfShowingAnswer()
+            insertMultiplyIfNeeded()
+            insert(.symbol(digit))
         case .dot:
-            if justEvaluated { reset() }
-            let currentNumber = expression.reversed().prefix(while: { $0.isNumber || $0 == "." })
-            guard !currentNumber.contains(".") else { return .nothing }
-            if currentNumber.isEmpty {
-                appendImpliedMultiplication()
-                expression += "0."
-            } else {
-                expression += "."
+            startFreshIfShowingAnswer()
+            let number = currentNumber
+            guard !number.contains(".") else { return .nothing }
+            if number.isEmpty {
+                insertMultiplyIfNeeded()
+                insert(.symbol("0"))
             }
-
-        case .op(let symbol):
-            continueFromResult()
-            // "5×" then "−" means a negative number; otherwise a new operator replaces the old one.
-            let lastIsMultiplicative = expression.last.map({ "×÷^".contains($0) }) ?? false
-            if !(symbol == "−" && lastIsMultiplicative) {
-                while let last = expression.last, Self.operators.contains(last) {
-                    expression.removeLast()
-                }
-            }
-            if let last = expression.last, last != "(", last != "√" {
-                expression += symbol
-            } else if symbol == "−" {
-                expression += symbol
-            }
-
-        case .paren:
-            if justEvaluated { reset() }
-            let open = expression.filter { $0 == "(" }.count
-            let close = expression.filter { $0 == ")" }.count
-            if endsWithValue {
-                expression += open > close ? ")" : "×("
-            } else {
-                expression += "("
-            }
-
-        case .percent:
-            continueFromResult()
-            if endsWithValue && expression.last != "%" {
-                expression += "%"
-            }
-
-        case .sqrt:
-            if justEvaluated {
-                let previous = expression
-                reset()
-                expression = "√" + previous
-            } else {
-                expression += "√"
-            }
-
+            insert(.symbol("."))
         case .pi:
-            if justEvaluated { reset() }
-            expression += "π"
-
+            startFreshIfShowingAnswer()
+            insert(.symbol("π"))
+        case .op(let symbol):
+            continueFromAnswer()
+            typeOperator(symbol)
+        case .paren:
+            startFreshIfShowingAnswer()
+            typeParenthesis()
+        case .fraction:
+            continueFromAnswer()
+            makeFraction()
+        case .power:
+            continueFromAnswer()
+            if previousEndsValue { insertBox(.power(EditRow())) }
+        case .sqrt:
+            startFreshIfShowingAnswer()
+            insertBox(.root(EditRow()))
+        case .right:
+            moveRight()
+        case .backspace:
+            backspace()
         case .clear:
             reset()
-
-        case .backspace:
-            continueFromResult()
-            if !expression.isEmpty { expression.removeLast() }
-
         case .equals:
-            guard !justEvaluated else { return .nothing }
-            let input = trimmedForEvaluation
-            guard !input.isEmpty else { return .nothing }
-            do {
-                let value = try ExpressionEvaluator.evaluate(input)
-                let display = NumberFormat.display(value)
-                lastInput = input
-                resultText = display
-                expression = NumberFormat.editable(value)
-                justEvaluated = true
-                return .evaluated(input: input, value: value, display: display)
-            } catch {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? "Error"
-                return .failed
+            if isInsideBox {
+                moveRight()
+                return .nothing
             }
-
+            return evaluate()
         case .fn:
             fnMode.toggle()
         }
         return .nothing
     }
 
-    /// Presses one key per character, e.g. "12×(3+4)=". Used by tests and demo screenshots.
+    /// Presses one key per character. Used by tests and demo screenshots:
+    /// "/" is the fraction key, "^" the exponent key, ">" moves to the next box, "<" deletes.
     func type(_ keys: String) {
         for character in keys {
             switch character {
             case "0"..."9": press(.digit(String(character)))
-            case "+", "−", "×", "÷", "^": press(.op(String(character)))
+            case "+", "−", "×", "÷": press(.op(String(character)))
             case "-": press(.op("−"))
             case "*": press(.op("×"))
-            case "/": press(.op("÷"))
-            case "(", ")": press(.paren)
-            case ".": press(.dot)
-            case "%": press(.percent)
+            case "/": press(.fraction)
+            case "^": press(.power)
             case "√": press(.sqrt)
             case "π": press(.pi)
+            case "(", ")": press(.paren)
+            case ".": press(.dot)
+            case ">": press(.right)
+            case "<": press(.backspace)
             case "=": press(.equals)
             case "C": press(.clear)
             default: break
@@ -220,47 +330,270 @@ final class CalculatorModel {
         }
     }
 
-    /// Drops a number (from History or Ask) into the expression.
+    /// Drops a number (from History, Ask or Solve) into the problem.
     func insert(_ value: Double) {
-        if justEvaluated { reset() }
-        if endsWithValue { expression += "×" }
-        expression += NumberFormat.editable(value)
-        errorMessage = nil
+        if solution != nil { reset() }
+        if previousEndsValue { insert(.symbol("×")) }
+        let number: Num = value == value.rounded() && abs(value) < 1e15 ? .integer(Int(value)) : .approx(value)
+        for item in CalculatorModel.items(for: number) { insert(item) }
     }
 
     func reset() {
-        expression = ""
-        resultText = nil
-        lastInput = ""
-        justEvaluated = false
+        row = EditRow()
+        cursor = EditorCursor()
+        solution = nil
     }
 
-    // MARK: - Helpers
+    // MARK: Editing
 
-    private var endsWithValue: Bool {
-        guard let last = expression.last else { return false }
-        return last.isNumber || last == "." || Self.valueEnders.contains(last)
+    private var currentRow: EditRow {
+        row.row(at: cursor.path[...]) ?? EditRow()
     }
 
-    private func appendImpliedMultiplication() {
-        if let last = expression.last, Self.valueEnders.contains(last) {
-            expression += "×"
+    private var previousItem: EditItem? {
+        let items = currentRow.items
+        return cursor.index > 0 && cursor.index <= items.count ? items[cursor.index - 1] : nil
+    }
+
+    /// The box the cursor is in, if any.
+    private var enclosingItem: EditItem? {
+        guard let last = cursor.path.last, let parent = row.row(at: cursor.path.dropLast()),
+              parent.items.indices.contains(last.item)
+        else { return nil }
+        return parent.items[last.item]
+    }
+
+    /// True when the cursor comes right after a number, ")", π or a box.
+    private var previousEndsValue: Bool {
+        guard let previous = previousItem else { return false }
+        if case .symbol(let s) = previous {
+            return s == ")" || s == "π" || s == "." || s.allSatisfy(\.isNumber)
+        }
+        return true
+    }
+
+    /// The digits just before the cursor.
+    private var currentNumber: [String] {
+        let items = currentRow.items
+        var digits: [String] = []
+        var i = cursor.index - 1
+        while i >= 0, case .symbol(let s) = items[i], s == "." || s.allSatisfy(\.isNumber) {
+            digits.insert(s, at: 0)
+            i -= 1
+        }
+        return digits
+    }
+
+    private func insert(_ item: EditItem) {
+        let index = cursor.index
+        row.update(at: cursor.path[...]) { $0.items.insert(item, at: index) }
+        cursor.index += 1
+    }
+
+    private func removeBeforeCursor() {
+        guard cursor.index > 0 else { return }
+        let index = cursor.index - 1
+        row.update(at: cursor.path[...]) { $0.items.remove(at: index) }
+        cursor.index -= 1
+    }
+
+    /// Puts a fraction, power or root at the cursor and moves into one of its boxes.
+    private func insertBox(_ item: EditItem, slot: Int = 0) {
+        let index = cursor.index
+        row.update(at: cursor.path[...]) { $0.items.insert(item, at: index) }
+        cursor.path.append(SlotRef(item: index, slot: slot))
+        cursor.index = item.slot(slot)?.items.count ?? 0
+    }
+
+    /// A digit right after ")", π or a box means multiply: (2)3 → (2)×3.
+    private func insertMultiplyIfNeeded() {
+        guard let previous = previousItem else { return }
+        switch previous {
+        case .symbol(let s):
+            if s == ")" || s == "π" { insert(.symbol("×")) }
+        case .fraction, .power, .root:
+            insert(.symbol("×"))
         }
     }
 
-    /// Typing an operator right after "=" keeps going from the answer.
-    private func continueFromResult() {
-        guard justEvaluated else { return }
-        justEvaluated = false
-        resultText = nil
+    private func typeOperator(_ symbol: String) {
+        // In an exponent, + − × ÷ finish the exponent (2³ + 1), unless inside brackets.
+        if case .power? = enclosingItem, !currentRow.items.isEmpty, openBracketsBeforeCursor == 0 {
+            moveRight()
+        }
+        // "5×" then "−" starts a negative number.
+        if symbol == "−", case .symbol(let p)? = previousItem, p == "×" || p == "÷" {
+            insert(.symbol(symbol))
+            return
+        }
+        // Otherwise a new operator replaces the old one.
+        while case .symbol(let p)? = previousItem, CalculatorModel.operators.contains(p) {
+            removeBeforeCursor()
+        }
+        if previousItem == nil || previousItem == .symbol("(") {
+            if symbol == "−" { insert(.symbol(symbol)) }
+            return
+        }
+        insert(.symbol(symbol))
     }
 
-    /// The expression without dangling operators, with parentheses closed: "5×(2+" → "5×(2)".
-    private var trimmedForEvaluation: String {
-        var text = expression
-        while let last = text.last, Self.operators.contains(last) || last == "√" || last == "(" {
-            text.removeLast()
+    private var openBracketsBeforeCursor: Int {
+        let before = currentRow.items.prefix(cursor.index)
+        return before.filter { $0 == .symbol("(") }.count - before.filter { $0 == .symbol(")") }.count
+    }
+
+    /// One key for both brackets: opens one, or closes one when that makes sense.
+    private func typeParenthesis() {
+        if previousEndsValue {
+            if openBracketsBeforeCursor > 0 {
+                insert(.symbol(")"))
+            } else {
+                insert(.symbol("×"))
+                insert(.symbol("("))
+            }
+        } else {
+            insert(.symbol("("))
         }
-        return ExpressionEvaluator.autoClosed(text)
+    }
+
+    /// The number (or bracket) just typed becomes the top of the fraction: 3 → 3/□.
+    private func makeFraction() {
+        let items = currentRow.items
+        let end = cursor.index
+        var start = end
+        if start > 0, items[start - 1] == .symbol(")") {
+            var depth = 0
+            var i = start - 1
+            while i >= 0 {
+                if items[i] == .symbol(")") { depth += 1 }
+                if items[i] == .symbol("(") {
+                    depth -= 1
+                    if depth == 0 { break }
+                }
+                i -= 1
+            }
+            if i >= 0 { start = i }
+        } else {
+            while start > 0, case .symbol(let s) = items[start - 1],
+                  s == "." || s == "π" || s.allSatisfy(\.isNumber) {
+                start -= 1
+            }
+        }
+        var top = Array(items[start..<end])
+        if top.first == .symbol("("), top.last == .symbol(")"), top.count >= 2 {
+            top = Array(top.dropFirst().dropLast())
+        }
+        row.update(at: cursor.path[...]) { $0.items.removeSubrange(start..<end) }
+        cursor.index = start
+        insertBox(.fraction(EditRow(items: top), EditRow()), slot: top.isEmpty ? 0 : 1)
+    }
+
+    /// → : from the top of a fraction to the bottom, otherwise out of the box.
+    private func moveRight() {
+        guard let last = cursor.path.last, let enclosing = enclosingItem else { return }
+        if case .fraction(_, let bottom) = enclosing, last.slot == 0 {
+            cursor.path[cursor.path.count - 1].slot = 1
+            cursor.index = bottom.items.count
+        } else {
+            cursor.path.removeLast()
+            cursor.index = last.item + 1
+        }
+    }
+
+    private func backspace() {
+        // After "=", ⌫ goes back to editing the problem.
+        if solution != nil {
+            solution = nil
+            return
+        }
+        if let previous = previousItem {
+            switch previous {
+            case .symbol:
+                removeBeforeCursor()
+            case .fraction, .power, .root:
+                if previous.isEmptyStructure {
+                    removeBeforeCursor()
+                } else {
+                    // Step inside the box, at the end of its last part.
+                    let slot = previous.slotCount - 1
+                    cursor.path.append(SlotRef(item: cursor.index - 1, slot: slot))
+                    cursor.index = previous.slot(slot)?.items.count ?? 0
+                }
+            }
+            return
+        }
+        // At the start of a box.
+        guard let last = cursor.path.last, let enclosing = enclosingItem else { return }
+        if case .fraction(let top, let bottom) = enclosing, last.slot == 1,
+           !top.items.isEmpty || !bottom.items.isEmpty {
+            cursor.path[cursor.path.count - 1].slot = 0
+            cursor.index = top.items.count
+            return
+        }
+        cursor.path.removeLast()
+        cursor.index = last.item
+        if enclosing.isEmptyStructure {
+            let index = last.item
+            row.update(at: cursor.path[...]) { $0.items.remove(at: index) }
+        }
+    }
+
+    // MARK: Answers
+
+    private func evaluate() -> Outcome {
+        var problem = row
+        while case .symbol(let s)? = problem.items.last, CalculatorModel.operators.contains(s) {
+            problem.items.removeLast()
+        }
+        guard !problem.items.isEmpty else { return .nothing }
+        if problem.hasEmptyBox {
+            errorMessage = "Fill in the empty boxes"
+            return .failed
+        }
+        do {
+            let result = try MathSolver.solve(editor: problem)
+            solution = result
+            return .evaluated(input: result.problem.plainText, value: result.value ?? 0, display: result.answerText)
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? "Error"
+            return .failed
+        }
+    }
+
+    private func startFreshIfShowingAnswer() {
+        if solution != nil { reset() }
+    }
+
+    /// Pressing an operator, a/b or xʸ after "=" keeps going from the answer.
+    private func continueFromAnswer() {
+        guard let previous = solution else { return }
+        reset()
+        if let number = previous.number {
+            for item in CalculatorModel.items(for: number) { insert(item) }
+        }
+    }
+
+    /// Keypad items for a number: 7, (−2), or a stacked fraction for 5/6.
+    private static func items(for number: Num) -> [EditItem] {
+        func digits(_ text: String) -> [EditItem] {
+            text.map { EditItem.symbol(String($0)) }
+        }
+        if case .exact(let r) = number, !r.isInteger {
+            let bar = EditItem.fraction(EditRow(items: digits(String(abs(r.numerator)))),
+                                        EditRow(items: digits(String(r.denominator))))
+            return r.isNegative ? [.symbol("("), .symbol("−"), bar, .symbol(")")] : [bar]
+        }
+        let plain = digits(plainDecimal(abs(number.double)))
+        guard number.isNegative else { return plain }
+        return [EditItem.symbol("("), EditItem.symbol("−")] + plain + [EditItem.symbol(")")]
+    }
+
+    /// A positive number as plain digits, never in 1e+15 style.
+    private static func plainDecimal(_ x: Double) -> String {
+        if x == x.rounded() && x < 1e15 { return String(Int(x)) }
+        var text = String(format: "%.10f", x)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text
     }
 }

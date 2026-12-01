@@ -25,13 +25,16 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
 
-      - name: Logic tests (math engine, Ask parser, keypad)
+      - name: Logic tests (math engine, solver, Ask parser, keypad)
         if: always()
         run: |
           xcrun swiftc -target "$(uname -m)-apple-macos14.0" \
             ci/LogicTests/main.swift \
             SmartCalc/MathEngine.swift \
             SmartCalc/SmartParser.swift \
+            SmartCalc/ExactMath.swift \
+            SmartCalc/MathExpr.swift \
+            SmartCalc/MathSolver.swift \
             SmartCalc/CalculatorModel.swift \
             -o build/logic-tests 2>&1 | tee build/logic-tests-compile.log
           build/logic-tests 2>&1 | tee build/logic-tests.log

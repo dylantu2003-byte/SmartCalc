@@ -1,16 +1,18 @@
 import SwiftUI
 import WatchKit
 
-/// The keypad calculator: a display on top and a 4 × 5 grid of keys.
-/// Tap "fn" to swap the top row for %, √, xʸ and π.
+/// The keypad calculator. a/b makes a stacked fraction, xʸ an exponent, and while
+/// you're in a box "=" becomes "→" to move on. Tap an answer to see the steps.
+/// "fn" swaps the top row for ( ), √, π and ÷.
 struct CalculatorView: View {
     @Environment(CalculatorModel.self) private var calculator
     @Environment(HistoryStore.self) private var history
+    @State private var showingSteps = false
 
     private var rows: [[CalcKey]] {
         let top: [CalcKey] = calculator.fnMode
-            ? [.percent, .sqrt, .op("^"), .pi]
-            : [.clear, .paren, .backspace, .op("÷")]
+            ? [.paren, .sqrt, .pi, .op("÷")]
+            : [.clear, .fraction, .power, .backspace]
         return [
             top,
             [.digit("7"), .digit("8"), .digit("9"), .op("×")],
@@ -24,7 +26,7 @@ struct CalculatorView: View {
         GeometryReader { proxy in
             let spacing: CGFloat = 3
             let rowCount = CGFloat(rows.count)
-            let displayHeight = proxy.size.height * 0.22
+            let displayHeight = proxy.size.height * 0.28
             let keyHeight = max(18, (proxy.size.height - displayHeight - spacing * rowCount) / rowCount)
 
             VStack(spacing: spacing) {
@@ -34,7 +36,11 @@ struct CalculatorView: View {
                 ForEach(0..<rows.count, id: \.self) { rowIndex in
                     HStack(spacing: spacing) {
                         ForEach(rows[rowIndex], id: \.self) { key in
-                            KeyButton(key: key, highlighted: key == .fn && calculator.fnMode) {
+                            KeyButton(
+                                key: key,
+                                title: key == .equals && calculator.isInsideBox ? "→" : nil,
+                                highlighted: key == .fn && calculator.fnMode
+                            ) {
                                 press(key)
                             }
                             .frame(height: keyHeight)
@@ -44,33 +50,59 @@ struct CalculatorView: View {
             }
         }
         .padding(.horizontal, 2)
+        .sheet(isPresented: $showingSteps) {
+            if let solution = calculator.solution {
+                NavigationStack {
+                    StepsView(solution: solution)
+                        .navigationTitle("Steps")
+                }
+            }
+        }
         .onAppear {
-            // Launching with `-demoKeys "12×(3+4)="` types those keys. Used for screenshots.
+            // Launch arguments for screenshots: -demoKeys "1/2>+1/3>=" types those keys,
+            // -demoShowSteps YES opens the steps.
             if let keys = UserDefaults.standard.string(forKey: "demoKeys") {
                 calculator.reset()
                 calculator.type(keys)
+                if UserDefaults.standard.bool(forKey: "demoShowSteps"), calculator.solution != nil {
+                    showingSteps = true
+                }
             }
         }
     }
 
     private var display: some View {
-        VStack(alignment: .trailing, spacing: 0) {
+        VStack(alignment: .trailing, spacing: 1) {
             Text(calculator.subText)
                 .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(calculator.errorMessage == nil ? Color.secondary : Color.red)
                 .lineLimit(1)
                 .truncationMode(.head)
-            Text(calculator.mainText)
-                .font(.system(size: 32, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .minimumScaleFactor(0.35)
-                .lineLimit(1)
-                .truncationMode(.head)
+                .padding(.leading, calculator.solution == nil ? 0 : 50)
+            FitToSize {
+                MathView(row: calculator.displayRow, size: 26)
+                    .foregroundStyle(calculator.solution == nil ? Color.primary : Color.orange)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .padding(.leading, 4)
         .padding(.trailing, 12)   // keeps the numbers clear of the page dots on the right edge
+        .overlay(alignment: .topLeading) {
+            if calculator.solution != nil {
+                Label("Steps", systemImage: "list.number")
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.35), in: Capsule())
+                    .padding(.leading, 4)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if calculator.solution != nil { showingSteps = true }
+        }
         .accessibilityElement(children: .combine)
+        .accessibilityHint(calculator.solution != nil ? "Shows the steps" : "")
     }
 
     private func press(_ key: CalcKey) {
@@ -88,6 +120,7 @@ struct CalculatorView: View {
 
 struct KeyButton: View {
     let key: CalcKey
+    var title: String? = nil
     var highlighted = false
     let action: () -> Void
 
@@ -102,15 +135,18 @@ struct KeyButton: View {
                 .background(background, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .buttonStyle(KeyPressStyle())
-        .accessibilityLabel(key.accessibilityName)
+        .accessibilityLabel(title == "→" ? "next box" : key.accessibilityName)
     }
 
     @ViewBuilder
     private var label: some View {
-        if key == .backspace {
+        switch key {
+        case .backspace:
             Image(systemName: "delete.left")
-        } else {
-            Text(key.label)
+        case .fraction:
+            FractionKeyGlyph()
+        default:
+            Text(title ?? key.label)
         }
     }
 
@@ -121,6 +157,22 @@ struct KeyButton: View {
         case .function: return Color(white: 0.36)
         case .operation: return .orange
         case .equals: return .green
+        }
+    }
+}
+
+/// Two little boxes over a bar, like the fraction key on a school calculator.
+private struct FractionKeyGlyph: View {
+    var body: some View {
+        VStack(spacing: 1.5) {
+            RoundedRectangle(cornerRadius: 1.5)
+                .stroke(lineWidth: 1.2)
+                .frame(width: 8, height: 7)
+            Rectangle()
+                .frame(width: 14, height: 1.5)
+            RoundedRectangle(cornerRadius: 1.5)
+                .stroke(lineWidth: 1.2)
+                .frame(width: 8, height: 7)
         }
     }
 }
