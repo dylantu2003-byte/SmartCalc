@@ -68,6 +68,9 @@ shot() {
 shot 01-calculator-typing 12 -startPage calculator -demoKeys "2^3>+1/2>"
 shot 02-calculator-inside-box 6 -startPage calculator -demoKeys "3/4"
 shot 03-calculator-answer 6 -startPage calculator -demoKeys "1/2>+1/3>="
+shot 03b-calculator-letters 6 -startPage calculator -demoKeys "2x+3@"
+shot 03c-calculator-equation 6 -startPage calculator -demoKeys "2x+3~11"
+shot 03d-calculator-equation-answer 6 -startPage calculator -demoKeys "2x+3~11="
 shot 04-calculator-steps 8 -startPage calculator -demoKeys "1/2>+1/3>=" -demoShowSteps YES
 shot 05-solve-linear 6 -startPage solve -demoProblem "3(x − 2) = 2x + 5"
 shot 06-solve-quadratic 6 -startPage solve -demoProblem "x² − 5x + 6 = 0"

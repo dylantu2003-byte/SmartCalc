@@ -3,15 +3,26 @@ import WatchKit
 
 /// The keypad calculator. a/b makes a stacked fraction, xʸ an exponent, and while
 /// you're in a box "=" becomes "→" to move on. Tap an answer to see the steps.
-/// "fn" swaps the top row for ( ), √, π and ÷.
+/// "fn" swaps the top row for ( ), √, abc and ÷. "abc" shows letters and the = sign
+/// for equations like 2x + 3 = 11; then the green key says "Solve".
 struct CalculatorView: View {
     @Environment(CalculatorModel.self) private var calculator
     @Environment(HistoryStore.self) private var history
     @State private var showingSteps = false
+    @State private var showingAlphabet = false
 
     private var rows: [[CalcKey]] {
+        if calculator.lettersMode {
+            return [
+                [.letter("x"), .letter("y"), .letter("z"), .equalsSign],
+                [.letter("a"), .letter("b"), .letter("c"), .letter("d")],
+                [.letter("m"), .letter("n"), .letter("p"), .letter("t")],
+                [.letter("k"), .letter("r"), .letter("s"), .pi],
+                [.abc, .letter("u"), .letter("v"), .allLetters],
+            ]
+        }
         let top: [CalcKey] = calculator.fnMode
-            ? [.paren, .sqrt, .pi, .op("÷")]
+            ? [.paren, .sqrt, .abc, .op("÷")]
             : [.clear, .fraction, .power, .backspace]
         return [
             top,
@@ -38,8 +49,8 @@ struct CalculatorView: View {
                         ForEach(rows[rowIndex], id: \.self) { key in
                             KeyButton(
                                 key: key,
-                                title: key == .equals && calculator.isInsideBox ? "→" : nil,
-                                highlighted: key == .fn && calculator.fnMode
+                                title: title(for: key),
+                                highlighted: (key == .fn && calculator.fnMode) || (key == .abc && calculator.lettersMode)
                             ) {
                                 press(key)
                             }
@@ -50,6 +61,12 @@ struct CalculatorView: View {
             }
         }
         .padding(.horizontal, 2)
+        .sheet(isPresented: $showingAlphabet) {
+            AlphabetSheet { letter in
+                calculator.press(.letter(letter))
+                showingAlphabet = false
+            }
+        }
         .sheet(isPresented: $showingSteps) {
             if let solution = calculator.solution {
                 NavigationStack {
@@ -105,7 +122,18 @@ struct CalculatorView: View {
         .accessibilityHint(calculator.solution != nil ? "Shows the steps" : "")
     }
 
+    /// The green key reads "→" inside a box and "Solve" for equations.
+    private func title(for key: CalcKey) -> String? {
+        guard key == .equals else { return nil }
+        if calculator.isInsideBox { return "→" }
+        return calculator.isEquation ? "Solve" : nil
+    }
+
     private func press(_ key: CalcKey) {
+        if key == .allLetters {
+            showingAlphabet = true
+            return
+        }
         switch calculator.press(key) {
         case .evaluated(let input, let value, let display):
             history.add(input: input, result: display, value: value)
@@ -114,6 +142,33 @@ struct CalculatorView: View {
             WKInterfaceDevice.current().play(.failure)
         case .nothing:
             WKInterfaceDevice.current().play(.click)
+        }
+    }
+}
+
+/// Every letter a–z, for unknowns the abc keys don't show.
+private struct AlphabetSheet: View {
+    let onPick: (String) -> Void
+    private let letters = "abcdefghijklmnopqrstuvwxyz".map(String.init)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(letters, id: \.self) { letter in
+                    Button {
+                        onPick(letter)
+                    } label: {
+                        Text(letter)
+                            .font(.system(size: 20, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                    .buttonStyle(KeyPressStyle())
+                }
+            }
+            .padding(.horizontal, 2)
         }
     }
 }

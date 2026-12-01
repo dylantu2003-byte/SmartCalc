@@ -277,6 +277,60 @@ calculator.type("2^<<")
 check("⌫ removes an empty exponent box", calculator.row.linearText == "" && !calculator.isInsideBox,
       "row \(calculator.row.linearText)")
 
+// MARK: Keypad equations with letters ("~" is the = sign key)
+
+calculator.reset()
+calculator.type("2x+3~11")
+check("letters make it an equation", calculator.isEquation && calculator.row.linearText == "2x+3=11",
+      "row \(calculator.row.linearText)")
+calculator.type("=")
+check("keys 2x + 3 = 11 solve", calculator.solution?.answerText == "x = 4",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("x^2>−5x+6~0=")
+check("keys x² − 5x + 6 = 0 solve", calculator.solution?.answerText == "x = 2 or x = 3",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("x/4>+1~3=")
+check("keys x/4 + 1 = 3 solve", calculator.solution?.answerText == "x = 8",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("3(y−2)~2y+5=")
+check("any letter works", calculator.solution?.answerText == "y = 11",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("2x+3x")
+check("simplify on the keypad", calculator.row.linearText == "2x+3x", "row \(calculator.row.linearText)")
+calculator.type("=")
+check("2x + 3x simplifies", calculator.solution?.answerText == "5x", "got \(String(describing: calculator.solution?.answerText))")
+
+calculator.reset()
+calculator.type("xy")
+check("two letters side by side multiply", calculator.row.linearText == "x×y", "row \(calculator.row.linearText)")
+
+calculator.reset()
+calculator.type("x2")
+check("a digit after a letter multiplies", calculator.row.linearText == "x×2", "row \(calculator.row.linearText)")
+
+calculator.reset()
+calculator.type("x~1~")
+check("only one = sign", calculator.errorMessage == "An equation has just one =" && calculator.row.linearText == "x=1",
+      "row \(calculator.row.linearText) error \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("~−2")
+check("= needs a left side first", calculator.row.linearText == "−2", "row \(calculator.row.linearText)")
+
+calculator.reset()
+calculator.press(.abc)
+check("abc shows letters", calculator.lettersMode, "not in letters mode")
+calculator.press(.letter("x"))
+check("letters go back to numbers after one", !calculator.lettersMode, "still in letters mode")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

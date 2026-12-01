@@ -123,7 +123,18 @@ enum MathSolver {
 
     /// Solves what was built on the calculator keypad.
     static func solve(editor row: EditRow) throws -> MathSolution {
-        try solveExpression(MathParser.parse(row.linearText))
+        let sides = row.linearText.split(separator: "=", omittingEmptySubsequences: false).map(String.init)
+        switch sides.count {
+        case 1:
+            return try solveExpression(MathParser.parse(sides[0]))
+        case 2:
+            guard !sides[0].isEmpty, !sides[1].isEmpty else {
+                throw CalcError.syntax("Write something on both sides of =")
+            }
+            return try solveEquation(MathParser.parse(sides[0]), MathParser.parse(sides[1]))
+        default:
+            throw CalcError.syntax("Use just one = sign")
+        }
     }
 
     static func solveExpression(_ expression: MathExpr) throws -> MathSolution {

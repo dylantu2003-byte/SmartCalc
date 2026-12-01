@@ -5,7 +5,11 @@ import Observation
 enum CalcKey: Hashable {
     case digit(String)
     case op(String)        // "+", "−", "×", "÷"
+    case letter(String)    // an unknown like x, for equations
     case dot, paren, fraction, power, sqrt, pi, right, clear, backspace, equals, fn
+    case equalsSign        // types "=" into an equation (the green key solves)
+    case abc               // shows the letter keys
+    case allLetters        // opens the whole alphabet
 
     enum Style {
         case number, operation, function, equals
@@ -26,6 +30,10 @@ enum CalcKey: Hashable {
         case .backspace: return "⌫"
         case .equals: return "="
         case .fn: return "fn"
+        case .letter(let letter): return letter
+        case .equalsSign: return "="
+        case .abc: return "abc"
+        case .allLetters: return "A–Z"
         }
     }
 
@@ -47,13 +55,17 @@ enum CalcKey: Hashable {
         case .backspace: return "delete"
         case .equals: return "equals"
         case .fn: return "more functions"
+        case .letter(let letter): return "letter \(letter)"
+        case .equalsSign: return "equals sign"
+        case .abc: return "letters"
+        case .allLetters: return "all letters"
         }
     }
 
     var style: Style {
         switch self {
-        case .digit, .dot: return .number
-        case .op: return .operation
+        case .digit, .dot, .letter: return .number
+        case .op, .equalsSign: return .operation
         case .equals: return .equals
         default: return .function
         }
@@ -144,7 +156,7 @@ struct EditRow: Equatable {
     }
 
     private static func spaced(_ symbol: String) -> String {
-        ["+", "−", "×", "÷"].contains(symbol) ? "\u{2009}\(symbol)\u{2009}" : symbol
+        ["+", "−", "×", "÷", "="].contains(symbol) ? "\u{2009}\(symbol)\u{2009}" : symbol
     }
 }
 
@@ -217,11 +229,18 @@ final class CalculatorModel {
     private(set) var solution: MathSolution? = nil
     private(set) var errorMessage: String? = nil
     var fnMode = false
+    /// Showing the letter keys. Like fn, it goes back to numbers after one letter.
+    var lettersMode = false
 
     private static let operators: Set<String> = ["+", "−", "×", "÷"]
 
     /// True while typing inside a fraction, exponent or root, where "=" becomes "→".
     var isInsideBox: Bool { !cursor.path.isEmpty }
+
+    /// True when the problem has an unknown letter or an = sign, so the green key says "Solve".
+    var isEquation: Bool {
+        row.linearText.contains { $0 == "=" || ($0.isLetter && $0 != "π") }
+    }
 
     /// The big display: the answer after "=", otherwise the problem with a cursor.
     var displayRow: MathRow {
@@ -240,7 +259,7 @@ final class CalculatorModel {
     }
 
     private var preview: String? {
-        guard !row.items.isEmpty, !row.hasEmptyBox else { return nil }
+        guard !row.items.isEmpty, !row.hasEmptyBox, !isEquation else { return nil }
         let text = row.linearText
         guard text.contains(where: { "+−×÷⟦√(π".contains($0) }),
               let expression = try? MathParser.parse(text),
@@ -255,6 +274,7 @@ final class CalculatorModel {
     func press(_ key: CalcKey) -> Outcome {
         errorMessage = nil
         if key != .fn { fnMode = false }
+        if key != .abc && key != .allLetters { lettersMode = false }
 
         switch key {
         case .digit(let digit):
@@ -302,8 +322,36 @@ final class CalculatorModel {
             return evaluate()
         case .fn:
             fnMode.toggle()
+        case .letter(let letter):
+            startFreshIfShowingAnswer()
+            // Two letters side by side mean multiply: x then y → x×y.
+            if case .symbol(let s)? = previousItem, s != "π", s.allSatisfy(\.isLetter) {
+                insert(.symbol("×"))
+            }
+            insert(.symbol(letter))
+        case .equalsSign:
+            startFreshIfShowingAnswer()
+            typeEqualsSign()
+        case .abc:
+            lettersMode.toggle()
+        case .allLetters:
+            break   // the view opens the alphabet
         }
         return .nothing
+    }
+
+    /// Puts "=" between the two sides of an equation, outside any box. Only one is allowed.
+    private func typeEqualsSign() {
+        while isInsideBox { moveRight() }
+        guard !row.items.contains(.symbol("=")) else {
+            errorMessage = "An equation has just one ="
+            return
+        }
+        while case .symbol(let s)? = previousItem, CalculatorModel.operators.contains(s) {
+            removeBeforeCursor()
+        }
+        guard previousItem != nil else { return }
+        insert(.symbol("="))
     }
 
     /// Presses one key per character. Used by tests and demo screenshots:
@@ -325,6 +373,9 @@ final class CalculatorModel {
             case "<": press(.backspace)
             case "=": press(.equals)
             case "C": press(.clear)
+            case "a"..."z": press(.letter(String(character)))
+            case "~": press(.equalsSign)   // the "=" typed into an equation
+            case "@": press(.abc)          // show the letter keys
             default: break
             }
         }
@@ -367,7 +418,7 @@ final class CalculatorModel {
     private var previousEndsValue: Bool {
         guard let previous = previousItem else { return false }
         if case .symbol(let s) = previous {
-            return s == ")" || s == "π" || s == "." || s.allSatisfy(\.isNumber)
+            return s == ")" || s == "." || s.allSatisfy(\.isNumber) || s.allSatisfy(\.isLetter)
         }
         return true
     }
@@ -410,7 +461,7 @@ final class CalculatorModel {
         guard let previous = previousItem else { return }
         switch previous {
         case .symbol(let s):
-            if s == ")" || s == "π" { insert(.symbol("×")) }
+            if s == ")" || s.allSatisfy(\.isLetter) { insert(.symbol("×")) }
         case .fraction, .power, .root:
             insert(.symbol("×"))
         }
@@ -430,7 +481,7 @@ final class CalculatorModel {
         while case .symbol(let p)? = previousItem, CalculatorModel.operators.contains(p) {
             removeBeforeCursor()
         }
-        if previousItem == nil || previousItem == .symbol("(") {
+        if previousItem == nil || previousItem == .symbol("(") || previousItem == .symbol("=") {
             if symbol == "−" { insert(.symbol(symbol)) }
             return
         }
@@ -475,7 +526,7 @@ final class CalculatorModel {
             if i >= 0 { start = i }
         } else {
             while start > 0, case .symbol(let s) = items[start - 1],
-                  s == "." || s == "π" || s.allSatisfy(\.isNumber) {
+                  s == "." || s.allSatisfy(\.isNumber) || s.allSatisfy(\.isLetter) {
                 start -= 1
             }
         }
