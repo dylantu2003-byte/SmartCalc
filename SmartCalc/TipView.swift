@@ -13,6 +13,13 @@ struct TipView: View {
     private var total: Double { bill + tip }
     private var each: Double { total / Double(max(people, 1)) }
 
+    /// The latest answer that could be a bill: money or a plain number, not "8.05 km".
+    private var suggestedBill: HistoryItem? {
+        history.items.first { item in
+            item.value > 0 && item.result.rangeOfCharacter(from: .letters) == nil
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -28,13 +35,6 @@ struct TipView: View {
                         }
                     }
 
-                    if let last = history.items.first?.value, last > 0, last != bill {
-                        Button("Use last answer (\(NumberFormat.display(last)))") {
-                            bill = last
-                        }
-                        .font(.footnote)
-                    }
-
                     HStack(spacing: 4) {
                         Picker("Tip", selection: $percent) {
                             ForEach(0...40, id: \.self) { value in
@@ -48,7 +48,7 @@ struct TipView: View {
                         }
                     }
                     .pickerStyle(.wheel)
-                    .frame(height: 80)
+                    .frame(height: 72)
 
                     VStack(spacing: 3) {
                         amountRow("Tip", tip)
@@ -57,6 +57,13 @@ struct TipView: View {
                             amountRow("Each", each)
                                 .foregroundStyle(.orange)
                         }
+                    }
+
+                    if let suggestion = suggestedBill, suggestion.value != bill {
+                        Button("Use \(suggestion.result) as bill") {
+                            bill = suggestion.value
+                        }
+                        .font(.footnote)
                     }
                 }
             }

@@ -25,6 +25,8 @@ Calculator notes: `80 + 15%` = 92, as on most calculators. Trig functions use de
 
 ## Files
 
+If you have [XcodeGen](https://github.com/yonaskolb/XcodeGen) on a Mac (`brew install xcodegen`), running `xcodegen generate` in this folder creates `SmartCalc.xcodeproj` for you. Otherwise, add the files by hand as described below.
+
 All 8 files in the `SmartCalc` folder go into the Xcode project:
 
 | File | Contents |
@@ -81,6 +83,18 @@ If no Apple Watch simulator is listed, go to **Xcode → Settings → Components
 - **"Untrusted Developer" on the watch or phone:** on the iPhone, go to Settings → General → VPN & Device Management, then trust your Apple ID.
 - **Watch is on an older watchOS:** in the target's **General** tab, set **Minimum Deployments** to the watch's version. It must be 10.0 or later.
 - **Free Apple ID:** the app stops opening after **7 days**. Press ⌘R again to reinstall it. A paid Apple Developer account ($99/year) removes this limit and lets you publish to the App Store.
+
+## No Mac? Let GitHub build it
+
+Each push to this repository starts the **Build** workflow ([.github/workflows/build.yml](.github/workflows/build.yml)) on one of GitHub's free Mac machines. It:
+
+1. Runs the logic tests in [ci/LogicTests/main.swift](ci/LogicTests/main.swift): the math engine, the Ask parser, unit conversions and the keypad.
+2. Generates the Xcode project from [project.yml](project.yml) with XcodeGen and builds the watch app.
+3. Opens the app in the Apple Watch simulator and takes screenshots of each page ([ci/run-in-simulator.sh](ci/run-in-simulator.sh)).
+
+To see the results, open the repository's **Actions** tab on GitHub and click the latest run. The screenshots and logs are under **Artifacts → results**.
+
+This proves the app builds and works, but it can't put it on your wrist. For that, use TestFlight or a real Mac; see below.
 
 ## No Mac? Rent one in the cloud from Windows
 

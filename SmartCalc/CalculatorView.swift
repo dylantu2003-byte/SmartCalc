@@ -68,7 +68,8 @@ struct CalculatorView: View {
                 .truncationMode(.head)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-        .padding(.horizontal, 4)
+        .padding(.leading, 4)
+        .padding(.trailing, 12)   // keeps the numbers clear of the page dots on the right edge
         .accessibilityElement(children: .combine)
     }
 
