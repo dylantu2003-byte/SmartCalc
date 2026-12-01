@@ -522,6 +522,47 @@ calculator.type("125x^3>+8=")
 check("keypad factors 125x³ + 8", calculator.solution?.answerText == "(5x + 2)(25x² − 10x + 4)",
       "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
 
+// MARK: Simplest radical form and the square-root method (worksheet problems)
+
+let radicals: [(String, String)] = [
+    ("x² + 6x + 3 = 0", "x = −3 ± √6"),
+    ("3x² − 4x + 1 = 0", "x = 1/3 or x = 1"),
+    ("(x + 8)² = 36", "x = −14 or x = −2"),
+    ("3(x − 15)² = 6", "x = 15 ± √2"),
+    ("x² = 49", "x = −7 or x = 7"),
+    ("x² + 16x = −63", "x = −9 or x = −7"),
+    ("x² − 2x − 2 = 0", "x = 1 ± √3"),
+    ("2x² − 2x − 1 = 0", "x = (1 ± √3)/2"),
+    ("x² + 2x − 1 = 0", "x = −1 ± √2"),
+    ("x² = 2", "x = ±√2"),
+    ("x² = 12", "x = ±2√3"),
+    ("(x − 1)² = −4", "No real solution"),
+    ("(2x + 1)² = 9", "x = −2 or x = 1"),
+    ("x² + x + 1 = 0", "No real solution"),
+]
+for (problem, expected) in radicals {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("radical form: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("radical form: \(problem)", false, "threw \(error)")
+    }
+}
+check("x² + 6x + 3 = 0 simplifies √24 to 2√6",
+      explanations("x² + 6x + 3 = 0").contains { $0.contains("√24 = 2√6") }, "steps: \(explanations("x² + 6x + 3 = 0"))")
+check("3(x − 15)² = 6 takes square roots instead of expanding",
+      explanations("3(x − 15)² = 6").contains("Take the square root of both sides")
+        && !explanations("3(x − 15)² = 6").contains { $0.contains("quadratic formula") },
+      "steps: \(explanations("3(x − 15)² = 6"))")
+if let approx = try? MathSolver.solve("x² + 6x + 3 = 0") {
+    check("radical answers keep a decimal note", (approx.notes.first?.contains("5.449") == true && approx.notes.first?.contains("0.550") == true), "notes: \(approx.notes)")
+}
+
+calculator.reset()
+calculator.type("x^2>+6x+3~0=")
+check("keypad x² + 6x + 3 = 0", calculator.solution?.answerText == "x = −3 ± √6",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

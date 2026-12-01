@@ -535,6 +535,10 @@ enum MathSolver {
         guard let v = names.first else {
             return try checkEquality(left, right, problem: problem)
         }
+        // (x + 8)² = 36 or 3(x − 15)² = 6: take square roots rather than multiplying out.
+        if let squared = try squareRootMethod(left, right, variable: v, problem: problem) {
+            return squared
+        }
 
         let leftPoly = try polynomial(left, variable: v)
         let rightPoly = try polynomial(right, variable: v)
@@ -666,6 +670,18 @@ enum MathSolver {
                 return noSolution("No real solution", problem: problem, steps: steps)
             }
             let root = try square.squareRoot()
+            if case .approx = root, let exactSquare = square.rational,
+               let f = factorization(of: p), let bigA = f.primitive.c[2].integer, let bigC = f.primitive.c[0].integer,
+               let radical = radicalRoots(a: bigA, b: 0, c: bigC) {
+                // Not a perfect square: keep it exact, in simplest radical form.
+                steps.add("Take the square root of both sides",
+                          unknown.row + MathRow.text(" = ±") + MathRow([.root(MathExpr.number(.exact(exactSquare)).row)]))
+                let simplified = unknown.row + MathRow.text(" = ") + radicalRow(radical)
+                if steps.steps.last?.math != simplified {
+                    steps.add("Simplify the square root", simplified)
+                }
+                return radicalSolution(problem: problem, steps: steps, variable: v, radical: radical)
+            }
             steps.add("Take the square root of both sides", unknown.row + MathRow.text(" = ±") + MathExpr.number(root).row)
             return rootsSolution(problem: problem, steps: steps, variable: v, roots: [root.negated, root])
         }
@@ -675,7 +691,14 @@ enum MathSolver {
             return factored
         }
 
-        // Otherwise the quadratic formula. The discriminant b² − 4ac:
+        // Otherwise the quadratic formula. With exact numbers the answer stays in simplest radical form.
+        if let f = factorization(of: p), let bigA = f.primitive.c[2].integer, let bigB = f.primitive.c[1].integer,
+           let bigC = f.primitive.c[0].integer, let radical = radicalRoots(a: bigA, b: bigB, c: bigC) {
+            return formulaWithRadicals(f, a: bigA, b: bigB, c: bigC, radical: radical,
+                                       variable: v, problem: problem, steps: steps)
+        }
+
+        // The discriminant b² − 4ac:
         let four = Num.integer(4)
         let discriminant = b.times(b).minus(four.times(a).times(c))
         let working = MathExpr.subtract(
@@ -1963,5 +1986,175 @@ extension MathSolver {
         if let k = content.integer { return "Divide both sides by \(k)" }
         if let flip = content.rational?.reciprocal { return "Multiply both sides by \(Num.exact(flip).plainText)" }
         return "Divide both sides by \(content.plainText)"
+    }
+}
+
+// MARK: - Simplest radical form and the square-root method
+
+/// Two answers (whole ± coefficient·√radicand) / denominator, already simplified: −3 ± √6, (1 ± √3)/2, ±√2.
+struct Radical: Equatable {
+    var whole: Int
+    var coefficient: Int
+    var radicand: Int
+    var denominator: Int
+    /// The working that led here, for the steps: b² − 4ac, the number pulled out of the root, the common divisor.
+    var discriminant: Int
+    var outside: Int
+    var divisor: Int
+
+    var low: Double { (Double(whole) - Double(coefficient) * Double(radicand).squareRoot()) / Double(denominator) }
+    var high: Double { (Double(whole) + Double(coefficient) * Double(radicand).squareRoot()) / Double(denominator) }
+}
+
+extension MathSolver {
+
+    /// √n = outside·√inside with inside as small as possible: √24 = 2√6.
+    static func simplifiedRoot(_ n: Int) -> (outside: Int, inside: Int)? {
+        guard n > 0, n <= 1_000_000_000_000 else { return nil }
+        var outside = 1
+        var inside = n
+        var f = 2
+        while f * f <= inside {
+            while inside % (f * f) == 0 {
+                inside /= f * f
+                outside *= f
+            }
+            f += 1
+        }
+        return (outside, inside)
+    }
+
+    /// The roots of ax² + bx + c = 0 (whole numbers, a > 0) when they're irrational, in simplest radical form.
+    static func radicalRoots(a: Int, b: Int, c: Int) -> Radical? {
+        guard a > 0,
+              let bSquared = Rational.checkedMultiply(b, b),
+              let ac = Rational.checkedMultiply(a, c),
+              let fourAC = Rational.checkedMultiply(4, ac), fourAC != .min,
+              let d = Rational.checkedAdd(bSquared, -fourAC), d > 0,
+              let root = simplifiedRoot(d), root.inside > 1,
+              let twoA = Rational.checkedMultiply(2, a) else { return nil }
+        let g = Rational.gcd(Rational.gcd(abs(b), root.outside), twoA)
+        return Radical(whole: -b / g, coefficient: root.outside / g, radicand: root.inside, denominator: twoA / g,
+                       discriminant: d, outside: root.outside, divisor: g)
+    }
+
+    /// Draws (whole ± k√n) / d with the root sign and a stacked fraction.
+    static func radicalRow(_ r: Radical) -> MathRow {
+        let surd = (r.coefficient == 1 ? MathRow() : MathRow.text("\(r.coefficient)"))
+            + MathRow([.root(MathRow.text("\(r.radicand)"))])
+        if r.whole == 0 {
+            return MathRow.text("±") + (r.denominator == 1 ? surd : MathRow([.fraction(surd, MathRow.text("\(r.denominator)"))]))
+        }
+        let top = MathExpr.number(.integer(r.whole)).row + MathRow.text(" ± ") + surd
+        return r.denominator == 1 ? top : MathRow([.fraction(top, MathRow.text("\(r.denominator)"))])
+    }
+
+    fileprivate static func radicalSolution(problem: MathRow, steps: StepList, variable v: String, radical r: Radical) -> MathSolution {
+        let answer = MathRow.text("\(v) = ") + radicalRow(r)
+        let notes = ["\(v) ≈ \(NumberFormat.approximate(r.low)) or \(v) ≈ \(NumberFormat.approximate(r.high))"]
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                            notes: notes, value: r.low)
+    }
+
+    /// The quadratic formula, worked through to simplest radical form.
+    fileprivate static func formulaWithRadicals(_ f: Factorization, a: Int, b: Int, c: Int, radical r: Radical,
+                                                variable v: String, problem: MathRow, steps: StepList) -> MathSolution {
+        var steps = steps
+        let lhs = MathRow.text("\(v) = ")
+        func number(_ n: Int) -> MathExpr { .number(.integer(n)) }
+        func over(_ top: MathRow, _ bottom: Int) -> MathRow {
+            bottom == 1 ? top : MathRow([.fraction(top, MathRow.text("\(bottom)"))])
+        }
+        if !f.content.isOne {
+            steps.add(scaleExplanation(f.content), MathExpr.equationRow(f.primitive.expression(v), .number(.zero)))
+        }
+        let minusB = number(-b).row + MathRow.text(" ± ")
+        let working = MathExpr.subtract(.power(number(b), number(2)),
+                                        .multiply(.multiply(number(4), number(a), implicit: false), number(c), implicit: false))
+        steps.add("Use the quadratic formula with a = \(Num.integer(a).plainText), b = \(Num.integer(b).plainText), c = \(Num.integer(c).plainText)",
+                  lhs + over(minusB + MathRow([.root(working.row)]), 2 * a))
+        steps.add("Work out b² − 4ac = \(r.discriminant)",
+                  lhs + over(minusB + MathRow([.root(MathRow.text("\(r.discriminant)"))]), 2 * a))
+        if r.outside > 1 {
+            steps.add("Simplify the square root: √\(r.discriminant) = \(r.outside)√\(r.radicand)",
+                      lhs + over(minusB + MathRow.text("\(r.outside)") + MathRow([.root(MathRow.text("\(r.radicand)"))]), 2 * a))
+        }
+        if r.divisor > 1 {
+            steps.add("Divide every part by \(r.divisor)", lhs + radicalRow(r))
+        }
+        return radicalSolution(problem: problem, steps: steps, variable: v, radical: r)
+    }
+
+    /// k(ax + b)² = c: solve by taking square roots instead of multiplying out.
+    fileprivate static func squareRootMethod(_ left: MathExpr, _ right: MathExpr, variable v: String,
+                                             problem: MathRow) throws -> MathSolution? {
+        var found = right.variables.isEmpty ? squaredBracket(left, variable: v) : nil
+        var other = right
+        if found == nil, left.variables.isEmpty {
+            found = squaredBracket(right, variable: v)
+            other = left
+        }
+        guard let match = found, let otherValue = try? evaluate(other), otherValue.rational != nil else { return nil }
+        let k = match.0
+        let inner = match.1
+        let linear = try polynomial(inner, variable: v)
+        let alpha = linear.c[1]
+        let beta = linear.c[0]
+        var steps = StepList()
+        let square = MathExpr.power(.group(inner), .number(.integer(2)))
+        let s = try otherValue.divided(by: k)
+        if !k.isOne {
+            steps.add(k.integer == -1 ? "Multiply both sides by −1" : "Divide both sides by \(k.plainText)",
+                      MathExpr.equationRow(square, .number(s)))
+        }
+        if s.isNegative {
+            steps.add("A square can't be negative", MathRow.text("No real number works"))
+            return noSolution("No real solution", problem: problem, steps: steps)
+        }
+        if s.isZero {
+            steps.add("Only 0 squares to 0", MathExpr.equationRow(inner, .number(.zero)))
+            let root = try beta.negated.divided(by: alpha)
+            return rootsSolution(problem: problem, steps: steps, variable: v, roots: [root])
+        }
+        let t = try s.squareRoot()
+        if case .exact = t {
+            steps.add("Take the square root of both sides", inner.row + MathRow.text(" = ±") + MathExpr.number(t).row)
+            steps.add("Split into two equations",
+                      MathExpr.equationRow(inner, .number(t)) + MathRow.text(" or ") + MathExpr.equationRow(inner, .number(t.negated)))
+            let roots = [try t.minus(beta).divided(by: alpha), try t.negated.minus(beta).divided(by: alpha)]
+            return rootsSolution(problem: problem, steps: steps, variable: v, roots: roots)
+        }
+        steps.add("Take the square root of both sides",
+                  inner.row + MathRow.text(" = ±") + MathRow([.root(MathExpr.number(s).row)]))
+        let expanded = try linear.times(linear).minus(Poly(s))
+        guard let f = factorization(of: expanded), let bigA = f.primitive.c[2].integer, let bigB = f.primitive.c[1].integer,
+              let bigC = f.primitive.c[0].integer, let radical = radicalRoots(a: bigA, b: bigB, c: bigC) else { return nil }
+        let explanation: String
+        if alpha.isOne && !beta.isZero {
+            explanation = beta.isNegative ? "Add \(beta.negated.plainText) to both sides" : "Subtract \(beta.plainText) from both sides"
+        } else {
+            explanation = "Get \(v) by itself and simplify"
+        }
+        steps.add(explanation, MathRow.text("\(v) = ") + radicalRow(radical))
+        return radicalSolution(problem: problem, steps: steps, variable: v, radical: radical)
+    }
+
+    /// Recognises k(ax + b)², (ax + b)² and the like. Returns k and the inside of the bracket.
+    private static func squaredBracket(_ e: MathExpr, variable v: String) -> (Num, MathExpr)? {
+        switch e {
+        case .power(let base, let exponent):
+            guard case .group(let inner) = base, exponent.variables.isEmpty,
+                  (try? evaluate(exponent))?.integer == 2,
+                  let p = try? polynomial(inner, variable: v), p.degree == 1 else { return nil }
+            return (.one, inner)
+        case .multiply(let a, let b, _):
+            guard a.variables.isEmpty, let k = try? evaluate(a), !k.isZero, k.rational != nil,
+                  let rest = squaredBracket(b, variable: v) else { return nil }
+            return (k.times(rest.0), rest.1)
+        case .group(let x):
+            return squaredBracket(x, variable: v)
+        default:
+            return nil
+        }
     }
 }

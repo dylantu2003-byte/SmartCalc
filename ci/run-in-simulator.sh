@@ -87,6 +87,9 @@ shot 07j-solve-factor-expression 6 -startPage solve -demoProblem "2x² + 3x − 
 shot 07k-calculator-factor 6 -startPage calculator -demoKeys "x^2>+5x+6="
 shot 07l-solve-ac-steps 8 -startPage solve -demoProblem "6x² − x − 2 = 0" -demoShowSteps YES
 shot 07m-calculator-cubes 6 -startPage calculator -demoKeys "125x^3>+8="
+shot 07n-solve-radical 6 -startPage solve -demoProblem "x² + 6x + 3 = 0"
+shot 07o-solve-square-root 6 -startPage solve -demoProblem "3(x − 15)² = 6"
+shot 07p-calculator-radical 6 -startPage calculator -demoKeys "2x^2>−2x−1~0="
 shot 08-ask-tip 6 -startPage ask -demoQuery "15% tip on 84.50 split 3 ways"
 shot 09-tip 6 -startPage tip -tipBill 84.5 -tipPercent 18 -tipPeople 3
 shot 10-history 6 -startPage history
