@@ -5,6 +5,10 @@ name: Build
 on:
   push:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Which GitHub Mac to use (try macos-15-intel when Apple-chip Macs are busy)
+        default: macos-latest
 
 defaults:
   run:
@@ -13,7 +17,7 @@ defaults:
 jobs:
   build:
     name: Test, build and screenshot
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 45
     steps:
       - name: Check out code
