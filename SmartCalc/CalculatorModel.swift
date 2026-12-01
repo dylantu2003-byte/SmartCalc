@@ -232,8 +232,8 @@ final class CalculatorModel {
     var subText: String {
         if let errorMessage { return errorMessage }
         if let solution {
-            let note = solution.notes.first.map { "   \($0)" } ?? ""
-            return solution.problem.plainText + " =" + note
+            // The steps hold the full problem; here, the decimal (≈ 0.833333) is more useful.
+            return solution.notes.first ?? solution.problem.plainText + " ="
         }
         if let preview { return "= " + preview }
         return " "

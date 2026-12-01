@@ -26,7 +26,7 @@ struct CalculatorView: View {
         GeometryReader { proxy in
             let spacing: CGFloat = 3
             let rowCount = CGFloat(rows.count)
-            let displayHeight = proxy.size.height * 0.28
+            let displayHeight = proxy.size.height * 0.32
             let keyHeight = max(18, (proxy.size.height - displayHeight - spacing * rowCount) / rowCount)
 
             VStack(spacing: spacing) {

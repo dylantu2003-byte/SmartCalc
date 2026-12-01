@@ -444,7 +444,7 @@ enum MathSolver {
 
     static func notes(for value: Num) -> [String] {
         guard case .exact(let r) = value, !r.isInteger else { return [] }
-        var notes = ["≈ " + NumberFormat.display(r.doubleValue)]
+        var notes = ["≈ " + NumberFormat.approximate(r.doubleValue)]
         if let mixed = r.mixedNumberText { notes.append("Mixed number: " + mixed) }
         return notes
     }
@@ -542,7 +542,7 @@ enum MathSolver {
 
         let answer = MathExpr.equationRow(.variable(v), .number(x))
         var notes: [String] = []
-        if x.isExactNonInteger { notes.append("\(v) ≈ \(NumberFormat.display(x.double))") }
+        if x.isExactNonInteger { notes.append("\(v) ≈ \(NumberFormat.approximate(x.double))") }
         return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
                             notes: notes, value: x.double, number: x)
     }
@@ -643,7 +643,7 @@ enum MathSolver {
         }
         let approximations = unique.compactMap { root -> String? in
             guard root.isExactNonInteger else { return nil }
-            return "\(v) ≈ \(NumberFormat.display(root.double))"
+            return "\(v) ≈ \(NumberFormat.approximate(root.double))"
         }
         return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
                             notes: approximations, value: unique.first?.double, number: unique.first)

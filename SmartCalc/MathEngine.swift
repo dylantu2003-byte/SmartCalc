@@ -346,6 +346,11 @@ enum NumberFormat {
         return text
     }
 
+    /// A shorter decimal for "≈" notes, to 6 significant digits: 0.833333.
+    static func approximate(_ x: Double) -> String {
+        display(Double(String(format: "%.6g", x)) ?? x)
+    }
+
     static func money(_ x: Double) -> String {
         x.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD"))
     }

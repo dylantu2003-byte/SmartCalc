@@ -71,7 +71,7 @@ shot 03-calculator-answer 6 -startPage calculator -demoKeys "1/2>+1/3>="
 shot 04-calculator-steps 8 -startPage calculator -demoKeys "1/2>+1/3>=" -demoShowSteps YES
 shot 05-solve-linear 6 -startPage solve -demoProblem "3(x − 2) = 2x + 5"
 shot 06-solve-quadratic 6 -startPage solve -demoProblem "x² − 5x + 6 = 0"
-shot 07-solve-fractions 6 -startPage solve -demoProblem "(2/3)² + 2³"
+shot 07-solve-fractions 6 -startPage solve -demoProblem "2³ + (2/3)²"
 shot 08-ask-tip 6 -startPage ask -demoQuery "15% tip on 84.50 split 3 ways"
 shot 09-tip 6 -startPage tip -tipBill 84.5 -tipPercent 18 -tipPeople 3
 shot 10-history 6 -startPage history
