@@ -666,7 +666,12 @@ enum MathSolver {
             return rootsSolution(problem: problem, steps: steps, variable: v, roots: [root.negated, root])
         }
 
-        // The discriminant b² − 4ac
+        // Factor it when it splits into brackets with whole numbers: (x + 2)(x + 3), (2x − 1)(x + 2), (x − 2)².
+        if let factored = factoredQuadratic(p, variable: v, problem: problem, steps: steps) {
+            return factored
+        }
+
+        // Otherwise the quadratic formula. The discriminant b² − 4ac:
         let four = Num.integer(4)
         let discriminant = b.times(b).minus(four.times(a).times(c))
         let working = MathExpr.subtract(
@@ -683,17 +688,6 @@ enum MathSolver {
         let twoA = Num.integer(2).times(a)
         let low = try b.negated.minus(rootOfD).divided(by: twoA)
         let high = try b.negated.plus(rootOfD).divided(by: twoA)
-
-        // x² + bx + c with whole-number answers: factor it.
-        if a.isOne, !discriminant.isZero, let r1 = low.integer, let r2 = high.integer {
-            let factored = MathExpr.multiply(.group(Poly(.integer(-r1), .one).expression(v)),
-                                             .group(Poly(.integer(-r2), .one).expression(v)), implicit: true)
-            steps.add("Factor: \(signed(-r1)) and \(signed(-r2)) multiply to \(c.plainText) and add to \(b.plainText)",
-                      MathExpr.equationRow(factored, zero))
-            steps.add("Set each bracket to 0",
-                      MathExpr.equationRow(unknown, .number(low)) + MathRow.text(" or ") + MathExpr.equationRow(unknown, .number(high)))
-            return rootsSolution(problem: problem, steps: steps, variable: v, roots: [low, high])
-        }
 
         let formula = MathExpr.fraction(.plusMinus(.number(b.negated), .root(.number(discriminant))), .number(twoA))
         steps.add("Use the quadratic formula", MathExpr.equationRow(unknown, formula))
@@ -746,22 +740,14 @@ enum MathSolver {
 
     private static func simplify(_ expression: MathExpr, variable v: String) throws -> MathSolution {
         let p = try polynomial(expression, variable: v)
+        // Typed multiplied out (x² + 5x + 6): factor it. Typed with brackets ((x + 2)(x + 3)): multiply it out.
+        if let factored = factorExpression(expression, p, variable: v) {
+            return factored
+        }
         var steps = StepList()
         let tidy = p.expression(v)
         if tidy.row != expression.row {
-            steps.add("Expand brackets and combine like terms", tidy.row)
-        }
-        if p.degree == 2, p.c[2].isOne {
-            let discriminant = p.c[1].times(p.c[1]).minus(Num.integer(4).times(p.c[0]))
-            if !discriminant.isNegative, !discriminant.isZero,
-               let rootOfD = try? discriminant.squareRoot(), case .exact = rootOfD,
-               let r1 = (try? p.c[1].negated.minus(rootOfD).divided(by: .integer(2)))?.integer,
-               let r2 = (try? p.c[1].negated.plus(rootOfD).divided(by: .integer(2)))?.integer {
-                let factored = MathExpr.multiply(.group(Poly(.integer(-r1), .one).expression(v)),
-                                                 .group(Poly(.integer(-r2), .one).expression(v)), implicit: true)
-                steps.add("Factor: \(signed(-r1)) and \(signed(-r2)) multiply to \(p.c[0].plainText) and add to \(p.c[1].plainText)",
-                          factored.row)
-            }
+            steps.add(isExpandedForm(expression) ? "Combine like terms" : "Expand brackets and combine like terms", tidy.row)
         }
         return MathSolution(problem: expression.row, steps: steps.steps, answer: tidy.row, answerText: tidy.row.plainText)
     }
@@ -907,7 +893,12 @@ extension MathSolver {
             let b = rest.c[1]
             let c = rest.c[0]
             let discriminant = b.times(b).minus(Num.integer(4).times(a).times(c))
-            if discriminant.isNegative {
+            if let f = factorization(of: rest), f.splitsIntoBrackets, f.linear.count == 2 {
+                // It splits into brackets: factor rather than use the formula.
+                let found = f.linear.compactMap { try? $0.c[0].negated.divided(by: $0.c[1]) }
+                roots.append(contentsOf: found)
+                steps.add("Factor the \(v)² part", MathExpr.equationRow(factoredExpression(f, variable: v), zero))
+            } else if discriminant.isNegative {
                 steps.add("The \(v)² part has no real answers (its discriminant is negative)",
                           MathExpr.equationRow(rest.expression(v), zero))
             } else if let rootOfD = try? discriminant.squareRoot() {
@@ -1664,5 +1655,281 @@ extension MathSolver {
                 return item
             }
         })
+    }
+}
+
+// MARK: - Factoring: when to factor, and how
+
+/// A polynomial written as a product: content × xᵏ × (ax + b)… × (what can't be split further).
+struct Factorization {
+    /// The number in front, sign included, e.g. 2 in 2(x + 1)(x − 3).
+    var content: Num
+    /// The polynomial after taking the content out: whole numbers, positive leading term.
+    var primitive: Poly
+    var xPower: Int
+    /// Factors ax + b with whole numbers and a > 0, ordered by their roots.
+    var linear: [Poly]
+    /// What's left, which has no fraction roots. Degree 0 means nothing is left.
+    var rest: Poly
+
+    /// How many non-number factors there are, counting repeats: x²(x + 1) has 3.
+    var factorCount: Int { xPower + linear.count + (rest.degree > 0 ? 1 : 0) }
+    var splitsIntoBrackets: Bool { rest.degree == 0 && xPower == 0 }
+}
+
+extension MathSolver {
+
+    /// Splits p into as many factors as whole-number and fraction roots allow.
+    /// Returns nil for decimals that aren't exact or numbers too big to handle.
+    static func factorization(of p: Poly) -> Factorization? {
+        guard p.degree >= 1 else { return nil }
+        var scale = 1
+        for k in p.c {
+            guard let r = k.rational, let next = Rational.lcm(scale, r.denominator) else { return nil }
+            scale = next
+        }
+        var whole: [Int] = []
+        for k in p.c {
+            guard let r = k.rational, let w = Rational.checkedMultiply(r.numerator, scale / r.denominator) else { return nil }
+            whole.append(w)
+        }
+        var common = 0
+        for w in whole where w != 0 { common = Rational.gcd(common, abs(w)) }
+        if p.leading.isNegative { common = -common }
+        guard common != 0, let contentValue = Rational(common, scale) else { return nil }
+
+        let primitive = Poly(coefficients: whole.map { .integer($0 / common) })
+        var rest = primitive
+        var xPower = 0
+        while rest.degree > 0 && rest.c[0].isZero {
+            rest = Poly(coefficients: Array(rest.c.dropFirst()))
+            xPower += 1
+        }
+        var linear: [Poly] = []
+        while rest.degree >= 2, let root = rationalRoot(of: rest), let r = root.rational {
+            // (x − n/d) becomes (dx − n); dividing it out leaves whole numbers.
+            let factor = Poly(.integer(-r.numerator), .integer(r.denominator))
+            guard let shrunk = try? dividedByRoot(rest, root).scaled(by: Num.one.divided(by: .integer(r.denominator))) else { return nil }
+            rest = shrunk
+            linear.append(factor)
+        }
+        if rest.degree == 1 {
+            linear.append(rest)
+            rest = Poly(.one)
+        }
+        guard rest.c.allSatisfy({ $0.rational != nil }) else { return nil }
+        // Smallest roots first, positive before negative: (x + 2)(x + 3), (x − 3)(x + 3).
+        linear.sort { first, second in
+            let a = first.c[0].negated.double / first.c[1].double
+            let b = second.c[0].negated.double / second.c[1].double
+            return abs(a) == abs(b) ? a > b : abs(a) < abs(b)
+        }
+        return Factorization(content: .exact(contentValue), primitive: primitive, xPower: xPower, linear: linear, rest: rest)
+    }
+
+    /// The factored form written out: 2x(x + 1)², −(x − 3)(2x + 1)…
+    static func factoredExpression(_ f: Factorization, variable v: String, includingContent: Bool = true) -> MathExpr {
+        var parts: [MathExpr] = []
+        if f.xPower == 1 {
+            parts.append(.variable(v))
+        } else if f.xPower > 1 {
+            parts.append(.power(.variable(v), .number(.integer(f.xPower))))
+        }
+        var grouped: [(factor: Poly, count: Int)] = []
+        for factor in f.linear {
+            if let index = grouped.firstIndex(where: { $0.factor == factor }) {
+                grouped[index].count += 1
+            } else {
+                grouped.append((factor, 1))
+            }
+        }
+        for (factor, count) in grouped {
+            let bracket = MathExpr.group(factor.expression(v))
+            parts.append(count == 1 ? bracket : .power(bracket, .number(.integer(count))))
+        }
+        if f.rest.degree > 0 {
+            parts.append(.group(f.rest.expression(v)))
+        }
+        let content = includingContent ? f.content : .one
+        guard var result = parts.first else { return .number(content) }
+        if content.integer == -1 {
+            result = .negate(result)
+        } else if !content.isOne {
+            result = .multiply(.number(content), result, implicit: true)
+        }
+        for part in parts.dropFirst() {
+            result = .multiply(result, part, implicit: true)
+        }
+        return result
+    }
+
+    /// Typed already multiplied out, like 3x² + 2x − 1 (as opposed to (x + 1)(x − 1) or 3(x + 2)).
+    static func isExpandedForm(_ e: MathExpr) -> Bool {
+        switch e {
+        case .add(let a, let b), .subtract(let a, let b):
+            return isExpandedForm(a) && isExpandedForm(b)
+        default:
+            return isMonomial(e)
+        }
+    }
+
+    private static func isMonomial(_ e: MathExpr) -> Bool {
+        switch e {
+        case .number, .variable, .constant, .scaledFraction:
+            return true
+        case .multiply(let a, let b, _):
+            return isMonomial(a) && isMonomial(b)
+        case .power(let base, let exponent):
+            switch base {
+            case .variable, .number, .constant: return exponent.variables.isEmpty
+            default: return false
+            }
+        case .fraction(let a, let b), .divide(let a, let b):
+            return isMonomial(a) && b.variables.isEmpty && isMonomial(b)
+        case .negate(let a), .group(let a):
+            return isMonomial(a)
+        default:
+            return false
+        }
+    }
+
+    /// Worth showing factored: two or more factors, like x(x + 2) or (x + 1)(x + 3),
+    /// or a common number out of something with x², like 2(x² + 3).
+    static func worthFactoring(_ f: Factorization, degree: Int) -> Bool {
+        if f.factorCount >= 2 { return true }
+        if let k = f.content.integer, abs(k) > 1, degree >= 2 { return true }
+        return false
+    }
+
+    /// The x² + bx + c rule, the a·c rule, perfect squares or difference of two squares,
+    /// explained for one quadratic with whole numbers. Each step says whether its row is a sum
+    /// (so it needs brackets when a common factor sits in front).
+    fileprivate static func quadraticFactorSteps(_ q: Poly, factors: [Poly], variable v: String,
+                                                 trailing: MathRow) -> [(String, MathRow, Bool)] {
+        let a = q.c[2]
+        let b = q.c[1]
+        let c = q.c[0]
+        let product = MathExpr.multiply(.group(factors[0].expression(v)), .group(factors[1].expression(v)), implicit: true)
+        if factors[0] == factors[1] {
+            let square = MathExpr.power(.group(factors[0].expression(v)), .number(.integer(2)))
+            return [("It's a perfect square: (\(factors[0].expression(v).row.plainText))² multiplies out to \(q.expression(v).row.plainText)",
+                     square.row + trailing, false)]
+        }
+        if b.isZero {
+            return [("Difference of two squares: a² − b² = (a − b)(a + b)", product.row + trailing, false)]
+        }
+        if a.isOne {
+            let m = factors[0].c[0]
+            let n = factors[1].c[0]
+            return [("Factor: \(m.plainText) and \(n.plainText) multiply to \(c.plainText) and add to \(b.plainText)",
+                     product.row + trailing, false)]
+        }
+        // a·c rule: split bx into two parts, then group in pairs.
+        // (d1·x + n1)(d2·x + n2): the parts are d1·n2 and n1·d2.
+        let d1 = factors[0].c[1], n1 = factors[0].c[0]
+        let d2 = factors[1].c[1], n2 = factors[1].c[0]
+        let p = d1.times(n2)
+        let r = n1.times(d2)
+        let split = signedSum([(a, 2), (p, 1), (r, 1), (c, 0)], variable: v)
+        let second = MathExpr.group(factors[1].expression(v))
+        let firstPair = MathExpr.multiply(Poly.term(d1, power: 1, variable: v), second, implicit: true)
+        let size = n1.isNegative ? n1.negated : n1
+        let secondPair: MathExpr = size.isOne ? second : .multiply(.number(size), second, implicit: true)
+        let grouped: MathExpr = n1.isNegative ? .subtract(firstPair, secondPair) : .add(firstPair, secondPair)
+        return [
+            ("Look for two numbers that multiply to a·c = \(a.times(c).plainText) and add to \(b.plainText): \(p.plainText) and \(r.plainText). Split the middle term",
+             split.row + trailing, true),
+            ("Group in pairs and take out what each pair shares", grouped.row + trailing, true),
+            ("Take out the shared bracket", product.row + trailing, false),
+        ]
+    }
+
+    /// Terms with signs, highest power first as given: 2x² + 4x − x − 2.
+    private static func signedSum(_ terms: [(Num, Int)], variable v: String) -> MathExpr {
+        var result: MathExpr?
+        for (k, power) in terms where !k.isZero {
+            let term = Poly.term(k.isNegative ? k.negated : k, power: power, variable: v)
+            if let soFar = result {
+                result = k.isNegative ? .subtract(soFar, term) : .add(soFar, term)
+            } else {
+                result = k.isNegative ? .negate(term) : term
+            }
+        }
+        return result ?? .number(.zero)
+    }
+
+    /// Rewrites an expression with x as a product when that's the useful answer: x² + 5x + 6 → (x + 2)(x + 3).
+    static func factorExpression(_ expression: MathExpr, _ p: Poly, variable v: String) -> MathSolution? {
+        guard isExpandedForm(expression), let f = factorization(of: p), worthFactoring(f, degree: p.degree) else { return nil }
+        let answer = factoredExpression(f, variable: v)
+        let tidy = p.expression(v)
+        guard answer.row != tidy.row else { return nil }
+
+        var steps = StepList()
+        if tidy.row != expression.row {
+            steps.add("Combine like terms", tidy.row)
+        }
+        // Take out what every term shares first: a number, x, or both.
+        let inside = Poly(coefficients: Array(f.primitive.c.dropFirst(f.xPower)))
+        let front = Factorization(content: f.content, primitive: f.primitive, xPower: f.xPower, linear: [], rest: Poly(.one))
+        let sharesSomething = !f.content.isOne || f.xPower > 0
+        if sharesSomething && inside.degree >= 1 {
+            var shared = front
+            shared.rest = inside
+            let sharedText = factoredExpression(front, variable: v).row.plainText
+            steps.add("Take out the common factor \(sharedText)", factoredExpression(shared, variable: v).row)
+        }
+        // Then split what's inside the bracket.
+        let frontRow: MathRow
+        if !sharesSomething {
+            frontRow = MathRow()
+        } else if f.content.integer == -1 && f.xPower == 0 {
+            frontRow = MathRow.text("−")
+        } else {
+            frontRow = factoredExpression(front, variable: v).row
+        }
+        if inside.degree == 2 && f.linear.count == 2 {
+            for (explanation, row, isSum) in quadraticFactorSteps(inside, factors: f.linear, variable: v, trailing: MathRow()) {
+                let shown = sharesSomething && isSum ? MathExpr.parenthesized(row) : row
+                steps.add(explanation, frontRow + shown)
+            }
+            // A perfect square or a common factor needs the tidy final form.
+            if steps.steps.last?.math != answer.row { steps.add("Put it together", answer.row) }
+        } else if !f.linear.isEmpty {
+            steps.add("Try values of \(v) that make it 0. Each one, r, gives a factor (\(v) − r)", answer.row)
+        }
+        return MathSolution(problem: expression.row, steps: steps.steps, answer: answer.row, answerText: answer.row.plainText,
+                            notes: ["Multiplied out: \(tidy.row.plainText)"])
+    }
+
+    /// Solves ax² + bx + c = 0 by factoring when it splits into brackets with whole numbers.
+    /// Returns nil when it doesn't, so the quadratic formula is used instead.
+    fileprivate static func factoredQuadratic(_ p: Poly, variable v: String, problem: MathRow, steps: StepList) -> MathSolution? {
+        guard let f = factorization(of: p), f.splitsIntoBrackets, f.linear.count == 2 else { return nil }
+        var steps = steps
+        let zero = MathExpr.number(.zero)
+        let equalsZero = MathRow.text(" = 0")
+        if !f.content.isOne {
+            steps.add(scaleExplanation(f.content), MathExpr.equationRow(f.primitive.expression(v), zero))
+        }
+        for (explanation, row, _) in quadraticFactorSteps(f.primitive, factors: f.linear, variable: v, trailing: equalsZero) {
+            steps.add(explanation, row)
+        }
+        let roots = f.linear.compactMap { try? $0.c[0].negated.divided(by: $0.c[1]) }
+        if f.linear[0] == f.linear[1] {
+            steps.add("Set the bracket to 0", MathExpr.equationRow(f.linear[0].expression(v), zero))
+        } else {
+            steps.add("Set each bracket to 0",
+                      MathExpr.equationRow(f.linear[0].expression(v), zero) + MathRow.text(" or ")
+                        + MathExpr.equationRow(f.linear[1].expression(v), zero))
+        }
+        return rootsSolution(problem: problem, steps: steps, variable: v, roots: roots)
+    }
+
+    /// "Divide both sides by 2" or "Multiply both sides by 6" to take out a common number or clear fractions.
+    private static func scaleExplanation(_ content: Num) -> String {
+        if let k = content.integer { return "Divide both sides by \(k)" }
+        if let flip = content.rational?.reciprocal { return "Multiply both sides by \(Num.exact(flip).plainText)" }
+        return "Divide both sides by \(content.plainText)"
     }
 }

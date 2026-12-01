@@ -440,6 +440,73 @@ if let flip = try? MathSolver.solve("−2x ≥ 6") {
           flip.steps.contains { $0.explanation.contains("flips the sign") }, "steps: \(flip.steps.map(\.explanation))")
 }
 
+// MARK: Factor or not
+
+let factoring: [(String, String)] = [
+    // Multiplied out → factor it.
+    ("x² + 5x + 6", "(x + 2)(x + 3)"),
+    ("2x² + 4x", "2x(x + 2)"),
+    ("x² − 9", "(x − 3)(x + 3)"),
+    ("x² − 6x + 9", "(x − 3)²"),
+    ("2x² + 3x − 2", "(2x − 1)(x + 2)"),
+    ("x³ − x", "x(x − 1)(x + 1)"),
+    ("x³ − 6x² + 11x − 6", "(x − 1)(x − 2)(x − 3)"),
+    ("−x² + x", "−x(x − 1)"),
+    ("3x² + 6", "3(x² + 2)"),
+    ("6x² + 3x", "3x(2x + 1)"),
+    // Can't be factored with whole numbers, or not worth it → leave it.
+    ("x² + 1", "x² + 1"),
+    ("x² + 2x − 1", "x² + 2x − 1"),
+    ("2x + 4", "2x + 4"),
+    ("x²", "x²"),
+    // Typed with brackets → multiply it out.
+    ("(x + 2)(x + 3)", "x² + 5x + 6"),
+    ("3(x + 2)", "3x + 6"),
+    ("x(x − 1)", "x² − x"),
+    // Equations: factor when it splits, quadratic formula when it doesn't.
+    ("2x² + 5x + 3 = 0", "x = −3/2 or x = −1"),
+    ("4x² − 8x − 12 = 0", "x = −1 or x = 3"),
+    ("x² − 6x + 9 = 0", "x = 3"),
+    ("6x² − x − 2 = 0", "x = −1/2 or x = 2/3"),
+    ("x³ − 2x² − 3x = 0", "x = −1 or x = 0 or x = 3"),
+]
+for (problem, expected) in factoring {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("factor or not: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("factor or not: \(problem)", false, "threw \(error)")
+    }
+}
+
+func explanations(_ problem: String) -> [String] {
+    (try? MathSolver.solve(problem))?.steps.map(\.explanation) ?? []
+}
+check("x² − 5x + 6 = 0 factors", explanations("x² − 5x + 6 = 0").contains { $0.hasPrefix("Factor:") },
+      "steps: \(explanations("x² − 5x + 6 = 0"))")
+check("2x² + 3x − 2 = 0 uses the a·c rule",
+      explanations("2x² + 3x − 2 = 0").contains { $0.contains("a·c") }
+        && !explanations("2x² + 3x − 2 = 0").contains { $0.contains("quadratic formula") },
+      "steps: \(explanations("2x² + 3x − 2 = 0"))")
+check("4x² − 8x − 12 = 0 divides by 4 first", explanations("4x² − 8x − 12 = 0").contains("Divide both sides by 4"),
+      "steps: \(explanations("4x² − 8x − 12 = 0"))")
+check("x² − 6x + 9 = 0 is a perfect square", explanations("x² − 6x + 9 = 0").contains { $0.contains("perfect square") },
+      "steps: \(explanations("x² − 6x + 9 = 0"))")
+check("x² + 2x − 1 = 0 uses the formula, not factoring",
+      explanations("x² + 2x − 1 = 0").contains { $0.contains("quadratic formula") }
+        && !explanations("x² + 2x − 1 = 0").contains { $0.hasPrefix("Factor") },
+      "steps: \(explanations("x² + 2x − 1 = 0"))")
+check("(x + 2)(x + 3) expands without factoring back",
+      !explanations("(x + 2)(x + 3)").contains { $0.contains("Factor") },
+      "steps: \(explanations("(x + 2)(x + 3)"))")
+check("6x² + 3x takes out 3x first", explanations("6x² + 3x").first == "Take out the common factor 3x",
+      "steps: \(explanations("6x² + 3x"))")
+
+calculator.reset()
+calculator.type("x^2>+5x+6=")
+check("keypad factors x² + 5x + 6", calculator.solution?.answerText == "(x + 2)(x + 3)",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
