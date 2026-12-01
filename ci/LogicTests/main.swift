@@ -203,7 +203,7 @@ for (problem, expected) in simplifications {
     check("simplify \(problem)", solution?.answerText == expected, "got \(String(describing: solution?.answerText))")
 }
 
-for bad in ["1/0", "x³ = 8", "2x + 3y = 5", "= 5", "x/x = 1", "hello there"] {
+for bad in ["1/0", "x¹³ = 8", "2x + 3y = 5", "= 5", "x/x = 1", "hello there"] {
     let solution = try? MathSolver.solve(bad)
     check("solve rejects \"\(bad)\"", solution == nil, "got \(String(describing: solution?.answerText))")
 }
@@ -330,6 +330,67 @@ calculator.press(.abc)
 check("abc shows letters", calculator.lettersMode, "not in letters mode")
 calculator.press(.letter("x"))
 check("letters go back to numbers after one", !calculator.lettersMode, "still in letters mode")
+
+// MARK: Higher powers and calculus
+
+let advanced: [(String, String)] = [
+    ("x³ − 6x² + 11x − 6 = 0", "x = 1 or x = 2 or x = 3"),
+    ("x³ = 8", "x = 2"),
+    ("x^4 − 5x^2 + 4 = 0", "x = −2 or x = −1 or x = 1 or x = 2"),
+    ("x³ + x = 0", "x = 0"),
+    ("2x³ − x² − 2x + 1 = 0", "x = −1 or x = 1/2 or x = 1"),
+    ("x² = x² + 2x + 4", "x = −2"),
+    ("d/dx x^3 − 3x", "3x² − 3"),
+    ("derivative of 2x^2 + 5", "4x"),
+    ("d/dt t^4", "4t³"),
+    ("differentiate (x + 1)(x − 1)", "2x"),
+    ("∫ 2x dx", "x² + C"),
+    ("integral of 3x^2 + 1", "x³ + x + C"),
+    ("integral of x^2 from 0 to 3", "9"),
+    ("∫ x dx from 1 to 2", "3/2"),
+    ("minimum of x^2 − 4x + 1", "Minimum value −3 at x = 2"),
+    ("max of −x^2 + 2x", "Maximum value 1 at x = 1"),
+    ("find the minimum of f(x) = x^2 + 1", "Minimum value 1 at x = 0"),
+    ("minimum of x^3", "No minimum"),
+]
+for (problem, expected) in advanced {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("solve \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("solve \(problem)", false, "threw \(error)")
+    }
+}
+
+if let numeric = try? MathSolver.solve("x³ − 2 = 0") {
+    check("x³ = 2 is found numerically", close(numeric.value, 1.259921049894873), "got \(String(describing: numeric.value))")
+} else {
+    check("x³ = 2 is found numerically", false, "threw")
+}
+
+if let local = try? MathSolver.solve("minimum of x^3 − 3x") {
+    check("odd power gives a local minimum", local.answerText == "Local minimum value −2 at x = 1", "got \(local.answerText)")
+}
+
+calculator.reset()
+calculator.type("Dx^3>−3x=")
+check("keypad d/dx", calculator.solution?.answerText == "3x² − 3",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("I2x=")
+check("keypad ∫", calculator.solution?.answerText == "x² + C",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("Nx^2>−4x+1=")
+check("keypad min", calculator.solution?.answerText == "Minimum value −3 at x = 2",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("x^3>−8~0=")
+check("keypad x³ − 8 = 0", calculator.solution?.answerText == "x = 2",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
 
 // MARK: Result
 

@@ -15,10 +15,10 @@ struct CalculatorView: View {
         if calculator.lettersMode {
             return [
                 [.letter("x"), .letter("y"), .letter("z"), .equalsSign],
-                [.letter("a"), .letter("b"), .letter("c"), .letter("d")],
-                [.letter("m"), .letter("n"), .letter("p"), .letter("t")],
-                [.letter("k"), .letter("r"), .letter("s"), .pi],
-                [.abc, .letter("u"), .letter("v"), .allLetters],
+                [.calculus("d/dx"), .calculus("∫"), .calculus("min"), .calculus("max")],
+                [.letter("a"), .letter("b"), .letter("c"), .letter("t")],
+                [.letter("m"), .letter("n"), .letter("p"), .pi],
+                [.abc, .letter("k"), .letter("r"), .allLetters],
             ]
         }
         let top: [CalcKey] = calculator.fnMode

@@ -19,6 +19,11 @@ struct SolveView: View {
         "1/2 + 1/3",
         "(2/3)² + 2³",
         "(x + 1)(x − 1)",
+        "x³ − 6x² + 11x − 6 = 0",
+        "d/dx x³ − 3x",
+        "∫ 2x dx",
+        "integral of x² from 0 to 3",
+        "minimum of x² − 4x + 1",
     ]
 
     var body: some View {

@@ -10,6 +10,7 @@ enum CalcKey: Hashable {
     case equalsSign        // types "=" into an equation (the green key solves)
     case abc               // shows the letter keys
     case allLetters        // opens the whole alphabet
+    case calculus(String)  // "d/dx", "∫", "min", "max" in front of a problem
 
     enum Style {
         case number, operation, function, equals
@@ -34,6 +35,7 @@ enum CalcKey: Hashable {
         case .equalsSign: return "="
         case .abc: return "abc"
         case .allLetters: return "A–Z"
+        case .calculus(let command): return command
         }
     }
 
@@ -59,6 +61,10 @@ enum CalcKey: Hashable {
         case .equalsSign: return "equals sign"
         case .abc: return "letters"
         case .allLetters: return "all letters"
+        case .calculus("d/dx"): return "derivative"
+        case .calculus("∫"): return "integral"
+        case .calculus("min"): return "minimum of"
+        case .calculus: return "maximum of"
         }
     }
 
@@ -336,6 +342,22 @@ final class CalculatorModel {
             lettersMode.toggle()
         case .allLetters:
             break   // the view opens the alphabet
+        case .calculus(let command):
+            // These go at the very start: d/dx (…), ∫ (…), min (…), max (…).
+            startFreshIfShowingAnswer()
+            let commands: Set<String> = ["d/dx", "∫", "min ", "max "]
+            if case .symbol(let first)? = row.items.first, commands.contains(first) {
+                row.items.removeFirst()          // replace an earlier d/dx, ∫, min or max
+                if cursor.path.isEmpty { cursor.index -= 1 }
+            }
+            let symbol = command == "min" || command == "max" ? command + " " : command
+            row.items.insert(.symbol(symbol), at: 0)
+            if cursor.path.isEmpty {
+                cursor.index += 1
+            } else {
+                cursor.path[0].item += 1         // the box the cursor is in moved one place right
+            }
+            lettersMode = false
         }
         return .nothing
     }
@@ -376,6 +398,10 @@ final class CalculatorModel {
             case "a"..."z": press(.letter(String(character)))
             case "~": press(.equalsSign)   // the "=" typed into an equation
             case "@": press(.abc)          // show the letter keys
+            case "D": press(.calculus("d/dx"))
+            case "I": press(.calculus("∫"))
+            case "N": press(.calculus("min"))
+            case "M": press(.calculus("max"))
             default: break
             }
         }

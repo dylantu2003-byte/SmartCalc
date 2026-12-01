@@ -28,20 +28,35 @@ private struct StepList {
     }
 }
 
-/// A polynomial up to x²: c[0] + c[1]·x + c[2]·x².
+/// A polynomial: c[0] + c[1]·x + c[2]·x² + … up to x¹². `c` always has at least 3 entries.
 struct Poly: Equatable {
     var c: [Num]
+
+    static let maxDegree = 12
 
     init(_ c0: Num = .zero, _ c1: Num = .zero, _ c2: Num = .zero) {
         c = [c0, c1, c2]
     }
 
-    var degree: Int { !c[2].isZero ? 2 : (!c[1].isZero ? 1 : 0) }
+    init(coefficients: [Num]) {
+        var list = coefficients
+        while list.count > 3, list.last?.isZero == true { list.removeLast() }
+        while list.count < 3 { list.append(.zero) }
+        c = list
+    }
+
+    var degree: Int { c.lastIndex(where: { !$0.isZero }) ?? 0 }
     var isZero: Bool { c.allSatisfy(\.isZero) }
-    var negated: Poly { Poly(c[0].negated, c[1].negated, c[2].negated) }
+    var leading: Num { c[degree] }
+    var negated: Poly { Poly(coefficients: c.map(\.negated)) }
+
+    func coefficient(_ power: Int) -> Num {
+        power < c.count ? c[power] : .zero
+    }
 
     func plus(_ other: Poly) -> Poly {
-        Poly(c[0].plus(other.c[0]), c[1].plus(other.c[1]), c[2].plus(other.c[2]))
+        let count = max(c.count, other.c.count)
+        return Poly(coefficients: (0..<count).map { coefficient($0).plus(other.coefficient($0)) })
     }
 
     func minus(_ other: Poly) -> Poly {
@@ -49,26 +64,56 @@ struct Poly: Equatable {
     }
 
     func scaled(by k: Num) -> Poly {
-        Poly(c[0].times(k), c[1].times(k), c[2].times(k))
+        Poly(coefficients: c.map { $0.times(k) })
     }
 
     func times(_ other: Poly) throws -> Poly {
-        var result = [Num](repeating: .zero, count: 5)
-        for i in 0..<3 where !c[i].isZero {
-            for j in 0..<3 where !other.c[j].isZero {
+        guard degree + other.degree <= Poly.maxDegree else {
+            throw CalcError.syntax("Powers up to x¹² are supported")
+        }
+        var result = [Num](repeating: .zero, count: degree + other.degree + 1)
+        for i in 0...degree where !c[i].isZero {
+            for j in 0...other.degree where !other.c[j].isZero {
                 result[i + j] = result[i + j].plus(c[i].times(other.c[j]))
             }
         }
-        guard result[3].isZero && result[4].isZero else {
-            throw CalcError.syntax("Only problems up to x² are supported")
+        return Poly(coefficients: result)
+    }
+
+    func value(at x: Num) -> Num {
+        var result = Num.zero
+        for power in stride(from: degree, through: 0, by: -1) {
+            result = result.times(x).plus(c[power])
         }
-        return Poly(result[0], result[1], result[2])
+        return result
+    }
+
+    /// d/dx: each a·xⁿ becomes n·a·xⁿ⁻¹.
+    var derivative: Poly {
+        guard degree > 0 else { return Poly() }
+        return Poly(coefficients: (1...degree).map { c[$0].times(.integer($0)) })
+    }
+
+    /// ∫ dx without the + C: each a·xⁿ becomes a·xⁿ⁺¹/(n + 1).
+    func antiderivative() throws -> Poly {
+        var list: [Num] = [.zero]
+        for power in 0...degree {
+            list.append(try c[power].divided(by: .integer(power + 1)))
+        }
+        return Poly(coefficients: list)
+    }
+
+    /// Just the a·xⁿ term.
+    func term(_ power: Int) -> Poly {
+        var list = [Num](repeating: .zero, count: power + 1)
+        list[power] = coefficient(power)
+        return Poly(coefficients: list)
     }
 
     /// Written the usual way, highest power first: 3x² − x/4 + 2.
     func expression(_ variable: String) -> MathExpr {
         var result: MathExpr?
-        for power in stride(from: 2, through: 0, by: -1) {
+        for power in stride(from: degree, through: 0, by: -1) {
             let coefficient = c[power]
             guard !coefficient.isZero else { continue }
             let term = Poly.term(coefficient.isNegative ? coefficient.negated : coefficient, power: power, variable: variable)
@@ -105,6 +150,7 @@ enum MathSolver {
     /// Solves typed, written or dictated text.
     static func solve(_ text: String) throws -> MathSolution {
         let prepared = prepare(text)
+        if let calculusSolution = try calculus(prepared) { return calculusSolution }
         let sides = prepared.split(separator: "=", omittingEmptySubsequences: false).map(String.init)
         switch sides.count {
         case 1:
@@ -123,6 +169,11 @@ enum MathSolver {
 
     /// Solves what was built on the calculator keypad.
     static func solve(editor row: EditRow) throws -> MathSolution {
+        // d/dx, ∫, min and max keys start the problem; those go through the text solver.
+        let text = row.linearText
+        if ["d/d", "∫", "min ", "max "].contains(where: { text.hasPrefix($0) }) {
+            return try solve(text)
+        }
         let sides = row.linearText.split(separator: "=", omittingEmptySubsequences: false).map(String.init)
         switch sides.count {
         case 1:
@@ -477,7 +528,11 @@ enum MathSolver {
         if tidy != problem {
             steps.add("Expand brackets and combine like terms", tidy)
         }
-        if leftPoly.minus(rightPoly).degree == 2 {
+        let difference = leftPoly.minus(rightPoly).degree
+        if difference >= 3 {
+            return try solveHigher(leftPoly, rightPoly, variable: v, problem: problem, steps: steps)
+        }
+        if difference == 2 {
             return try solveQuadratic(leftPoly, rightPoly, variable: v, problem: problem, steps: steps)
         }
         return try solveLinear(left, right, leftPoly, rightPoly, variable: v, problem: problem, steps: steps)
@@ -495,10 +550,9 @@ enum MathSolver {
         }
 
         func moveToLeft(power: Int) {
-            let k = r.c[power]
+            let k = r.coefficient(power)
             guard !k.isZero else { return }
-            var move = Poly()
-            move.c[power] = k
+            let move = r.term(power)
             l = l.minus(move)
             r = r.minus(move)
             let term = Poly.term(k.isNegative ? k.negated : k, power: power, variable: v).row.plainText
@@ -506,12 +560,14 @@ enum MathSolver {
         }
 
         // Unknown only on the right: swap the sides.
-        if l.c[1].isZero && l.c[2].isZero && !r.c[1].isZero {
+        if l.degree == 0 && !r.c[1].isZero {
             swap(&l, &r)
             show("Swap the two sides")
         }
-        moveToLeft(power: 2)
-        moveToLeft(power: 1)
+        // Equal x², x³… on both sides cancel; then move the x terms across.
+        for power in stride(from: max(r.degree, 2), through: 1, by: -1) {
+            moveToLeft(power: power)
+        }
 
         let a = l.c[1]
         if a.isZero {
@@ -727,8 +783,8 @@ enum MathSolver {
                 let value = try base.c[0].raised(to: exponent.c[0])
                 return Poly(value)
             }
-            guard let k = exponent.c[0].integer, (0...2).contains(k) else {
-                throw CalcError.syntax("Only problems up to \(v)² are supported")
+            guard let k = exponent.c[0].integer, (0...Poly.maxDegree).contains(k) else {
+                throw CalcError.syntax("Powers of \(v) must be whole numbers up to 12")
             }
             var result = Poly(.one)
             for _ in 0..<k { result = try result.times(base) }
@@ -765,5 +821,371 @@ enum MathSolver {
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return text }
         let range = NSRange(text.startIndex..., in: text)
         return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: template)
+    }
+}
+
+// MARK: - Higher powers and calculus
+
+extension MathSolver {
+
+    // MARK: Equations with x³ and up
+
+    private static func solveHigher(_ leftPoly: Poly, _ rightPoly: Poly, variable v: String,
+                                    problem: MathRow, steps: StepList) throws -> MathSolution {
+        var steps = steps
+        var p = leftPoly.minus(rightPoly)
+        let zero = MathExpr.number(.zero)
+        if !rightPoly.isZero {
+            steps.add("Move everything to one side", MathExpr.equationRow(p.expression(v), zero))
+        }
+        if p.leading.isNegative {
+            p = p.negated
+            steps.add("Multiply both sides by −1", MathExpr.equationRow(p.expression(v), zero))
+        }
+        let roots = findRoots(p, variable: v, steps: &steps)
+        guard !roots.isEmpty else {
+            steps.add("No real number makes it 0", MathRow.text("No real solution"))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text("No real solution"),
+                                answerText: "No real solution")
+        }
+        return rootsSolution(problem: problem, steps: steps, variable: v, roots: roots)
+    }
+
+    /// The real roots of p, exact where possible: factor out x, then try fraction roots
+    /// (the rational root test), then the quadratic formula, then narrow in numerically.
+    private static func findRoots(_ p: Poly, variable v: String, steps: inout StepList) -> [Num] {
+        let zero = MathExpr.number(.zero)
+        let unknown = MathExpr.variable(v)
+        var roots: [Num] = []
+        var rest = p
+
+        // x is a factor when there's no plain number.
+        var zeroPower = 0
+        while rest.degree > 0 && rest.c[0].isZero {
+            rest = Poly(coefficients: Array(rest.c.dropFirst()))
+            zeroPower += 1
+        }
+        if zeroPower > 0 {
+            roots.append(.zero)
+            let factor: MathExpr = zeroPower == 1 ? unknown : .power(unknown, .number(.integer(zeroPower)))
+            let row = rest.degree == 0
+                ? MathExpr.equationRow(factor, zero)
+                : MathExpr.equationRow(.multiply(factor, .group(rest.expression(v)), implicit: true), zero)
+            steps.add("Factor out \(factor.row.plainText), so \(v) = 0 is one answer", row)
+        }
+
+        // Fraction roots: each one splits off a factor (x − r).
+        while rest.degree >= 3, let r = rationalRoot(of: rest) {
+            rest = dividedByRoot(rest, r)
+            roots.append(r)
+            let factorText = Poly(r.negated, .one).expression(v)
+            steps.add("Try \(v) = \(r.plainText): it makes it 0, so (\(factorText.row.plainText)) is a factor",
+                      MathExpr.equationRow(.multiply(.group(factorText), .group(rest.expression(v)), implicit: true), zero))
+        }
+
+        switch rest.degree {
+        case 0:
+            break
+        case 1:
+            if let root = try? rest.c[0].negated.divided(by: rest.c[1]) {
+                roots.append(root)
+                steps.add("Solve the last part", MathExpr.equationRow(unknown, .number(root)))
+            }
+        case 2:
+            let a = rest.c[2]
+            let b = rest.c[1]
+            let c = rest.c[0]
+            let discriminant = b.times(b).minus(Num.integer(4).times(a).times(c))
+            if discriminant.isNegative {
+                steps.add("The \(v)² part has no real answers (its discriminant is negative)",
+                          MathExpr.equationRow(rest.expression(v), zero))
+            } else if let rootOfD = try? discriminant.squareRoot() {
+                let twoA = Num.integer(2).times(a)
+                let found = [b.negated.minus(rootOfD), b.negated.plus(rootOfD)].compactMap { try? $0.divided(by: twoA) }
+                roots.append(contentsOf: found)
+                steps.add("Solve the \(v)² part with the quadratic formula",
+                          MathExpr.equationRow(unknown, .fraction(.plusMinus(.number(b.negated), .root(.number(discriminant))), .number(twoA))))
+            }
+        default:
+            let numeric = numericRoots(rest).map { Num.approx($0) }
+            roots.append(contentsOf: numeric)
+            steps.add("No whole-number or fraction answers are left, so narrow in on the rest numerically",
+                      MathExpr.equationRow(rest.expression(v), zero))
+        }
+        return roots
+    }
+
+    /// A root p/q where p divides the constant and q divides the leading coefficient, if there is one.
+    private static func rationalRoot(of poly: Poly) -> Num? {
+        // Clear fractions so every coefficient is a whole number.
+        var scale = 1
+        for coefficient in poly.c {
+            guard let r = coefficient.rational, let next = Rational.lcm(scale, r.denominator) else { return nil }
+            scale = next
+        }
+        var whole: [Int] = []
+        for coefficient in poly.c {
+            guard let r = coefficient.rational,
+                  let value = Rational.checkedMultiply(r.numerator, scale / r.denominator) else { return nil }
+            whole.append(value)
+        }
+        let constant = abs(whole[0])
+        let leading = abs(whole[poly.degree])
+        guard constant > 0, constant <= 1_000_000_000, leading <= 1_000_000_000 else { return nil }
+
+        var candidates: [Rational] = []
+        for top in divisors(of: constant) {
+            for bottom in divisors(of: leading) {
+                for sign in [1, -1] {
+                    if let r = Rational(sign * top, bottom), !candidates.contains(r) { candidates.append(r) }
+                }
+            }
+            if candidates.count > 4000 { break }
+        }
+        candidates.sort { first, second in
+            let a = abs(first.doubleValue)
+            let b = abs(second.doubleValue)
+            return a == b ? first.doubleValue > second.doubleValue : a < b
+        }
+        for candidate in candidates where poly.value(at: .exact(candidate)).isZero {
+            return .exact(candidate)
+        }
+        return nil
+    }
+
+    private static func divisors(of n: Int) -> [Int] {
+        guard n > 0 else { return [] }
+        var small: [Int] = []
+        var large: [Int] = []
+        var i = 1
+        while i * i <= n {
+            if n % i == 0 {
+                small.append(i)
+                if i != n / i { large.append(n / i) }
+            }
+            i += 1
+        }
+        return small + large.reversed()
+    }
+
+    /// Synthetic division by (x − r).
+    private static func dividedByRoot(_ p: Poly, _ r: Num) -> Poly {
+        let n = p.degree
+        var quotient = [Num](repeating: .zero, count: n)
+        quotient[n - 1] = p.c[n]
+        if n >= 2 {
+            for k in stride(from: n - 1, through: 1, by: -1) {
+                quotient[k - 1] = p.c[k].plus(r.times(quotient[k]))
+            }
+        }
+        return Poly(coefficients: quotient)
+    }
+
+    /// Real roots found by scanning for sign changes and narrowing in (bisection).
+    private static func numericRoots(_ p: Poly) -> [Double] {
+        let n = p.degree
+        guard n >= 1 else { return [] }
+        let a = p.c.map(\.double)
+        func f(_ x: Double) -> Double {
+            var result = 0.0
+            for power in stride(from: n, through: 0, by: -1) { result = result * x + a[power] }
+            return result
+        }
+        var bound = 1.0
+        for power in 0..<n { bound = max(bound, 1 + abs(a[power] / a[n])) }
+        var roots: [Double] = []
+        let samples = 4000
+        var previousX = -bound
+        var previousY = f(previousX)
+        for k in 1...samples {
+            let x = -bound + 2 * bound * Double(k) / Double(samples)
+            let y = f(x)
+            if previousY == 0 {
+                roots.append(previousX)
+            } else if previousY * y < 0 {
+                var low = previousX
+                var high = x
+                var fLow = previousY
+                for _ in 0..<200 {
+                    let middle = (low + high) / 2
+                    let fMiddle = f(middle)
+                    if fMiddle == 0 {
+                        low = middle
+                        high = middle
+                        break
+                    }
+                    if fLow * fMiddle < 0 {
+                        high = middle
+                    } else {
+                        low = middle
+                        fLow = fMiddle
+                    }
+                }
+                roots.append((low + high) / 2)
+            }
+            previousX = x
+            previousY = y
+        }
+        if previousY == 0 { roots.append(previousX) }
+        // Roots where the curve only touches zero show up as turning points.
+        if n >= 2 {
+            for turning in numericRoots(p.derivative) where abs(f(turning)) < 1e-9 * max(1, abs(a[n])) {
+                roots.append(turning)
+            }
+        }
+        var unique: [Double] = []
+        for root in roots.sorted() where !unique.contains(where: { abs($0 - root) < 1e-7 }) {
+            unique.append(abs(root) < 1e-12 ? 0 : root)
+        }
+        return unique
+    }
+
+    // MARK: Calculus commands
+
+    /// "d/dx x³ − 3x", "derivative of …", "∫ 2x dx", "integral of x² from 0 to 3", "minimum of x² − 4x + 1".
+    fileprivate static func calculus(_ text: String) throws -> MathSolution? {
+        var s = text.trimmingCharacters(in: .whitespaces)
+        s = replacingMatches(of: #"^(?:find|work out)\s+(?:the\s+)?"#, in: s, with: "")
+        s = replacingMatches(of: #"\s+with respect to\s+[a-z]\s*$"#, in: s, with: "")
+
+        if let g = groups(#"^(?:d/d([a-z])\s*|(?:the\s+)?derivative\s+of\s+|differentiate\s+)(.+)$"#, s) {
+            return try derivative(of: stripFunctionName(g[1]), variable: g[0].isEmpty ? nil : g[0])
+        }
+        if let g = groups(#"^(?:∫|(?:the\s+)?integral\s+of\s+|integrate\s+)\s*(.+?)(?:\s*d([a-z]))?(?:\s+from\s+(.+?)\s+to\s+(.+))?$"#, s) {
+            return try integral(of: stripFunctionName(g[0]), variable: g[1].isEmpty ? nil : g[1],
+                                from: g[2].isEmpty ? nil : g[2], to: g[3].isEmpty ? nil : g[3])
+        }
+        if let g = groups(#"^(?:the\s+)?(minimum|minimize|minimise|min|maximum|maximize|maximise|max)\b(?:\s+(?:value\s+)?of)?\s*(.+)$"#, s) {
+            return try extreme(of: stripFunctionName(g[1]), findingMinimum: g[0].lowercased().hasPrefix("min"))
+        }
+        return nil
+    }
+
+    /// "f(x) = x²" or "y = x²" → "x²"
+    private static func stripFunctionName(_ text: String) -> String {
+        replacingMatches(of: #"^\s*(?:[a-z]\s*\(\s*[a-z]\s*\)|y)\s*=\s*"#, in: text, with: "")
+    }
+
+    private static func calculusPolynomial(_ text: String, variable given: String?, what: String) throws -> (MathExpr, Poly, String) {
+        let expression = try MathParser.parse(text)
+        let names = expression.variables
+        guard names.count <= 1 else { throw CalcError.syntax("Use just one letter, like x") }
+        let v = given ?? names.first ?? "x"
+        do {
+            let p = try polynomial(expression, variable: v)
+            return (expression, p, v)
+        } catch {
+            throw CalcError.syntax("\(what) works for polynomials so far, like 3x² + 2x − 5")
+        }
+    }
+
+    private static func derivative(of text: String, variable given: String?) throws -> MathSolution {
+        let (expression, p, v) = try calculusPolynomial(text, variable: given, what: "Differentiating")
+        var steps = StepList()
+        let tidy = p.expression(v)
+        if tidy.row != expression.row { steps.add("Expand and combine like terms", tidy.row) }
+        let d = p.derivative
+        var changes: [String] = []
+        for power in stride(from: p.degree, through: 0, by: -1) where !p.coefficient(power).isZero {
+            let before = p.term(power).expression(v).row.plainText
+            let after = power == 0 ? "0" : p.term(power).derivative.expression(v).row.plainText
+            changes.append("\(before) → \(after)")
+        }
+        steps.add("Power rule: bring the power down and lower it by 1; a plain number becomes 0. "
+                  + changes.joined(separator: ", "),
+                  MathRow.text("d/d\(v) = ") + d.expression(v).row)
+        let problem = MathRow.text("d/d\(v) ") + MathExpr.parenthesized(expression.row)
+        let answer = d.expression(v).row
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
+    }
+
+    private static func integral(of text: String, variable given: String?, from lower: String?, to upper: String?) throws -> MathSolution {
+        let (expression, p, v) = try calculusPolynomial(text, variable: given, what: "Integrating")
+        var steps = StepList()
+        let tidy = p.expression(v)
+        if tidy.row != expression.row { steps.add("Expand and combine like terms", tidy.row) }
+        let antiderivative = try p.antiderivative()
+        steps.add("Power rule for integrals: raise each power by 1, then divide by the new power",
+                  antiderivative.expression(v).row + MathRow.text(" + C"))
+        var problem = MathRow.text("∫ ") + MathExpr.parenthesized(expression.row) + MathRow.text(" d\(v)")
+
+        guard let lower, let upper else {
+            let answer = antiderivative.expression(v).row + MathRow.text(" + C")
+            return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
+        }
+        let a = try evaluate(MathParser.parse(lower))
+        let b = try evaluate(MathParser.parse(upper))
+        problem = problem + MathRow.text(" from \(a.plainText) to \(b.plainText)")
+        let atUpper = antiderivative.value(at: b)
+        let atLower = antiderivative.value(at: a)
+        let result = atUpper.minus(atLower)
+        steps.add("Put in the limits: F(\(b.plainText)) − F(\(a.plainText))",
+                  MathExpr.subtract(.number(atUpper), .number(atLower)).row + MathRow.text(" = ") + MathExpr.number(result).row)
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathExpr.number(result).row,
+                            answerText: result.plainText, notes: notes(for: result), value: result.double, number: result)
+    }
+
+    private static func extreme(of text: String, findingMinimum: Bool) throws -> MathSolution {
+        let (expression, p, v) = try calculusPolynomial(text, variable: nil, what: "Finding a minimum or maximum")
+        let word = findingMinimum ? "minimum" : "maximum"
+        let problem = MathRow.text(findingMinimum ? "Minimum of " : "Maximum of ") + expression.row
+        guard p.degree >= 2 else {
+            throw CalcError.syntax("A straight line has no \(word)")
+        }
+        var steps = StepList()
+        let d = p.derivative
+        let dd = d.derivative
+        steps.add("Take the derivative (the slope)", MathRow.text("f′(\(v)) = ") + d.expression(v).row)
+        steps.add("The \(word) is where the slope is 0", MathExpr.equationRow(d.expression(v), .number(.zero)))
+        let critical = findRoots(d, variable: v, steps: &steps)
+        steps.add("Second derivative: it says which way the curve bends", MathRow.text("f″(\(v)) = ") + dd.expression(v).row)
+
+        var bestX: Num? = nil
+        var bestY: Num? = nil
+        for x in critical {
+            let bend = dd.value(at: x).double
+            let y = p.value(at: x)
+            let kind: String
+            if bend > 1e-12 {
+                kind = "it curves up, so it's a minimum"
+            } else if bend < -1e-12 {
+                kind = "it curves down, so it's a maximum"
+            } else {
+                kind = "it's flat, so neither"
+            }
+            steps.add("At \(v) = \(x.plainText), f″ = \(NumberFormat.approximate(bend)): \(kind)",
+                      MathRow.text("f(\(x.plainText)) = ") + MathExpr.number(y).row)
+            let wanted = findingMinimum ? bend > 1e-12 : bend < -1e-12
+            guard wanted else { continue }
+            if let current = bestY {
+                let better = findingMinimum ? y.double < current.double : y.double > current.double
+                if !better { continue }
+            }
+            bestX = x
+            bestY = y
+        }
+        guard let x = bestX, let y = bestY else {
+            let text = "No \(word)"
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(text), answerText: text)
+        }
+        // An even power with the right sign means this is the lowest (or highest) point overall.
+        let global = p.degree % 2 == 0 && (findingMinimum ? !p.leading.isNegative : p.leading.isNegative)
+        let label = global ? "\(word.capitalized) value " : "Local \(word) value "
+        let answer = MathRow.text(label) + MathExpr.number(y).row + MathRow.text(" at \(v) = ") + MathExpr.number(x).row
+        var notes: [String] = []
+        if !global {
+            notes.append("The graph keeps going \(findingMinimum ? "down" : "up") forever, so this is only a local \(word)")
+        }
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                            notes: notes, value: y.double, number: y)
+    }
+
+    private static func groups(_ pattern: String, _ text: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text))
+        else { return nil }
+        return (1..<match.numberOfRanges).map { index in
+            Range(match.range(at: index), in: text).map { String(text[$0]) } ?? ""
+        }
     }
 }
