@@ -1570,7 +1570,7 @@ extension MathSolver {
         let calls = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
         for call in calls {
             guard let range = Range(call.range, in: text) else { continue }
-            let found = String(text[range]).lowercased()
+            let found = String(text[range]).lowercased().trimmingCharacters(in: .whitespaces)
             guard found.hasPrefix(function), found.hasSuffix(v) || found.hasSuffix(")") else {
                 throw CalcError.syntax("Use one of sin, cos or tan at a time")
             }
