@@ -204,7 +204,11 @@ enum MathSolver {
     static func prepare(_ text: String) -> String {
         var s = SmartParser.numbersFromWords(text.lowercased())
         let rules: [(String, String)] = [
-            (#"^\s*(?:solve|simplify|calculate|work out|what is|what's|whats)\s*:?\s*"#, ""),
+            // Typed the textbook/LaTeX way: x^{3} → x^3, other {…} → (…).
+            (#"\^\{\s*(\d+)\s*\}"#, "^$1"),
+            (#"\{"#, "("),
+            (#"\}"#, ")"),
+            (#"^\s*(?:solve|simplify|factorise|factorize|factor|expand|calculate|work out|what is|what's|whats)\s*:?\s*"#, ""),
             (#"\s+for\s+[a-z]\s*$"#, ""),
             (#"\b(?:is\s+)?less\s+than\s+or\s+equal\s+to\b"#, " ≤ "),
             (#"\b(?:is\s+)?(?:greater|more)\s+than\s+or\s+equal\s+to\b"#, " ≥ "),
@@ -1895,6 +1899,9 @@ extension MathSolver {
             }
             // A perfect square or a common factor needs the tidy final form.
             if steps.steps.last?.math != answer.row { steps.add("Put it together", answer.row) }
+        } else if let (explanation, row) = cubesStep(inside, variable: v) {
+            steps.add(explanation, frontRow + (sharesSomething ? MathExpr.parenthesized(row) : row))
+            steps.add("Use the pattern", answer.row)
         } else if !f.linear.isEmpty {
             steps.add("Try values of \(v) that make it 0. Each one, r, gives a factor (\(v) − r)", answer.row)
         }
@@ -1924,6 +1931,31 @@ extension MathSolver {
                         + MathExpr.equationRow(f.linear[1].expression(v), zero))
         }
         return rootsSolution(problem: problem, steps: steps, variable: v, roots: roots)
+    }
+
+    /// Sum or difference of two cubes, like 125x³ + 8 = (5x)³ + 2³.
+    private static func cubesStep(_ q: Poly, variable v: String) -> (String, MathRow)? {
+        guard q.degree == 3, q.c[1].isZero, q.c[2].isZero,
+              let a3 = q.c[3].integer, let b3 = q.c[0].integer, b3 != 0,
+              let a = cubeRoot(a3), let b = cubeRoot(abs(b3)) else { return nil }
+        let three = MathExpr.number(.integer(3))
+        let aTerm = Poly.term(.integer(a), power: 1, variable: v)
+        let aCubed: MathExpr = a == 1 ? .power(.variable(v), three) : .power(.group(aTerm), three)
+        let bCubed = MathExpr.power(.number(.integer(b)), three)
+        let names = "a = \(aTerm.row.plainText) and b = \(b)"
+        if b3 > 0 {
+            return ("Sum of two cubes: a³ + b³ = (a + b)(a² − ab + b²), with \(names)", MathExpr.add(aCubed, bCubed).row)
+        }
+        return ("Difference of two cubes: a³ − b³ = (a − b)(a² + ab + b²), with \(names)", MathExpr.subtract(aCubed, bCubed).row)
+    }
+
+    private static func cubeRoot(_ n: Int) -> Int? {
+        guard n > 0 else { return nil }
+        let guess = Int(cbrt(Double(n)).rounded())
+        for r in [guess - 1, guess, guess + 1] where r > 0 {
+            if let square = Rational.checkedMultiply(r, r), Rational.checkedMultiply(square, r) == n { return r }
+        }
+        return nil
     }
 
     /// "Divide both sides by 2" or "Multiply both sides by 6" to take out a common number or clear fractions.

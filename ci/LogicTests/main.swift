@@ -469,6 +469,13 @@ let factoring: [(String, String)] = [
     ("x² − 6x + 9 = 0", "x = 3"),
     ("6x² − x − 2 = 0", "x = −1/2 or x = 2/3"),
     ("x³ − 2x² − 3x = 0", "x = −1 or x = 0 or x = 3"),
+    // Sums and differences of cubes, including the x^{3} way of typing.
+    ("125x³ + 8", "(5x + 2)(25x² − 10x + 4)"),
+    ("125x^{3}+8", "(5x + 2)(25x² − 10x + 4)"),
+    ("factor 125x^3 + 8", "(5x + 2)(25x² − 10x + 4)"),
+    ("x³ − 8", "(x − 2)(x² + 2x + 4)"),
+    ("2x³ + 16", "2(x + 2)(x² − 2x + 4)"),
+    ("125x³ + 8 = 0", "x = −2/5"),
 ]
 for (problem, expected) in factoring {
     do {
@@ -502,9 +509,17 @@ check("(x + 2)(x + 3) expands without factoring back",
 check("6x² + 3x takes out 3x first", explanations("6x² + 3x").first == "Take out the common factor 3x",
       "steps: \(explanations("6x² + 3x"))")
 
+check("125x³ + 8 names the sum of cubes", explanations("125x³ + 8").contains { $0.hasPrefix("Sum of two cubes") },
+      "steps: \(explanations("125x³ + 8"))")
+
 calculator.reset()
 calculator.type("x^2>+5x+6=")
 check("keypad factors x² + 5x + 6", calculator.solution?.answerText == "(x + 2)(x + 3)",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("125x^3>+8=")
+check("keypad factors 125x³ + 8", calculator.solution?.answerText == "(5x + 2)(25x² − 10x + 4)",
       "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
 
 // MARK: Result
