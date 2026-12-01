@@ -2010,11 +2010,13 @@ extension MathSolver {
 
     /// √n = outside·√inside with inside as small as possible: √24 = 2√6.
     static func simplifiedRoot(_ n: Int) -> (outside: Int, inside: Int)? {
-        guard n > 0, n <= 1_000_000_000_000 else { return nil }
+        // The watch uses 32-bit whole numbers, so keep the limit within what Int holds there.
+        let limit = Int.bitWidth == 64 ? Int(truncatingIfNeeded: Int64(1_000_000_000_000)) : Int.max
+        guard n > 0, n <= limit else { return nil }
         var outside = 1
         var inside = n
         var f = 2
-        while f * f <= inside {
+        while f <= inside / f {
             while inside % (f * f) == 0 {
                 inside /= f * f
                 outside *= f
