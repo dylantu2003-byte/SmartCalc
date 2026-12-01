@@ -1,11 +1,17 @@
 # XcodeGen spec: `xcodegen generate` turns this into SmartCalc.xcodeproj.
 # The GitHub workflow does this automatically; on a Mac you can run it yourself
 # after `brew install xcodegen`.
+#
+# Two apps:
+#   SmartCalc       the Apple Watch app (the real app)
+#   SmartCalcPhone  a small iPhone app that carries the watch app when sideloading,
+#                   with the step-by-step solver on the phone too
 name: SmartCalc
 
 options:
   deploymentTarget:
     watchOS: "10.0"
+    iOS: "17.0"
 
 settings:
   base:
@@ -22,7 +28,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: SmartCalc
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.smartcalc
+        PRODUCT_BUNDLE_IDENTIFIER: com.smartcalcwatch.k7q2.watchkitapp
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: Config/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: SmartCalc
@@ -30,4 +36,28 @@ targets:
         INFOPLIST_KEY_WKWatchOnly: "YES"
         TARGETED_DEVICE_FAMILY: "4"
         ENABLE_PREVIEWS: "YES"
+    scheme: {}
+
+  SmartCalcPhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: PhoneApp
+      - path: SmartCalc/ExactMath.swift
+      - path: SmartCalc/MathExpr.swift
+      - path: SmartCalc/MathSolver.swift
+      - path: SmartCalc/MathEngine.swift
+      - path: SmartCalc/SmartParser.swift
+      - path: SmartCalc/MathViews.swift
+      - path: SmartCalc/CalculatorModel.swift
+    settings:
+      base:
+        PRODUCT_NAME: SmartCalcPhone
+        PRODUCT_BUNDLE_IDENTIFIER: com.smartcalcwatch.k7q2
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: SmartCalc
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        TARGETED_DEVICE_FAMILY: "1"
     scheme: {}

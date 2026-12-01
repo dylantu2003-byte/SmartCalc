@@ -4,7 +4,7 @@
 set -euo pipefail
 
 APP="build/DerivedData/Build/Products/Debug-watchsimulator/SmartCalc.app"
-BUNDLE_ID="com.example.smartcalc"
+BUNDLE_ID="com.smartcalcwatch.k7q2.watchkitapp"
 OUT="screenshots"
 mkdir -p "$OUT"
 

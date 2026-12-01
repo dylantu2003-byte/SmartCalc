@@ -71,6 +71,18 @@ jobs:
         if: always()
         run: bash ci/run-in-simulator.sh
 
+      - name: Build the installable app (SmartCalc.ipa) for sideloading
+        if: always()
+        run: bash ci/build-ipa.sh
+
+      - name: Upload SmartCalc.ipa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartCalc-ipa
+          path: build/ipa/SmartCalc.ipa
+          if-no-files-found: warn
+
       - name: Upload screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
