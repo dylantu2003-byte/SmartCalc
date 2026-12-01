@@ -1,0 +1,7 @@
+build/
+screenshots/
+results/
+*.xcodeproj/
+DerivedData/
+.DS_Store
+SmartCalc.zip

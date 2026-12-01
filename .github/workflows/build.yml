@@ -1,0 +1,79 @@
+name: Build
+
+# Runs on GitHub's free Mac machines: tests the logic, builds the watch app,
+# runs it in the Apple Watch simulator, and saves screenshots.
+on:
+  push:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Test, build and screenshot
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version and simulators
+        run: |
+          mkdir -p build screenshots
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Logic tests (math engine, Ask parser, keypad)
+        if: always()
+        run: |
+          xcrun swiftc -target "$(uname -m)-apple-macos14.0" \
+            ci/LogicTests/main.swift \
+            SmartCalc/MathEngine.swift \
+            SmartCalc/SmartParser.swift \
+            SmartCalc/CalculatorModel.swift \
+            -o build/logic-tests 2>&1 | tee build/logic-tests-compile.log
+          build/logic-tests 2>&1 | tee build/logic-tests.log
+
+      - name: Make sure the watchOS simulator is installed
+        if: always()
+        run: |
+          if xcrun simctl list runtimes | grep -q watchOS; then
+            echo "watchOS simulator is already installed"
+          else
+            xcodebuild -downloadPlatform watchOS
+          fi
+
+      - name: Generate the Xcode project
+        if: always()
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build the watch app
+        if: always()
+        run: |
+          set +e
+          xcodebuild -project SmartCalc.xcodeproj -scheme SmartCalc \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build > build/xcodebuild.log 2>&1
+          status=$?
+          grep -E "error:|warning:|\*\* BUILD" build/xcodebuild.log | sort -u | head -150
+          exit $status
+
+      - name: Run in the watch simulator and take screenshots
+        if: always()
+        run: bash ci/run-in-simulator.sh
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            screenshots/
+            build/*.log
+          if-no-files-found: warn

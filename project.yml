@@ -1,0 +1,33 @@
+# XcodeGen spec: `xcodegen generate` turns this into SmartCalc.xcodeproj.
+# The GitHub workflow does this automatically; on a Mac you can run it yourself
+# after `brew install xcodegen`.
+name: SmartCalc
+
+options:
+  deploymentTarget:
+    watchOS: "10.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  SmartCalc:
+    type: application
+    platform: watchOS
+    sources:
+      - path: SmartCalc
+    settings:
+      base:
+        PRODUCT_NAME: SmartCalc
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.smartcalc
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Config/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: SmartCalc
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown"
+        INFOPLIST_KEY_WKWatchOnly: "YES"
+        TARGETED_DEVICE_FAMILY: "4"
+        ENABLE_PREVIEWS: "YES"
+    scheme: {}
