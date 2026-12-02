@@ -3,7 +3,6 @@ name: Build
 # Runs on GitHub's free Mac machines: tests the logic, builds the watch app,
 # runs it in the Apple Watch simulator, and saves screenshots.
 on:
-  push:
   workflow_dispatch:
     inputs:
       runner:

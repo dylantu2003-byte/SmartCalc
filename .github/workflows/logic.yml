@@ -1,0 +1,42 @@
+name: Logic tests (Linux)
+
+# A fast check that runs on GitHub's Linux machines, which are almost always free:
+# compiles the math engine and solver with Swift and runs the logic tests.
+# The full Mac build (watch app, screenshots, SmartCalc.ipa) is in build.yml.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  logic:
+    name: Compile and run the logic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version || swiftc --version
+
+      - name: Logic tests
+        run: |
+          mkdir -p build
+          swiftc -O \
+            ci/LogicTests/main.swift \
+            SmartCalc/MathEngine.swift \
+            SmartCalc/SmartParser.swift \
+            SmartCalc/ExactMath.swift \
+            SmartCalc/MathExpr.swift \
+            SmartCalc/MathSolver.swift \
+            SmartCalc/CalculatorModel.swift \
+            -o build/logic-tests 2>&1 | tee build/compile.log
+          build/logic-tests | tee build/logic-tests.log
+
+      - name: Upload the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logic-linux
+          path: build/*.log
+          if-no-files-found: warn
