@@ -128,7 +128,7 @@ struct EditRow: Equatable {
                 text += "⟦\(top.linearText)⟧⁄⟦\(bottom.linearText)⟧"
             case .power(let exponent):
                 text += "^⟦\(exponent.linearText)⟧"
-            case .subscript(let base):
+            case .lowered(let base):
                 text += "_⟦\(base.linearText)⟧"
             case .root(let inner):
                 text += "√⟦\(inner.linearText)⟧"
@@ -146,7 +146,7 @@ struct EditRow: Equatable {
                 return false
             case .fraction(let top, let bottom):
                 return top.items.isEmpty || bottom.items.isEmpty || top.hasEmptyBox || bottom.hasEmptyBox
-            case .power(let inner), .root(let inner), .subscript(let inner), .abs(let inner):
+            case .power(let inner), .root(let inner), .lowered(let inner), .abs(let inner):
                 return inner.items.isEmpty || inner.hasEmptyBox
             }
         }
@@ -175,8 +175,8 @@ struct EditRow: Equatable {
                 ))
             case .power(let exponent):
                 result.append(.power(exponent.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
-            case .subscript(let base):
-                result.append(.subscript(base.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
+            case .lowered(let base):
+                result.append(.lowered(base.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
             case .root(let inner):
                 result.append(.root(inner.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
             case .abs(let inner):
@@ -201,14 +201,14 @@ indirect enum EditItem: Equatable {
     case fraction(EditRow, EditRow)
     case power(EditRow)
     case root(EditRow)
-    case subscript(EditRow)   // the base of a log, like the 2 in log₂
+    case lowered(EditRow)   // the base of a log, like the 2 in log₂
     case abs(EditRow)         // absolute value, drawn |…|
 
     var slotCount: Int {
         switch self {
         case .symbol: return 0
         case .fraction: return 2
-        case .power, .root, .subscript, .abs: return 1
+        case .power, .root, .lowered, .abs: return 1
         }
     }
 
@@ -219,7 +219,7 @@ indirect enum EditItem: Equatable {
         case .fraction(let top, let bottom):
             if index == 0 { return top }
             return index == 1 ? bottom : nil
-        case .power(let inner), .root(let inner), .subscript(let inner), .abs(let inner):
+        case .power(let inner), .root(let inner), .lowered(let inner), .abs(let inner):
             return index == 0 ? inner : nil
         }
     }
@@ -230,7 +230,7 @@ indirect enum EditItem: Equatable {
         case .fraction(let top, let bottom): return index == 0 ? .fraction(row, bottom) : .fraction(top, row)
         case .power: return .power(row)
         case .root: return .root(row)
-        case .subscript: return .subscript(row)
+        case .lowered: return .lowered(row)
         case .abs: return .abs(row)
         }
     }
@@ -402,7 +402,7 @@ final class CalculatorModel {
             case "logₙ":
                 // log, then a box for the base; leaving the box opens the bracket.
                 insert(.symbol("log"))
-                insertBox(.subscript(EditRow()))
+                insertBox(.lowered(EditRow()))
             default:
                 insert(.symbol(name))
                 insert(.symbol("("))
@@ -596,7 +596,7 @@ final class CalculatorModel {
             if s == ")" || s.allSatisfy(\.isLetter) { insert(.symbol("×")) }
         case .fraction, .power, .root, .abs:
             insert(.symbol("×"))
-        case .subscript:
+        case .lowered:
             break
         }
     }
@@ -634,7 +634,7 @@ final class CalculatorModel {
             insert(.symbol("("))
             return
         }
-        if case .subscript? = previousItem {
+        if case .lowered? = previousItem {
             insert(.symbol("("))
             return
         }
@@ -691,7 +691,7 @@ final class CalculatorModel {
         } else {
             cursor.path.removeLast()
             cursor.index = last.item + 1
-            if case .subscript = enclosing { insert(.symbol("(")) }
+            if case .lowered = enclosing { insert(.symbol("(")) }
         }
     }
 
@@ -705,7 +705,7 @@ final class CalculatorModel {
             switch previous {
             case .symbol:
                 removeBeforeCursor()
-            case .fraction, .power, .root, .subscript, .abs:
+            case .fraction, .power, .root, .lowered, .abs:
                 if previous.isEmptyStructure {
                     removeBeforeCursor()
                 } else {

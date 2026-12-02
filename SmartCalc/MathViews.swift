@@ -39,7 +39,7 @@ private struct MathItemView: View {
         case .power(let exponent):
             MathView(row: exponent, size: size * 0.62)
                 .padding(.bottom, size * 0.7)
-        case .subscript(let lowered):
+        case .lowered(let lowered):
             MathView(row: lowered, size: size * 0.62)
                 .padding(.top, size * 0.6)
         case .root(let inner):

@@ -2430,8 +2430,8 @@ extension MathSolver {
                                        swapped(bottom, letter, with: replacement, bracketed: bracketed)))
             case .power(let inner):
                 items.append(.power(swapped(inner, letter, with: replacement, bracketed: bracketed)))
-            case .subscript(let inner):
-                items.append(.subscript(swapped(inner, letter, with: replacement, bracketed: bracketed)))
+            case .lowered(let inner):
+                items.append(.lowered(swapped(inner, letter, with: replacement, bracketed: bracketed)))
             case .root(let inner):
                 items.append(.root(swapped(inner, letter, with: replacement, bracketed: bracketed)))
             default:
@@ -2775,7 +2775,7 @@ extension MathSolver {
         let bottoms = logs.filter { $0.k < 0 }
         let top = product(tops.map { ($0.k, $0.inside) }) ?? .number(.one)
         let bottom = product(bottoms.map { (-$0.k, $0.inside) })
-        let combined: MathExpr = bottom.map { .fraction(top, $0) } ?? top
+        let combined: MathExpr = bottom.map { MathExpr.fraction(top, $0) } ?? top
         var rules: [String] = []
         if logs.contains(where: { abs($0.k) > 1 }) { rules.append("k·log(a) = log(aᵏ)") }
         if tops.count > 1 || bottoms.count > 1 { rules.append("log(a) + log(b) = log(ab)") }
@@ -2789,7 +2789,7 @@ extension MathSolver {
         steps.add("Rewrite as a power of \(f == "ln" ? "e" : base.plainText)",
                   MathExpr.equationRow(combined, .power(baseExpr, .number(target))))
         let newLeft = top
-        let newRight: MathExpr = bottom.map { power.isOne ? $0 : .multiply(.number(power), .group($0), implicit: true) } ?? .number(power)
+        let newRight: MathExpr = bottom.map { power.isOne ? $0 : MathExpr.multiply(.number(power), .group($0), implicit: true) } ?? .number(power)
         steps.add(bottom == nil ? "Work out the power" : "Multiply both sides by the bottom", MathExpr.equationRow(newLeft, newRight))
         let sub = try solveEquation(newLeft, newRight)
         for step in sub.steps where !step.explanation.hasPrefix("Check") { steps.add(step.explanation, step.math) }

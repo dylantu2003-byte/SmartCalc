@@ -28,7 +28,7 @@ indirect enum MathItem: Equatable {
     case text(String)
     case fraction(MathRow, MathRow)
     case power(MathRow)            // raised; belongs to whatever comes before it
-    case subscript(MathRow)        // lowered, like the 2 in log₂
+    case lowered(MathRow)        // lowered, like the 2 in log₂
     case root(MathRow)
     case placeholder(active: Bool) // an empty box while typing
     case cursor
@@ -41,7 +41,7 @@ indirect enum MathItem: Equatable {
             return MathItem.wrapped(top) + "/" + MathItem.wrapped(bottom)
         case .power(let exponent):
             return superscriptText(exponent.plainText) ?? "^" + MathItem.wrapped(exponent)
-        case .subscript(let lowered):
+        case .lowered(let lowered):
             return subscriptText(lowered.plainText) ?? "_" + MathItem.wrapped(lowered)
         case .root(let inner):
             return "√" + MathItem.wrapped(inner)
@@ -260,7 +260,7 @@ extension MathExpr {
         case .function(let name, let inner):
             if name == "abs" { return MathRow.text("|") + inner.row + MathRow.text("|") }
             if name.hasPrefix("log_") {
-                return MathRow([.text("log"), .subscript(MathRow.text(String(name.dropFirst(4))))])
+                return MathRow([.text("log"), .lowered(MathRow.text(String(name.dropFirst(4))))])
                     + MathExpr.parenthesized(inner.row)
             }
             return MathRow.text(name) + MathExpr.parenthesized(inner.row)
