@@ -28,6 +28,7 @@ indirect enum MathItem: Equatable {
     case text(String)
     case fraction(MathRow, MathRow)
     case power(MathRow)            // raised; belongs to whatever comes before it
+    case subscript(MathRow)        // lowered, like the 2 in log₂
     case root(MathRow)
     case placeholder(active: Bool) // an empty box while typing
     case cursor
@@ -40,6 +41,8 @@ indirect enum MathItem: Equatable {
             return MathItem.wrapped(top) + "/" + MathItem.wrapped(bottom)
         case .power(let exponent):
             return superscriptText(exponent.plainText) ?? "^" + MathItem.wrapped(exponent)
+        case .subscript(let lowered):
+            return subscriptText(lowered.plainText) ?? "_" + MathItem.wrapped(lowered)
         case .root(let inner):
             return "√" + MathItem.wrapped(inner)
         case .placeholder:
@@ -54,6 +57,21 @@ indirect enum MathItem: Equatable {
         let isSimple = !text.isEmpty && text.allSatisfy { $0.isNumber || $0.isLetter || $0 == "." }
         return isSimple ? text : "(\(text))"
     }
+}
+
+/// "2" → "₂", "10" → "₁₀". Nil if the text has anything else in it.
+func subscriptText(_ text: String) -> String? {
+    let map: [Character: Character] = [
+        "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
+        "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+    ]
+    guard !text.isEmpty else { return nil }
+    var result = ""
+    for character in text {
+        guard let mapped = map[character] else { return nil }
+        result.append(mapped)
+    }
+    return result
 }
 
 /// "2" → "²", "−1" → "⁻¹". Nil if the text has anything else in it.
@@ -90,6 +108,7 @@ indirect enum MathExpr: Equatable {
     case negate(MathExpr)
     case group(MathExpr)                      // brackets
     case plusMinus(MathExpr, MathExpr)        // a ± b, only for showing the quadratic formula
+    case function(String, MathExpr)           // abs, ln, log, log_2 (log base 2), sin, cos, tan
 
     var children: [MathExpr] {
         switch self {
@@ -100,7 +119,7 @@ indirect enum MathExpr: Equatable {
             return [a, b]
         case .multiply(let a, let b, _):
             return [a, b]
-        case .root(let a), .negate(let a), .group(let a):
+        case .root(let a), .negate(let a), .group(let a), .function(_, let a):
             return [a]
         }
     }
@@ -118,6 +137,7 @@ indirect enum MathExpr: Equatable {
         case .root: return .root(c[0])
         case .negate: return .negate(c[0])
         case .group: return .group(c[0])
+        case .function(let name, _): return .function(name, c[0])
         }
     }
 
@@ -162,7 +182,7 @@ extension MathExpr {
         case .scaledFraction(let top, _): return top < 0 ? 3 : 4
         case .fraction: return 4
         case .power: return 5
-        case .variable, .constant, .group, .root: return 6
+        case .variable, .constant, .group, .root, .function: return 6
         }
     }
 
@@ -190,7 +210,7 @@ extension MathExpr {
     /// Whether this can sit right after a number with no × sign: 2x, 3(x + 1), 4π, 5√2.
     var canFollowImplicitly: Bool {
         switch self {
-        case .variable, .constant, .group, .root: return true
+        case .variable, .constant, .group, .root, .function: return true
         case .power(let base, _): return base.canFollowImplicitly
         default: return false
         }
@@ -232,9 +252,18 @@ extension MathExpr {
         case .root(let inner):
             return MathRow([.root(inner.row)])
         case .negate(let inner):
+            // −(2x) is just −2x.
+            if inner.precedence == 2 && !inner.startsWithMinus { return MathRow.text("−") + inner.row }
             return MathRow.text("−") + inner.child(4)
         case .group(let inner):
             return MathExpr.parenthesized(inner.row)
+        case .function(let name, let inner):
+            if name == "abs" { return MathRow.text("|") + inner.row + MathRow.text("|") }
+            if name.hasPrefix("log_") {
+                return MathRow([.text("log"), .subscript(MathRow.text(String(name.dropFirst(4))))])
+                    + MathExpr.parenthesized(inner.row)
+            }
+            return MathRow.text(name) + MathExpr.parenthesized(inner.row)
         }
     }
 
@@ -277,6 +306,8 @@ enum MathParser {
         case plus, minus, times, divide, slash, fractionBar, caret, root
         case leftParen, rightParen, boxOpen, boxClose
         case squared, cubed
+        case function(String)   // sin, cos, tan, ln, log, log_2, abs
+        case bar                // | for absolute value
     }
 
     static func parse(_ text: String) throws -> MathExpr {
@@ -316,8 +347,20 @@ enum MathParser {
                 case "e": tokens.append(.constant("e"))
                 case "sqrt", "root": tokens.append(.root)
                 default:
-                    guard word.count == 1 else { throw CalcError.syntax("I don't know “\(word)”") }
-                    tokens.append(.variable(word))
+                    if let found = MathParser.functionPrefix(word) {
+                        // sin, cos, tan, ln, log (log₂, log_2, log2(…)) and abs, maybe run into a letter: sinx.
+                        var name = found.name
+                        if name == "log" && found.rest.isEmpty, let base = MathParser.logBase(chars, from: j) {
+                            name = "log_\(base.value)"
+                            j = base.end
+                        }
+                        tokens.append(.function(name))
+                        for letter in found.rest { tokens.append(.variable(String(letter))) }
+                    } else {
+                        // Letters side by side multiply, like mx or lwh. Longer words are probably a typo.
+                        guard word.count <= 4 else { throw CalcError.syntax("I don't know “\(word)”") }
+                        for letter in word { tokens.append(.variable(String(letter))) }
+                    }
                 }
                 i = j
                 continue
@@ -338,6 +381,7 @@ enum MathParser {
             case "²": tokens.append(.squared)
             case "³": tokens.append(.cubed)
             case "π": tokens.append(.constant("π"))
+            case "|": tokens.append(.bar)
             default: throw CalcError.syntax("Unexpected “\(c)”")
             }
             i += 1
@@ -345,9 +389,57 @@ enum MathParser {
         return tokens
     }
 
+    /// A function name at the start of a word, with up to two letters after it: "sinx" → sin, "x".
+    static func functionPrefix(_ word: String) -> (name: String, rest: String)? {
+        for name in ["sin", "cos", "tan", "log", "abs", "ln"] where word.hasPrefix(name) {
+            let rest = String(word.dropFirst(name.count))
+            if rest.count <= 2 { return (name, rest) }
+        }
+        return nil
+    }
+
+    /// The base written right after log: log_2, log_⟦2⟧ (the keypad), log₂, or log2(…).
+    static func logBase(_ chars: [Character], from start: Int) -> (value: Int, end: Int)? {
+        let lowered: [Character: Character] = [
+            "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4",
+            "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+        ]
+        var j = start
+        var digits = ""
+        if j < chars.count && chars[j] == "_" {
+            j += 1
+            let boxed = j < chars.count && chars[j] == "⟦"
+            if boxed { j += 1 }
+            while j < chars.count && chars[j].isASCII && chars[j].isNumber {
+                digits.append(chars[j])
+                j += 1
+            }
+            if boxed {
+                guard j < chars.count && chars[j] == "⟧" else { return nil }
+                j += 1
+            }
+        } else if j < chars.count && lowered[chars[j]] != nil {
+            while j < chars.count, let digit = lowered[chars[j]] {
+                digits.append(digit)
+                j += 1
+            }
+        } else {
+            // log2(8) is base 2; log 100 or log100 is the log of 100.
+            while j < chars.count && chars[j].isASCII && chars[j].isNumber {
+                digits.append(chars[j])
+                j += 1
+            }
+            guard j < chars.count && chars[j] == "(" else { return nil }
+        }
+        guard let value = Int(digits), value >= 2 else { return nil }
+        return (value, j)
+    }
+
     private struct Parser {
         let tokens: [Token]
         var position = 0
+        /// How many |…| are open, so a closing | isn't read as the start of a new one.
+        var absDepth = 0
 
         var isAtEnd: Bool { position >= tokens.count }
         var current: Token? { isAtEnd ? nil : tokens[position] }
@@ -376,7 +468,11 @@ enum MathParser {
                     position += 1
                     let right = try signed()
                     left = .divide(left, right)
-                case .variable, .constant, .leftParen, .boxOpen, .root:
+                case .variable, .constant, .leftParen, .boxOpen, .root, .function:
+                    let right = try fraction()
+                    left = .multiply(left, right, implicit: true)
+                case .bar where absDepth == 0:
+                    // 2|x − 1|
                     let right = try fraction()
                     left = .multiply(left, right, implicit: true)
                 default:
@@ -450,10 +546,34 @@ enum MathParser {
             case .constant(let name):
                 return .constant(name)
             case .leftParen:
+                let saved = absDepth
+                absDepth = 0
                 let inner = try expression()
+                absDepth = saved
                 guard current == .rightParen else { throw CalcError.syntax("Missing )") }
                 position += 1
                 return .group(inner)
+            case .function(let name):
+                let argument: MathExpr
+                if current == .leftParen {
+                    position += 1
+                    let saved = absDepth
+                    absDepth = 0
+                    argument = try expression()
+                    absDepth = saved
+                    guard current == .rightParen else { throw CalcError.syntax("Missing )") }
+                    position += 1
+                } else {
+                    argument = try functionArgument()
+                }
+                return .function(name, argument)
+            case .bar:
+                absDepth += 1
+                let inner = try expression()
+                absDepth -= 1
+                guard current == .bar else { throw CalcError.syntax("Missing |") }
+                position += 1
+                return .function("abs", inner)
             case .boxOpen:
                 let top = try boxContents()
                 guard current == .fractionBar else { return top }
@@ -469,6 +589,26 @@ enum MathParser {
             default:
                 throw CalcError.syntax("Check the problem")
             }
+        }
+
+        /// What a function applies to without brackets: sin 2x → sin(2x), ln x + 1 → ln(x) + 1.
+        mutating func functionArgument() throws -> MathExpr {
+            if current == .minus {
+                position += 1
+                let inner = try functionArgument()
+                return .negate(inner)
+            }
+            var argument = try power()
+            while let token = current {
+                switch token {
+                case .variable, .constant:
+                    let next = try power()
+                    argument = .multiply(argument, next, implicit: true)
+                default:
+                    return argument
+                }
+            }
+            return argument
         }
 
         /// Reads up to the closing ⟧. The opening ⟦ has already been read.

@@ -3,8 +3,9 @@ import WatchKit
 
 /// The keypad calculator. a/b makes a stacked fraction, xʸ an exponent, and while
 /// you're in a box "=" becomes "→" to move on. Tap an answer to see the steps.
-/// "fn" swaps the top row for ( ), √, abc and ÷. "abc" shows letters and the = sign
-/// for equations like 2x + 3 = 11; then the green key says "Solve".
+/// "fn" swaps the top row for ( ), √, abc and ÷. "abc" shows letters, the = sign,
+/// < > ≤ ≥ and the comma between equations; then the green key says "Solve".
+/// "f(x)" shows |x|, log, ln, sin, cos, tan, eˣ, d/dx, ∫, min and max.
 struct CalculatorView: View {
     @Environment(CalculatorModel.self) private var calculator
     @Environment(HistoryStore.self) private var history
@@ -12,13 +13,21 @@ struct CalculatorView: View {
     @State private var showingAlphabet = false
 
     private var rows: [[CalcKey]] {
+        if calculator.functionsMode {
+            return [
+                [.function("abs"), .function("log"), .function("logₙ"), .function("ln")],
+                [.function("sin"), .function("cos"), .function("tan"), .function("eˣ")],
+                [.calculus("d/dx"), .calculus("∫"), .calculus("min"), .calculus("max")],
+                [.abc, .sqrt, .pi, .functions],
+            ]
+        }
         if calculator.lettersMode {
             return [
                 [.letter("x"), .letter("y"), .letter("z"), .equalsSign],
-                [.calculus("d/dx"), .calculus("∫"), .calculus("min"), .calculus("max")],
-                [.letter("a"), .letter("b"), .letter("c"), .letter("t")],
-                [.letter("m"), .letter("n"), .letter("p"), .pi],
-                [.abc, .letter("k"), .letter("r"), .allLetters],
+                [.symbol("<"), .symbol(">"), .symbol("≤"), .symbol("≥")],
+                [.letter("a"), .letter("b"), .letter("c"), .symbol(",")],
+                [.letter("m"), .letter("n"), .letter("t"), .pi],
+                [.abc, .letter("k"), .functions, .allLetters],
             ]
         }
         let top: [CalcKey] = calculator.fnMode
@@ -51,6 +60,7 @@ struct CalculatorView: View {
                                 key: key,
                                 title: title(for: key),
                                 highlighted: (key == .fn && calculator.fnMode) || (key == .abc && calculator.lettersMode)
+                                    || (key == .functions && calculator.functionsMode)
                             ) {
                                 press(key)
                             }

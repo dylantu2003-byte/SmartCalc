@@ -11,6 +11,9 @@ enum CalcKey: Hashable {
     case abc               // shows the letter keys
     case allLetters        // opens the whole alphabet
     case calculus(String)  // "d/dx", "∫", "min", "max" in front of a problem
+    case symbol(String)    // "<", ">", "≤", "≥", and "," between equations
+    case function(String)  // "abs", "log", "logₙ", "ln", "sin", "cos", "tan", "eˣ"
+    case functions         // shows the function keys
 
     enum Style {
         case number, operation, function, equals
@@ -36,6 +39,10 @@ enum CalcKey: Hashable {
         case .abc: return "abc"
         case .allLetters: return "A–Z"
         case .calculus(let command): return command
+        case .symbol(let symbol): return symbol
+        case .function("abs"): return "|x|"
+        case .function(let name): return name
+        case .functions: return "f(x)"
         }
     }
 
@@ -65,13 +72,24 @@ enum CalcKey: Hashable {
         case .calculus("∫"): return "integral"
         case .calculus("min"): return "minimum of"
         case .calculus: return "maximum of"
+        case .symbol("<"): return "less than"
+        case .symbol(">"): return "greater than"
+        case .symbol("≤"): return "less than or equal to"
+        case .symbol("≥"): return "greater than or equal to"
+        case .symbol(","): return "comma, next equation"
+        case .symbol(let symbol): return symbol
+        case .function("abs"): return "absolute value"
+        case .function("logₙ"): return "log with a base"
+        case .function("eˣ"): return "e to the power"
+        case .function(let name): return name
+        case .functions: return "functions"
         }
     }
 
     var style: Style {
         switch self {
         case .digit, .dot, .letter: return .number
-        case .op, .equalsSign: return .operation
+        case .op, .equalsSign, .symbol: return .operation
         case .equals: return .equals
         default: return .function
         }
@@ -110,8 +128,12 @@ struct EditRow: Equatable {
                 text += "⟦\(top.linearText)⟧⁄⟦\(bottom.linearText)⟧"
             case .power(let exponent):
                 text += "^⟦\(exponent.linearText)⟧"
+            case .subscript(let base):
+                text += "_⟦\(base.linearText)⟧"
             case .root(let inner):
                 text += "√⟦\(inner.linearText)⟧"
+            case .abs(let inner):
+                text += "abs(\(inner.linearText))"
             }
         }
         return ExpressionEvaluator.autoClosed(text)
@@ -124,7 +146,7 @@ struct EditRow: Equatable {
                 return false
             case .fraction(let top, let bottom):
                 return top.items.isEmpty || bottom.items.isEmpty || top.hasEmptyBox || bottom.hasEmptyBox
-            case .power(let inner), .root(let inner):
+            case .power(let inner), .root(let inner), .subscript(let inner), .abs(let inner):
                 return inner.items.isEmpty || inner.hasEmptyBox
             }
         }
@@ -153,8 +175,15 @@ struct EditRow: Equatable {
                 ))
             case .power(let exponent):
                 result.append(.power(exponent.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
+            case .subscript(let base):
+                result.append(.subscript(base.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
             case .root(let inner):
                 result.append(.root(inner.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
+            case .abs(let inner):
+                // Bars around the inside: |x − 3|
+                result.append(.text("|"))
+                result.append(contentsOf: inner.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)]).items)
+                result.append(.text("|"))
             }
         }
         if cursorHere && cursor?.index == items.count { result.append(.cursor) }
@@ -162,7 +191,8 @@ struct EditRow: Equatable {
     }
 
     private static func spaced(_ symbol: String) -> String {
-        ["+", "−", "×", "÷", "="].contains(symbol) ? "\u{2009}\(symbol)\u{2009}" : symbol
+        if symbol == "," { return ",\u{2009}" }
+        return ["+", "−", "×", "÷", "=", "<", ">", "≤", "≥"].contains(symbol) ? "\u{2009}\(symbol)\u{2009}" : symbol
     }
 }
 
@@ -171,12 +201,14 @@ indirect enum EditItem: Equatable {
     case fraction(EditRow, EditRow)
     case power(EditRow)
     case root(EditRow)
+    case subscript(EditRow)   // the base of a log, like the 2 in log₂
+    case abs(EditRow)         // absolute value, drawn |…|
 
     var slotCount: Int {
         switch self {
         case .symbol: return 0
         case .fraction: return 2
-        case .power, .root: return 1
+        case .power, .root, .subscript, .abs: return 1
         }
     }
 
@@ -187,7 +219,7 @@ indirect enum EditItem: Equatable {
         case .fraction(let top, let bottom):
             if index == 0 { return top }
             return index == 1 ? bottom : nil
-        case .power(let inner), .root(let inner):
+        case .power(let inner), .root(let inner), .subscript(let inner), .abs(let inner):
             return index == 0 ? inner : nil
         }
     }
@@ -198,6 +230,8 @@ indirect enum EditItem: Equatable {
         case .fraction(let top, let bottom): return index == 0 ? .fraction(row, bottom) : .fraction(top, row)
         case .power: return .power(row)
         case .root: return .root(row)
+        case .subscript: return .subscript(row)
+        case .abs: return .abs(row)
         }
     }
 
@@ -237,6 +271,8 @@ final class CalculatorModel {
     var fnMode = false
     /// Showing the letter keys. Like fn, it goes back to numbers after one letter.
     var lettersMode = false
+    /// Showing log, ln, |x|, sin and so on. Goes back to numbers after one key.
+    var functionsMode = false
 
     private static let operators: Set<String> = ["+", "−", "×", "÷"]
 
@@ -245,7 +281,12 @@ final class CalculatorModel {
 
     /// True when the problem has an unknown letter or an = sign, so the green key says "Solve".
     var isEquation: Bool {
-        row.linearText.contains { $0 == "=" || ($0.isLetter && $0 != "π") }
+        // log, ln, sin, cos, tan, abs and e are not unknowns.
+        var text = row.linearText
+        for name in ["log", "ln", "sin", "cos", "tan", "abs"] {
+            text = text.replacingOccurrences(of: name, with: "")
+        }
+        return text.contains { "=<>≤≥,".contains($0) || ($0.isLetter && $0 != "π" && $0 != "e") }
     }
 
     /// The big display: the answer after "=", otherwise the problem with a cursor.
@@ -281,6 +322,7 @@ final class CalculatorModel {
         errorMessage = nil
         if key != .fn { fnMode = false }
         if key != .abc && key != .allLetters { lettersMode = false }
+        if key != .functions { functionsMode = false }
 
         switch key {
         case .digit(let digit):
@@ -342,6 +384,29 @@ final class CalculatorModel {
             lettersMode.toggle()
         case .allLetters:
             break   // the view opens the alphabet
+        case .functions:
+            functionsMode.toggle()
+            lettersMode = false
+        case .symbol(let symbol):
+            startFreshIfShowingAnswer()
+            typeSymbol(symbol)
+        case .function(let name):
+            startFreshIfShowingAnswer()
+            insertMultiplyIfNeeded()
+            switch name {
+            case "abs":
+                insertBox(.abs(EditRow()))
+            case "eˣ":
+                insert(.symbol("e"))
+                insertBox(.power(EditRow()))
+            case "logₙ":
+                // log, then a box for the base; leaving the box opens the bracket.
+                insert(.symbol("log"))
+                insertBox(.subscript(EditRow()))
+            default:
+                insert(.symbol(name))
+                insert(.symbol("("))
+            }
         case .calculus(let command):
             // These go at the very start: d/dx (…), ∫ (…), min (…), max (…).
             startFreshIfShowingAnswer()
@@ -365,7 +430,7 @@ final class CalculatorModel {
     /// Puts "=" between the two sides of an equation, outside any box. Only one is allowed.
     private func typeEqualsSign() {
         while isInsideBox { moveRight() }
-        guard !row.items.contains(.symbol("=")) else {
+        guard !currentEquationHasRelation else {
             errorMessage = "An equation has just one ="
             return
         }
@@ -374,6 +439,33 @@ final class CalculatorModel {
         }
         guard previousItem != nil else { return }
         insert(.symbol("="))
+    }
+
+    /// True when the equation being typed (after the last comma) already has =, <, >, ≤ or ≥.
+    private var currentEquationHasRelation: Bool {
+        let relations: Set<String> = ["=", "<", ">", "≤", "≥"]
+        for item in row.items.prefix(cursor.index).reversed() {
+            guard case .symbol(let s) = item else { continue }
+            if s == "," { return false }
+            if relations.contains(s) { return true }
+        }
+        return false
+    }
+
+    /// <, >, ≤, ≥ and the comma go between whole expressions, outside any box.
+    private func typeSymbol(_ symbol: String) {
+        while isInsideBox { moveRight() }
+        while case .symbol(let s)? = previousItem, CalculatorModel.operators.contains(s) {
+            removeBeforeCursor()
+        }
+        guard previousItem != nil else { return }
+        // A second sign is fine for 1 < x < 5, but not after an = sign.
+        if symbol != ",", currentEquationHasRelation,
+           row.items.prefix(cursor.index).reversed().first(where: { $0 == .symbol("=") || $0 == .symbol(",") }) == .symbol("=") {
+            errorMessage = "Use = or an inequality sign, not both"
+            return
+        }
+        insert(.symbol(symbol))
     }
 
     /// Presses one key per character. Used by tests and demo screenshots:
@@ -402,6 +494,20 @@ final class CalculatorModel {
             case "I": press(.calculus("∫"))
             case "N": press(.calculus("min"))
             case "M": press(.calculus("max"))
+            case "[": press(.symbol("<"))
+            case "]": press(.symbol(">"))
+            case "{": press(.symbol("≤"))
+            case "}": press(.symbol("≥"))
+            case ",": press(.symbol(","))
+            case "|": press(.function("abs"))
+            case "F": press(.functions)
+            case "L": press(.function("log"))
+            case "B": press(.function("logₙ"))
+            case "G": press(.function("ln"))
+            case "S": press(.function("sin"))
+            case "K": press(.function("cos"))
+            case "T": press(.function("tan"))
+            case "X": press(.function("eˣ"))
             default: break
             }
         }
@@ -488,8 +594,10 @@ final class CalculatorModel {
         switch previous {
         case .symbol(let s):
             if s == ")" || s.allSatisfy(\.isLetter) { insert(.symbol("×")) }
-        case .fraction, .power, .root:
+        case .fraction, .power, .root, .abs:
             insert(.symbol("×"))
+        case .subscript:
+            break
         }
     }
 
@@ -521,6 +629,15 @@ final class CalculatorModel {
 
     /// One key for both brackets: opens one, or closes one when that makes sense.
     private func typeParenthesis() {
+        let functionNames: Set<String> = ["log", "ln", "sin", "cos", "tan"]
+        if case .symbol(let s)? = previousItem, functionNames.contains(s) {
+            insert(.symbol("("))
+            return
+        }
+        if case .subscript? = previousItem {
+            insert(.symbol("("))
+            return
+        }
         if previousEndsValue {
             if openBracketsBeforeCursor > 0 {
                 insert(.symbol(")"))
@@ -574,6 +691,7 @@ final class CalculatorModel {
         } else {
             cursor.path.removeLast()
             cursor.index = last.item + 1
+            if case .subscript = enclosing { insert(.symbol("(")) }
         }
     }
 
@@ -587,7 +705,7 @@ final class CalculatorModel {
             switch previous {
             case .symbol:
                 removeBeforeCursor()
-            case .fraction, .power, .root:
+            case .fraction, .power, .root, .subscript, .abs:
                 if previous.isEmptyStructure {
                     removeBeforeCursor()
                 } else {

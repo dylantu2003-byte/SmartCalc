@@ -203,7 +203,7 @@ for (problem, expected) in simplifications {
     check("simplify \(problem)", solution?.answerText == expected, "got \(String(describing: solution?.answerText))")
 }
 
-for bad in ["1/0", "x¹³ = 8", "2x + 3y = 5", "= 5", "x/x = 1", "hello there"] {
+for bad in ["1/0", "x¹³ = 8", "= 5", "hello there"] {
     let solution = try? MathSolver.solve(bad)
     check("solve rejects \"\(bad)\"", solution == nil, "got \(String(describing: solution?.answerText))")
 }
@@ -561,6 +561,94 @@ if let approx = try? MathSolver.solve("x² + 6x + 3 = 0") {
 calculator.reset()
 calculator.type("x^2>+6x+3~0=")
 check("keypad x² + 6x + 3 = 0", calculator.solution?.answerText == "x = −3 ± √6",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+// MARK: All kinds of algebra
+
+let allAlgebra: [(String, String)] = [
+    // Absolute value, roots, powers and logs
+    ("|2x − 3| = 7", "x = −2 or x = 5"),
+    ("|x − 1| < 4", "−3 < x < 5"),
+    ("|2x − 3| > 5", "x < −1 or x > 4"),
+    ("√(2x + 1) = x − 1", "x = 4"),
+    ("2^x = 32", "x = 5"),
+    ("4^x = 8", "x = 3/2"),
+    ("log2(x) = 5", "x = 32"),
+    ("log(x) + log(x − 3) = 1", "x = 5"),
+    ("log(100)", "2"),
+    ("|−5|", "5"),
+    // x in a bottom
+    ("x/x = 1", "Every number except x = 0"),
+    ("(x² − 9)/(x − 3)", "x + 3"),
+    // Several letters
+    ("y = mx + b for x", "x = (y − b)/m"),
+    ("2x + 3y = 6", "y = −2x/3 + 2"),
+    ("A = πr² for r", "r = ±√(a/π)"),
+    ("3a + 2b − a + 4b", "2a + 6b"),
+    ("x² − y²", "(x − y)(x + y)"),
+    ("6xy + 9x", "3x(2y + 3)"),
+    // Systems
+    ("x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2", "x = 1, y = 2, z = 3"),
+    ("y = x², y = x + 2", "x = −1, y = 1 or x = 2, y = 4"),
+    // Asking in words
+    ("2x + 3 when x = 4", "11"),
+    ("f(x) = 2x + 3, f(4)", "f(4) = 11"),
+    ("line through (1, 2) and (3, 8)", "y = 3x − 1"),
+    ("slope of (1, 2) and (3, 8)", "m = 3"),
+    ("midpoint of (1, 2) and (3, 8)", "(2, 5)"),
+    ("distance from (1, 2) to (4, 6)", "d = 5"),
+    ("vertex of x² − 4x + 1", "(2, −3)"),
+    ("complete the square x² − 4x + 1", "(x − 2)² − 3"),
+    ("x² + 6x + 5 = 0 by completing the square", "x = −5 or x = −1"),
+    ("−3 < 2x + 1 < 7", "−2 < x < 3"),
+    // Said out loud
+    ("the absolute value of x minus 3 equals 7", "x = −4 or x = 10"),
+    ("log base 2 of 8", "3"),
+    ("what is 2 to the 5th power?", "32"),
+    ("find x if 2x + 3 = 11", "x = 4"),
+    ("solve for r: a = πr²", "r = ±√(a/π)"),
+]
+for (problem, expected) in allAlgebra {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("algebra: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("algebra: \(problem)", false, "threw \(error)")
+    }
+}
+
+if let complex = try? MathSolver.solve("x² + 2x + 5 = 0") {
+    check("complex answers note", complex.notes.contains("Complex answers: x = −1 ± 2i"), "notes: \(complex.notes)")
+} else {
+    check("complex answers note", false, "threw")
+}
+if let interval = try? MathSolver.solve("2x + 3 < 11") {
+    check("interval note", interval.notes.contains("Interval: (−∞, 4)"), "notes: \(interval.notes)")
+} else {
+    check("interval note", false, "threw")
+}
+
+calculator.reset()
+calculator.type("L100")
+check("the log key is not an unknown", !calculator.isEquation && calculator.subText == "= 2",
+      "row \(calculator.row.linearText) sub \(calculator.subText)")
+calculator.type("=")
+check("keypad log(100)", calculator.solution?.answerText == "2",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("|x-3>~7=")
+check("keypad |x − 3| = 7", calculator.solution?.answerText == "x = −4 or x = 10",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("2x+1[7=")
+check("keypad 2x + 1 < 7", calculator.solution?.answerText == "x < 3",
+      "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+
+calculator.reset()
+calculator.type("x+y~5,x-y~1=")
+check("keypad system with a comma", calculator.solution?.answerText == "x = 3, y = 2",
       "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
 
 // MARK: Result

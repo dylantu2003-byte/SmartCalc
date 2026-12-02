@@ -2,7 +2,8 @@ import SwiftUI
 import WatchKit
 
 /// Write (Scribble), say or type a problem and get the answer with every step:
-/// "3(x − 2) = 2x + 5", "x² − 5x + 6 = 0", "1/2 + 1/3", "(x + 1)(x − 1)".
+/// "3(x − 2) = 2x + 5", "x² − 5x + 6 = 0", "1/2 + 1/3", "(x + 1)(x − 1)", "|2x − 3| = 7",
+/// "2^x = 32", "y = mx + b for x", "line through (1, 2) and (3, 8)", "f(x) = 2x + 3, f(4)".
 struct SolveView: View {
     @Environment(HistoryStore.self) private var history
     var onUseResult: (Double) -> Void
@@ -14,20 +15,48 @@ struct SolveView: View {
     private let examples = [
         "2x + 3 = 11",
         "3(x − 2) = 2x + 5",
-        "x/4 + 1 = 3",
         "x² − 5x + 6 = 0",
+        "x² + 6x + 3 = 0",
         "1/2 + 1/3",
-        "(2/3)² + 2³",
         "(x + 1)(x − 1)",
-        "x³ − 6x² + 11x − 6 = 0",
+        "x² + 5x + 6",
+        "(x² − 9)/(x − 3)",
+        "|2x − 3| = 7",
+        "√(2x + 1) = x − 1",
+        "2^x = 32",
+        "log₂(x) = 5",
+        "log(x) + log(x − 3) = 1",
+        "2x + 3y = 6",
+        "y = mx + b for x",
+        "2x + y = 5, x − y = 1",
+        "x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2",
+        "y = x², y = x + 2",
+        "2x + 3 < 11",
+        "−3 < 2x + 1 < 7",
+        "|x − 1| < 4",
+        "x² − 5x + 6 < 0",
+        "2x + 3 when x = 4",
+        "f(x) = x² + 1, f(3)",
+        "line through (1, 2) and (3, 8)",
+        "vertex of x² − 4x + 1",
+        "x² + 6x + 5 = 0 by completing the square",
         "d/dx x³ − 3x",
-        "∫ 2x dx",
         "integral of x² from 0 to 3",
         "minimum of x² − 4x + 1",
-        "2x + y = 5, x − y = 1",
-        "2x + 3 < 11",
-        "x² − 5x + 6 < 0",
         "sin(x) = 0.5",
+    ]
+
+    private let tips = [
+        "Keypad: abc gives letters; f(x) gives |x|, log, ln, sin, cos, tan and eˣ.",
+        "Two or three equations: put a comma between them.",
+        "Absolute value: |x − 3| or “absolute value of x − 3”.",
+        "Logs: log(100), log₂(8), log2(8) or “log base 2 of 8”. ln(x) is the natural log.",
+        "Formulas: add “for” and a letter, like A = πr² for r.",
+        "Put in a value: 2x + 3 when x = 4.",
+        "Functions: f(x) = 2x + 3, f(4).",
+        "Lines: line through (1, 2) and (3, 8), slope of …, midpoint of …, distance from … to ….",
+        "Parabolas: vertex of …, zeros of …, complete the square ….",
+        "Or just say it: “two x plus three equals eleven”.",
     ]
 
     var body: some View {
@@ -65,6 +94,14 @@ struct SolveView: View {
                             solve(example)
                         }
                         .font(.footnote)
+                    }
+                }
+
+                Section("How to enter") {
+                    ForEach(tips, id: \.self) { tip in
+                        Text(tip)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
