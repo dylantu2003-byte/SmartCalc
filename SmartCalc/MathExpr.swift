@@ -312,8 +312,35 @@ enum MathParser {
         case bar                // | for absolute value
     }
 
+    /// Typed powers other than ² and ³: x⁴ → x^(4), x¹² → x^(12), x⁻¹ → x^(-1).
+    static func expandedSuperscripts(_ text: String) -> String {
+        let map: [Character: Character] = [
+            "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-",
+        ]
+        var result = ""
+        var run = ""
+        func flush() {
+            if run == "²" || run == "³" {
+                result += run
+            } else if !run.isEmpty {
+                result += "^(" + String(run.compactMap { map[$0] }) + ")"
+            }
+            run = ""
+        }
+        for c in text {
+            if map[c] != nil {
+                run.append(c)
+            } else {
+                flush()
+                result.append(c)
+            }
+        }
+        flush()
+        return result
+    }
+
     static func parse(_ text: String) throws -> MathExpr {
-        let tokens = try tokenize(ExpressionEvaluator.autoClosed(text))
+        let tokens = try tokenize(ExpressionEvaluator.autoClosed(expandedSuperscripts(text)))
         guard !tokens.isEmpty else { throw CalcError.syntax("Nothing to solve") }
         var parser = Parser(tokens: tokens)
         let expression = try parser.expression()

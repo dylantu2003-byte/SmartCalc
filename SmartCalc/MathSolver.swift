@@ -4933,10 +4933,6 @@ extension MathSolver {
         let order = letterOrder([e])
         var steps = StepList()
         let rest: MathExpr? = (left == 1 && inKey.isEmpty) ? nil : monomialTerm(.integer(left), inKey, order: order)
-        let frontTerm: MathExpr? = front > 1 ? .number(.integer(front)) : nil
-        func withFront(_ x: MathExpr) -> MathExpr {
-            frontTerm.map { MathExpr.multiply($0, x, implicit: true) } ?? x
-        }
         func joined(_ outsideTerm: MathExpr, isOne: Bool) -> MathExpr {
             guard let rest else { return outsideTerm }
             return isOne ? .root(rest) : .multiply(outsideTerm, .root(rest), implicit: true)
@@ -4949,8 +4945,9 @@ extension MathSolver {
             for (name, power) in outKey { squareKey[name] = power * 2 }
             let squares = monomialTerm(.integer(squareNumber), squareKey, order: order)
             if let rest {
+                let split = MathRow([.root(squares.row + MathRow.text(" × ") + rest.row)])
                 steps.add("Split it into perfect squares and what's left: \(squares.row.plainText) × \(rest.row.plainText)",
-                          withFront(.root(.multiply(squares, rest, implicit: false))).row)
+                          front > 1 ? MathRow.text("\(front)") + split : split)
             }
             var pieces: [String] = []
             if outside > 1 { pieces.append("√\(squareNumber) = \(outside)") }
@@ -4965,7 +4962,7 @@ extension MathSolver {
                 + pieces.joined(separator: ", ")
             if front > 1 {
                 let pulled = joined(monomialTerm(.integer(outside), outKey, order: order), isOne: outside == 1 && outKey.isEmpty)
-                steps.add(explanation, withFront(pulled).row)
+                steps.add(explanation, MathRow.text("\(front) × ") + pulled.row)
                 if outside > 1 {
                     steps.add("Multiply the numbers in front: \(front) × \(outside) = \(total)", answer.row)
                 }
@@ -4982,7 +4979,7 @@ extension MathSolver {
         if !hasLetters {
             let decimal = Double(total) * Double(left).squareRoot()
             value = decimal
-            notes.append("≈ \(NumberFormat.approximate(decimal))")
+            notes.append("≈ \(Num.approx(decimal).plainText)")
         } else {
             notes.append("Letters are taken as positive, so √x² = x")
         }
