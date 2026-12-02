@@ -259,11 +259,13 @@ extension MathExpr {
             return MathExpr.parenthesized(inner.row)
         case .function(let name, let inner):
             if name == "abs" { return MathRow.text("|") + inner.row + MathRow.text("|") }
+            // log(−2), not log((−2)).
+            let argument: MathRow
+            if case .group = inner { argument = inner.row } else { argument = MathExpr.parenthesized(inner.row) }
             if name.hasPrefix("log_") {
-                return MathRow([.text("log"), .lowered(MathRow.text(String(name.dropFirst(4))))])
-                    + MathExpr.parenthesized(inner.row)
+                return MathRow([.text("log"), .lowered(MathRow.text(String(name.dropFirst(4))))]) + argument
             }
-            return MathRow.text(name) + MathExpr.parenthesized(inner.row)
+            return MathRow.text(name) + argument
         }
     }
 
@@ -497,11 +499,16 @@ enum MathParser {
 
         // fraction := power ('/' power)*
         mutating func fraction() throws -> MathExpr {
+            // Brackets around a top or bottom aren't needed once it's stacked: (x + 2)/(x − 3).
+            func bare(_ e: MathExpr) -> MathExpr {
+                if case .group(let inner) = e { return inner }
+                return e
+            }
             var top = try power()
             while current == .slash {
                 position += 1
                 let bottom = try power()
-                top = .fraction(top, bottom)
+                top = .fraction(bare(top), bare(bottom))
             }
             return top
         }

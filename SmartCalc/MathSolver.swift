@@ -583,7 +583,7 @@ enum MathSolver {
         let rightPoly = try polynomial(right, variable: v)
         var steps = StepList()
         let tidy = MathExpr.equationRow(leftPoly.expression(v), rightPoly.expression(v))
-        if tidy != problem {
+        if tidy.plainText != problem.plainText {
             steps.add("Expand brackets and combine like terms", tidy)
         }
         let difference = leftPoly.minus(rightPoly).degree
@@ -2540,8 +2540,10 @@ extension MathSolver {
         let partRow = part.row
         let inner = try solveEquation(left, right)
         for step in inner.steps where !step.explanation.hasPrefix("Check") {
-            steps.add(replacingMatches(of: "\\b\(u)\\b", in: step.explanation, with: partRow.plainText),
-                      swapped(step.math, u, with: partRow, bracketed: part.precedence < 6))
+            let math = swapped(step.math, u, with: partRow, bracketed: part.precedence < 6)
+            // Swapping back can make a step look the same as the one before it: skip those.
+            if math.plainText == (steps.steps.last?.math ?? problem).plainText { continue }
+            steps.add(replacingMatches(of: "\\b\(u)\\b", in: step.explanation, with: partRow.plainText), math)
         }
         guard let values = rootValues(inner, variable: u) else {
             if inner.answerText == "Every number works" {
@@ -2680,9 +2682,17 @@ extension MathSolver {
         }
         guard !good.isEmpty else { return noSolution("No solution", problem: problem, steps: steps) }
         // Every answer works: keep the exact form, like x = (3 ± √17)/2.
-        if let whole, good.count == seen.count, !whole.answerText.hasPrefix("No"), !whole.answerText.hasPrefix("Every") {
+        if let whole, good.count == seen.count, !whole.answerText.hasPrefix("No"), !whole.answerText.hasPrefix("Every"),
+           !whole.answerText.contains(".") {
             return MathSolution(problem: problem, steps: steps.steps, answer: whole.answer, answerText: whole.answerText,
                                 notes: whole.notes, value: whole.value, number: whole.number)
+        }
+        // Rounded answers say ≈: ln(x) = 2 → x ≈ 7.389056099.
+        if good.contains(where: { $0.rational == nil }) {
+            let sorted = good.sorted { $0.double < $1.double }
+            let text = sorted.map { "\(v) \($0.rational == nil ? "≈" : "=") \($0.plainText)" }.joined(separator: " or ")
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(text), answerText: text,
+                                value: sorted[0].double)
         }
         return rootsSolution(problem: problem, steps: steps, variable: v, roots: good)
     }
