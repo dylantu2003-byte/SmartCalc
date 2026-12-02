@@ -651,6 +651,38 @@ calculator.type("x+y~5,x-y~1=")
 check("keypad system with a comma", calculator.solution?.answerText == "x = 3, y = 2",
       "got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
 
+// MARK: Worked examples, printed so the steps can be read over
+
+let workedExamples = [
+    "|2x − 3| = 7", "2|x − 1| + 3 = 11", "|x − 1| = |2x + 3|", "|x − 1| < 4", "|2x − 3| > 5",
+    "√(2x + 1) = x − 1", "√(x + 3) = √(2x − 1)", "2^x = 32", "4^x = 8", "3^x = 20", "5 × 2^x = 40",
+    "log2(x) = 5", "log(x) + log(x − 3) = 1", "ln(x) = 2", "log(100)", "log base 2 of 8", "natural log of e", "sin of 30",
+    "x/x = 1", "1/x + 1/2 = 3/4", "(x + 2)/(x − 3) = 4", "(x² − 9)/(x − 3)", "1/x + 1/(x + 1)",
+    "y = mx + b for x", "2x + 3y = 6", "A = πr² for r", "3a + 2b − a + 4b", "(a + b)²", "x² − y²", "6xy + 9x", "1/a + 1/b",
+    "x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2", "y = x², y = x + 2", "x² + y² = 25, x + y = 7",
+    "2x + 3 when x = 4", "x² + y² where x = 3 and y = 4", "f(x) = 2x + 3, f(4)", "f(x) = x² − 4, f(x) = 0",
+    "f(x) = x² + 1, f(a + 1)", "line through (1, 2) and (3, 8)", "slope of (1, 2) and (3, 8)",
+    "midpoint of (1, 2) and (3, 8)", "distance from (1, 2) to (4, 6)", "distance from (0, 0) to (2, 4)",
+    "line with slope 2 through (1, 3)", "slope 2 and y-intercept −3", "line parallel to y = 2x + 1 through (2, 3)",
+    "line perpendicular to 2x + 3y = 6 through (1, 1)", "slope of 2x + 3y = 6", "intercepts of 2x + 3y = 6",
+    "vertex of x² − 4x + 1", "axis of symmetry of y = 2x² + 8x + 3", "zeros of x² − 5x + 6",
+    "complete the square x² − 4x + 1", "complete the square 2x² + 8x + 3", "x² + 6x + 5 = 0 by completing the square",
+    "−3 < 2x + 1 < 7", "7 > 2x + 1 > −3", "2x + 3 < 11", "x² + 2x + 5 = 0", "x² + 4 = 0", "(x − 1)² = −4",
+    "the absolute value of x minus 3 equals 7", "what is 2 to the 5th power?", "find x if 2x + 3 = 11", "solve for r: a = πr²",
+]
+print("---- worked examples ----")
+for problem in workedExamples {
+    do {
+        let worked = try MathSolver.solve(problem)
+        print("== \(problem)   [shown as: \(worked.problem.plainText)]")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } catch {
+        print("== \(problem)   THREW \((error as? LocalizedError)?.errorDescription ?? "\(error)")")
+    }
+}
+print("---- end ----")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
