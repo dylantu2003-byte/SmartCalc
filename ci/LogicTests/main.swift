@@ -683,6 +683,53 @@ for problem in workedExamples {
 }
 print("---- end ----")
 
+
+// MARK: Simplest radical form (worksheet: √27, √72, √8x², √18c²d⁴, √12x⁷, √45cd³)
+
+let radicalCases: [(String, String)] = [
+    ("√27", "3√3"),
+    ("√72", "6√2"),
+    ("√(8x²)", "2x√2"),
+    ("√(18c²d⁴)", "3cd²√2"),
+    ("√(12x⁷)", "2x³√3x"),
+    ("√(45cd³)", "3d√5cd"),
+    ("√(x²)", "x"),
+    ("√(x⁸)", "x⁴"),
+    ("√(x⁵)", "x²√x"),
+    ("√(16x⁴)", "4x²"),
+    ("3√12", "6√3"),
+    ("2√(50a³)", "10a√2a"),
+    ("simplify √(75x³y²)", "5xy√3x"),
+]
+for (problem, expected) in radicalCases {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("radical: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("radical: \(problem)", false, "threw \(error)")
+    }
+}
+check("√2 stays a decimal", (try? MathSolver.solve("√2"))?.answerText == "1.414213562", "")
+check("√16 is still 4", (try? MathSolver.solve("√16"))?.answerText == "4", "")
+check("√27 shows its decimal", (try? MathSolver.solve("√27"))?.notes.contains("≈ 5.196152423") == true,
+      "notes: \(String(describing: (try? MathSolver.solve("√27"))?.notes))")
+check("√(2x) is already simplest", (try? MathSolver.solve("√(2x)"))?.answerText == "√2x", "")
+
+for (keys, expected) in [("√27>=", "3√3"), ("√8x^2>>=", "2x√2"), ("√18c^2>d^4>>=", "3cd²√2"),
+                         ("√12x^7>>=", "2x³√3x"), ("√45cd^3>>=", "3d√5cd")] {
+    calculator.reset()
+    calculator.type(keys)
+    check("keypad \(keys)", calculator.solution?.answerText == expected,
+          "row \(calculator.row.linearText) got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+}
+for problem in ["√72", "√(8x²)", "√(18c²d⁴)", "√(12x⁷)", "√(45cd³)", "3√12", "√(16x⁴)"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

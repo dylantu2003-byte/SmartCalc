@@ -192,6 +192,7 @@ enum MathSolver {
     }
 
     static func solveExpression(_ expression: MathExpr) throws -> MathSolution {
+        if let radical = simplifiedRadical(expression) { return radical }
         let names = expression.variables
         if names.count > 1 || (names.count == 1 && mentionsPi(expression)) {
             return try multiLetterExpression(expression)
@@ -4890,5 +4891,102 @@ extension MathSolver {
         let re = -b.double / (2 * a.double)
         let im = (-d.double).squareRoot() / abs(2 * a.double)
         return "Complex answers: \(v) ≈ \(NumberFormat.approximate(re)) ± \(NumberFormat.approximate(im))i"
+    }
+}
+
+// MARK: - Simplest radical form: √27 = 3√3, √8x² = 2x√2, √45cd³ = 3d√5cd
+
+extension MathSolver {
+
+    /// A square root of one term, maybe with a whole number in front (3√12), in simplest radical form.
+    /// Letters are taken as positive, the way worksheets do it: √x² = x, √x⁵ = x²√x.
+    fileprivate static func simplifiedRadical(_ e: MathExpr) -> MathSolution? {
+        var front = 1
+        var node = e
+        if case .group(let inner) = node { node = inner }
+        if case .multiply(let a, let b, _) = node, case .number(let n) = a, let k = n.integer, k > 0, case .root = b {
+            front = k
+            node = b
+        }
+        guard case .root(let inside) = node,
+              let p = try? mpoly(inside), p.termCount == 1,
+              let entry = p.terms.first(where: { !$0.value.isZero }),
+              let n = entry.value.integer, n > 0,
+              let numberPart = simplifiedRoot(n) else { return nil }
+        let key = entry.key.filter { $0.value != 0 }
+        guard !key.keys.contains("π") else { return nil }
+        var outKey: [String: Int] = [:]
+        var inKey: [String: Int] = [:]
+        for (name, power) in key {
+            guard power > 0 else { return nil }
+            if power / 2 > 0 { outKey[name] = power / 2 }
+            if power % 2 == 1 { inKey[name] = 1 }
+        }
+        let hasLetters = !key.isEmpty
+        let outside = numberPart.outside
+        let left = numberPart.inside
+        // Plain numbers that are perfect squares (√16) or don't simplify (√2) are worked out by the calculator.
+        if !hasLetters && (outside == 1 || left == 1) { return nil }
+        guard let squareNumber = Rational.checkedMultiply(outside, outside),
+              let total = Rational.checkedMultiply(front, outside) else { return nil }
+
+        let order = letterOrder([e])
+        var steps = StepList()
+        let rest: MathExpr? = (left == 1 && inKey.isEmpty) ? nil : monomialTerm(.integer(left), inKey, order: order)
+        let frontTerm: MathExpr? = front > 1 ? .number(.integer(front)) : nil
+        func withFront(_ x: MathExpr) -> MathExpr {
+            frontTerm.map { MathExpr.multiply($0, x, implicit: true) } ?? x
+        }
+        func joined(_ outsideTerm: MathExpr, isOne: Bool) -> MathExpr {
+            guard let rest else { return outsideTerm }
+            return isOne ? .root(rest) : .multiply(outsideTerm, .root(rest), implicit: true)
+        }
+        let answer = joined(monomialTerm(.integer(total), outKey, order: order), isOne: total == 1 && outKey.isEmpty)
+
+        let takesSomethingOut = outside > 1 || !outKey.isEmpty
+        if takesSomethingOut {
+            var squareKey: [String: Int] = [:]
+            for (name, power) in outKey { squareKey[name] = power * 2 }
+            let squares = monomialTerm(.integer(squareNumber), squareKey, order: order)
+            if let rest {
+                steps.add("Split it into perfect squares and what's left: \(squares.row.plainText) × \(rest.row.plainText)",
+                          withFront(.root(.multiply(squares, rest, implicit: false))).row)
+            }
+            var pieces: [String] = []
+            if outside > 1 { pieces.append("√\(squareNumber) = \(outside)") }
+            func position(_ name: String) -> Int { order.firstIndex(of: name) ?? order.count }
+            for name in outKey.keys.sorted(by: { (position($0), $0) < (position($1), $1) }) {
+                let power = outKey[name] ?? 1
+                let squared = monomialTerm(.one, [name: power * 2], order: order).row.plainText
+                let halved = monomialTerm(.one, [name: power], order: order).row.plainText
+                pieces.append("√\(squared) = \(halved)")
+            }
+            let explanation = (rest == nil ? "Take the square root of each part: " : "Take the square root of each perfect square: ")
+                + pieces.joined(separator: ", ")
+            if front > 1 {
+                let pulled = joined(monomialTerm(.integer(outside), outKey, order: order), isOne: outside == 1 && outKey.isEmpty)
+                steps.add(explanation, withFront(pulled).row)
+                if outside > 1 {
+                    steps.add("Multiply the numbers in front: \(front) × \(outside) = \(total)", answer.row)
+                }
+            } else {
+                steps.add(explanation, answer.row)
+            }
+        }
+
+        var notes: [String] = []
+        if !takesSomethingOut {
+            notes.append("Already in simplest form: nothing inside the √ is a perfect square")
+        }
+        var value: Double? = nil
+        if !hasLetters {
+            let decimal = Double(total) * Double(left).squareRoot()
+            value = decimal
+            notes.append("≈ \(NumberFormat.approximate(decimal))")
+        } else {
+            notes.append("Letters are taken as positive, so √x² = x")
+        }
+        return MathSolution(problem: e.row, steps: steps.steps, answer: answer.row, answerText: answer.row.plainText,
+                            notes: notes, value: value, number: value.map { Num.approx($0) })
     }
 }
