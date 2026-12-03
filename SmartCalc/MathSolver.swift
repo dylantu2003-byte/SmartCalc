@@ -6200,11 +6200,13 @@ extension MathSolver {
         }
     }
 
+    /// With one piece the step shows that piece, like (∛6x)⁴ = (6x)^(4/3); otherwise the rule itself.
     private static func exponentWording(_ term: PowerTerm) -> String {
         let raised = term.pieces.contains { !$0.exponent.isInteger && abs($0.exponent.numerator) > 1 }
-        var text = raised ? "The root's small number goes on the bottom of the power, the power on top: (ⁿ√a)^m = a^(m/n)"
-            : "A root is a power with its small number on the bottom: ⁿ√a = a^(1/n)"
-        if term.pieces.contains(where: { $0.exponent.isNegative }) { text += ". 1 over it makes the power negative" }
+        var text = raised ? "The root's small number goes on the bottom of the power, the power on top"
+            : "A root is a power with its small number on the bottom"
+        if term.pieces.contains(where: { $0.exponent.isNegative }) { text += ", and 1 over it makes the power negative" }
+        if term.pieces.count != 1 { text += raised ? ": (ⁿ√a)^m = a^(m/n)" : ": ⁿ√a = a^(1/n)" }
         return text
     }
 
