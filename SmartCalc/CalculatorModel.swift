@@ -12,7 +12,7 @@ enum CalcKey: Hashable {
     case allLetters        // opens the whole alphabet
     case calculus(String)  // "d/dx", "∫", "min", "max" in front of a problem
     case symbol(String)    // "<", ">", "≤", "≥", and "," between equations
-    case function(String)  // "abs", "log", "logₙ", "ln", "sin", "cos", "tan", "eˣ"
+    case function(String)  // "abs", "log", "logₙ", "ln", "sin", "cos", "tan", "eˣ", "ⁿ√", "f(", "g(", "f⁻¹", "±"
     case functions         // shows the function keys
 
     enum Style {
@@ -81,6 +81,11 @@ enum CalcKey: Hashable {
         case .function("abs"): return "absolute value"
         case .function("logₙ"): return "log with a base"
         case .function("eˣ"): return "e to the power"
+        case .function("ⁿ√"): return "root with a small number"
+        case .function("f("): return "f of"
+        case .function("g("): return "g of"
+        case .function("f⁻¹"): return "inverse function"
+        case .function("±"): return "plus or minus"
         case .function(let name): return name
         case .functions: return "functions"
         }
@@ -117,7 +122,7 @@ struct EditRow: Equatable {
         items[first.item] = items[first.item].replacingSlot(first.slot, with: child)
     }
 
-    /// Text for MathParser: a fraction becomes ⟦top⟧⁄⟦bottom⟧, a power ^⟦…⟧ and a root √⟦…⟧.
+    /// Text for MathParser: a fraction becomes ⟦top⟧⁄⟦bottom⟧, a power ^⟦…⟧, a root √⟦…⟧ and a cube root √_⟦3⟧⟦…⟧.
     var linearText: String {
         var text = ""
         for item in items {
@@ -132,6 +137,8 @@ struct EditRow: Equatable {
                 text += "_⟦\(base.linearText)⟧"
             case .root(let inner):
                 text += "√⟦\(inner.linearText)⟧"
+            case .nthRoot(let small, let inner):
+                text += "√_⟦\(small.linearText)⟧⟦\(inner.linearText)⟧"
             case .abs(let inner):
                 text += "abs(\(inner.linearText))"
             }
@@ -144,7 +151,7 @@ struct EditRow: Equatable {
             switch item {
             case .symbol:
                 return false
-            case .fraction(let top, let bottom):
+            case .fraction(let top, let bottom), .nthRoot(let top, let bottom):
                 return top.items.isEmpty || bottom.items.isEmpty || top.hasEmptyBox || bottom.hasEmptyBox
             case .power(let inner), .root(let inner), .lowered(let inner), .abs(let inner):
                 return inner.items.isEmpty || inner.hasEmptyBox
@@ -179,6 +186,11 @@ struct EditRow: Equatable {
                 result.append(.lowered(base.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
             case .root(let inner):
                 result.append(.root(inner.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)])))
+            case .nthRoot(let small, let inner):
+                result.append(.nthRoot(
+                    small.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 0)]),
+                    inner.display(cursor: cursor, path: path + [SlotRef(item: index, slot: 1)])
+                ))
             case .abs(let inner):
                 // Bars around the inside: |x − 3|
                 result.append(.text("|"))
@@ -201,13 +213,14 @@ indirect enum EditItem: Equatable {
     case fraction(EditRow, EditRow)
     case power(EditRow)
     case root(EditRow)
+    case nthRoot(EditRow, EditRow)   // the small number (the 3 in ∛), then the inside
     case lowered(EditRow)   // the base of a log, like the 2 in log₂
     case abs(EditRow)         // absolute value, drawn |…|
 
     var slotCount: Int {
         switch self {
         case .symbol: return 0
-        case .fraction: return 2
+        case .fraction, .nthRoot: return 2
         case .power, .root, .lowered, .abs: return 1
         }
     }
@@ -216,7 +229,7 @@ indirect enum EditItem: Equatable {
         switch self {
         case .symbol:
             return nil
-        case .fraction(let top, let bottom):
+        case .fraction(let top, let bottom), .nthRoot(let top, let bottom):
             if index == 0 { return top }
             return index == 1 ? bottom : nil
         case .power(let inner), .root(let inner), .lowered(let inner), .abs(let inner):
@@ -228,6 +241,7 @@ indirect enum EditItem: Equatable {
         switch self {
         case .symbol: return self
         case .fraction(let top, let bottom): return index == 0 ? .fraction(row, bottom) : .fraction(top, row)
+        case .nthRoot(let small, let inner): return index == 0 ? .nthRoot(row, inner) : .nthRoot(small, row)
         case .power: return .power(row)
         case .root: return .root(row)
         case .lowered: return .lowered(row)
@@ -390,12 +404,24 @@ final class CalculatorModel {
         case .symbol(let symbol):
             startFreshIfShowingAnswer()
             typeSymbol(symbol)
+        case .function("f⁻¹"):
+            startFreshIfShowingAnswer()
+            typeInverse()
+        case .function("±"):
+            startFreshIfShowingAnswer()
+            insert(.symbol("±"))
         case .function(let name):
             startFreshIfShowingAnswer()
             insertMultiplyIfNeeded()
             switch name {
             case "abs":
                 insertBox(.abs(EditRow()))
+            case "ⁿ√":
+                // A box for the small number, then → to the inside.
+                insertBox(.nthRoot(EditRow(), EditRow()))
+            case "f(", "g(":
+                insert(.symbol(String(name.dropLast())))
+                insert(.symbol("("))
             case "eˣ":
                 insert(.symbol("e"))
                 insertBox(.power(EditRow()))
@@ -425,6 +451,28 @@ final class CalculatorModel {
             lettersMode = false
         }
         return .nothing
+    }
+
+    /// f⁻¹ asks for the inverse of the function typed so far: f(x) = 3x + 1, f⁻¹(x).
+    private func typeInverse() {
+        cursor = EditorCursor()
+        while case .symbol(let s)? = row.items.last, CalculatorModel.operators.contains(s) || s == "," || s == "=" {
+            row.items.removeLast()
+        }
+        cursor.index = row.items.count
+        var name = "f"
+        var letter = "x"
+        let text = row.linearText
+        if let regex = try? NSRegularExpression(pattern: #"([fgh])\(([a-z])\)="#),
+           let match = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
+           let nameRange = Range(match.range(at: 1), in: text), let letterRange = Range(match.range(at: 2), in: text) {
+            name = String(text[nameRange])
+            letter = String(text[letterRange])
+        }
+        let symbol = "\(name)⁻¹(\(letter))"
+        guard !row.items.contains(.symbol(symbol)) else { return }
+        if !row.items.isEmpty { insert(.symbol(",")) }
+        insert(.symbol(symbol))
     }
 
     /// Puts "=" between the two sides of an equation, outside any box. Only one is allowed.
@@ -508,6 +556,11 @@ final class CalculatorModel {
             case "K": press(.function("cos"))
             case "T": press(.function("tan"))
             case "X": press(.function("eˣ"))
+            case "R": press(.function("ⁿ√"))
+            case "Q": press(.function("f("))
+            case "W": press(.function("g("))
+            case "V": press(.function("f⁻¹"))
+            case "±": press(.function("±"))
             default: break
             }
         }
@@ -594,7 +647,7 @@ final class CalculatorModel {
         switch previous {
         case .symbol(let s):
             if s == ")" || s.allSatisfy(\.isLetter) { insert(.symbol("×")) }
-        case .fraction, .power, .root, .abs:
+        case .fraction, .power, .root, .nthRoot, .abs:
             insert(.symbol("×"))
         case .lowered:
             break
@@ -629,7 +682,7 @@ final class CalculatorModel {
 
     /// One key for both brackets: opens one, or closes one when that makes sense.
     private func typeParenthesis() {
-        let functionNames: Set<String> = ["log", "ln", "sin", "cos", "tan"]
+        let functionNames: Set<String> = ["log", "ln", "sin", "cos", "tan", "f", "g", "h"]
         if case .symbol(let s)? = previousItem, functionNames.contains(s) {
             insert(.symbol("("))
             return
@@ -682,12 +735,12 @@ final class CalculatorModel {
         insertBox(.fraction(EditRow(items: top), EditRow()), slot: top.isEmpty ? 0 : 1)
     }
 
-    /// → : from the top of a fraction to the bottom, otherwise out of the box.
+    /// → : from the top of a fraction to the bottom (or a root's small number to its inside), otherwise out of the box.
     private func moveRight() {
         guard let last = cursor.path.last, let enclosing = enclosingItem else { return }
-        if case .fraction(_, let bottom) = enclosing, last.slot == 0 {
-            cursor.path[cursor.path.count - 1].slot = 1
-            cursor.index = bottom.items.count
+        if last.slot + 1 < enclosing.slotCount, let next = enclosing.slot(last.slot + 1) {
+            cursor.path[cursor.path.count - 1].slot = last.slot + 1
+            cursor.index = next.items.count
         } else {
             cursor.path.removeLast()
             cursor.index = last.item + 1
@@ -705,7 +758,7 @@ final class CalculatorModel {
             switch previous {
             case .symbol:
                 removeBeforeCursor()
-            case .fraction, .power, .root, .lowered, .abs:
+            case .fraction, .power, .root, .nthRoot, .lowered, .abs:
                 if previous.isEmptyStructure {
                     removeBeforeCursor()
                 } else {
@@ -719,10 +772,9 @@ final class CalculatorModel {
         }
         // At the start of a box.
         guard let last = cursor.path.last, let enclosing = enclosingItem else { return }
-        if case .fraction(let top, let bottom) = enclosing, last.slot == 1,
-           !top.items.isEmpty || !bottom.items.isEmpty {
-            cursor.path[cursor.path.count - 1].slot = 0
-            cursor.index = top.items.count
+        if last.slot > 0, !enclosing.isEmptyStructure, let previousSlot = enclosing.slot(last.slot - 1) {
+            cursor.path[cursor.path.count - 1].slot = last.slot - 1
+            cursor.index = previousSlot.items.count
             return
         }
         cursor.path.removeLast()

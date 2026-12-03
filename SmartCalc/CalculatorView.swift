@@ -5,7 +5,8 @@ import WatchKit
 /// you're in a box "=" becomes "→" to move on. Tap an answer to see the steps.
 /// "fn" swaps the top row for ( ), √, abc and ÷. "abc" shows letters, the = sign,
 /// < > ≤ ≥ and the comma between equations; then the green key says "Solve".
-/// "f(x)" shows |x|, log, ln, sin, cos, tan, eˣ, d/dx, ∫, min and max.
+/// "f(x)" shows |x|, log, ln, sin, cos, tan, eˣ, d/dx, ∫, min and max, then f(, g( and f⁻¹
+/// for functions and inverses, ⁿ√ for cube and other roots, and ± for ±√.
 struct CalculatorView: View {
     @Environment(CalculatorModel.self) private var calculator
     @Environment(HistoryStore.self) private var history
@@ -18,7 +19,8 @@ struct CalculatorView: View {
                 [.function("abs"), .function("log"), .function("logₙ"), .function("ln")],
                 [.function("sin"), .function("cos"), .function("tan"), .function("eˣ")],
                 [.calculus("d/dx"), .calculus("∫"), .calculus("min"), .calculus("max")],
-                [.abc, .sqrt, .pi, .functions],
+                [.function("f("), .function("g("), .function("f⁻¹"), .function("ⁿ√")],
+                [.abc, .sqrt, .function("±"), .functions],
             ]
         }
         if calculator.lettersMode {

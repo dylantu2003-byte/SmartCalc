@@ -90,6 +90,12 @@ shot 07m-calculator-cubes 6 -startPage calculator -demoKeys "125x^3>+8="
 shot 07n-solve-radical 6 -startPage solve -demoProblem "x² + 6x + 3 = 0"
 shot 07o-solve-square-root 6 -startPage solve -demoProblem "3(x − 15)² = 6"
 shot 07p-calculator-radical 6 -startPage calculator -demoKeys "2x^2>−2x−1~0="
+shot 07q-calculator-functions-keys 6 -startPage calculator -demoKeys "F"
+shot 07r-calculator-nth-root 6 -startPage calculator -demoKeys "R3>168"
+shot 07s-calculator-nth-root-answer 6 -startPage calculator -demoKeys "R3>168>="
+shot 07t-solve-roots 6 -startPage solve -demoProblem "∛(−(y − 9)⁹)"
+shot 07u-solve-inverse 6 -startPage solve -demoProblem "inverse of f(x) = ½x² − 1"
+shot 07v-calculator-inverse 6 -startPage calculator -demoKeys "Qx)~3x+1V="
 shot 08-ask-tip 6 -startPage ask -demoQuery "15% tip on 84.50 split 3 ways"
 shot 09-tip 6 -startPage tip -tipBill 84.5 -tipPercent 18 -tipPeople 3
 shot 10-history 6 -startPage history

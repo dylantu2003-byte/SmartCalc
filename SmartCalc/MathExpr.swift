@@ -30,6 +30,7 @@ indirect enum MathItem: Equatable {
     case power(MathRow)            // raised; belongs to whatever comes before it
     case lowered(MathRow)        // lowered, like the 2 in log₂
     case root(MathRow)
+    case nthRoot(MathRow, MathRow)   // a root with a small number: the 3 in ∛8, then the inside
     case placeholder(active: Bool) // an empty box while typing
     case cursor
 
@@ -45,6 +46,10 @@ indirect enum MathItem: Equatable {
             return subscriptText(lowered.plainText) ?? "_" + MathItem.wrapped(lowered)
         case .root(let inner):
             return "√" + MathItem.wrapped(inner)
+        case .nthRoot(let index, let inner):
+            let n = index.plainText
+            let sign = n == "3" ? "∛" : n == "4" ? "∜" : (superscriptText(n) ?? n) + "√"
+            return sign + MathItem.wrapped(inner)
         case .placeholder:
             return "□"
         case .cursor:
@@ -108,7 +113,7 @@ indirect enum MathExpr: Equatable {
     case negate(MathExpr)
     case group(MathExpr)                      // brackets
     case plusMinus(MathExpr, MathExpr)        // a ± b, only for showing the quadratic formula
-    case function(String, MathExpr)           // abs, ln, log, log_2 (log base 2), sin, cos, tan
+    case function(String, MathExpr)           // abs, ln, log, log_2 (log base 2), sin, cos, tan, root_3 (cube root)
 
     var children: [MathExpr] {
         switch self {
@@ -207,6 +212,11 @@ extension MathExpr {
         }
     }
 
+    /// 3 for "root_3" (a cube root), 5 for "root_5"; nil for other functions.
+    static func rootIndex(_ name: String) -> Int? {
+        name.hasPrefix("root_") ? Int(name.dropFirst(5)) : nil
+    }
+
     /// Whether this can sit right after a number with no × sign: 2x, 3(x + 1), 4π, 5√2.
     var canFollowImplicitly: Bool {
         switch self {
@@ -258,6 +268,12 @@ extension MathExpr {
         case .group(let inner):
             return MathExpr.parenthesized(inner.row)
         case .function(let name, let inner):
+            if let n = MathExpr.rootIndex(name) {
+                // ∛8, ⁴√(x + 1): the sign covers the inside, so no brackets.
+                let body: MathExpr
+                if case .group(let contents) = inner { body = contents } else { body = inner }
+                return MathRow([.nthRoot(MathRow.text("\(n)"), body.row)])
+            }
             if name == "abs" { return MathRow.text("|") + inner.row + MathRow.text("|") }
             // log(−2), not log((−2)).
             let argument: MathRow
@@ -306,36 +322,65 @@ enum MathParser {
         case variable(String)
         case constant(String)
         case plus, minus, times, divide, slash, fractionBar, caret, root
+        case nthRoot(Int)       // ∛, ∜, or √ with a small number: √_⟦5⟧
         case leftParen, rightParen, boxOpen, boxClose
         case squared, cubed
         case function(String)   // sin, cos, tan, ln, log, log_2, abs
         case bar                // | for absolute value
     }
 
-    /// Typed powers other than ² and ³: x⁴ → x^(4), x¹² → x^(12), x⁻¹ → x^(-1).
+    /// Typed powers other than ² and ³: x⁴ → x^⟦4⟧, x¹² → x^⟦12⟧, x⁻¹ → x^⟦-1⟧.
+    /// A small number in front of a root is its index: ⁴√16 → √_⟦4⟧16. And ½x → ⟦1⟧⁄⟦2⟧x.
     static func expandedSuperscripts(_ text: String) -> String {
-        let map: [Character: Character] = [
+        let raised: [Character: Character] = [
             "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-",
         ]
+        let vulgar: [Character: String] = [
+            "½": "⟦1⟧⁄⟦2⟧", "⅓": "⟦1⟧⁄⟦3⟧", "⅔": "⟦2⟧⁄⟦3⟧", "¼": "⟦1⟧⁄⟦4⟧", "¾": "⟦3⟧⁄⟦4⟧",
+            "⅕": "⟦1⟧⁄⟦5⟧", "⅙": "⟦1⟧⁄⟦6⟧", "⅛": "⟦1⟧⁄⟦8⟧",
+        ]
+        let chars = Array(text)
         var result = ""
-        var run = ""
-        func flush() {
-            if run == "²" || run == "³" {
-                result += run
-            } else if !run.isEmpty {
-                result += "^(" + String(run.compactMap { map[$0] }) + ")"
+        var i = 0
+        while i < chars.count {
+            let c = chars[i]
+            if let fraction = vulgar[c] {
+                // 3½ is three and a half.
+                var whole = ""
+                while let last = result.last, last.isASCII, last.isNumber {
+                    whole.insert(last, at: whole.startIndex)
+                    result.removeLast()
+                }
+                result += whole.isEmpty ? fraction : "(" + whole + "+" + fraction + ")"
+                i += 1
+                continue
             }
-            run = ""
-        }
-        for c in text {
-            if map[c] != nil {
-                run.append(c)
-            } else {
-                flush()
+            guard raised[c] != nil else {
                 result.append(c)
+                i += 1
+                continue
             }
+            var j = i
+            var run = ""
+            while j < chars.count, let digit = raised[chars[j]] {
+                run.append(digit)
+                j += 1
+            }
+            // ³√8 is a cube root; x³√2 is x³ times √2.
+            let before: Character? = i > 0 ? chars[i - 1] : nil
+            let attached = before.map { $0.isLetter || ($0.isASCII && $0.isNumber) || ")]⟧|".contains($0) } ?? false
+            if j < chars.count, chars[j] == "√", !attached, let n = Int(run), n >= 2 {
+                result += n == 2 ? "√" : "√_⟦\(n)⟧"
+                i = j + 1
+                continue
+            }
+            if run == "2" || run == "3" {
+                result += String(chars[i..<j])
+            } else {
+                result += "^⟦" + run + "⟧"
+            }
+            i = j
         }
-        flush()
         return result
     }
 
@@ -375,6 +420,7 @@ enum MathParser {
                 case "pi": tokens.append(.constant("π"))
                 case "e": tokens.append(.constant("e"))
                 case "sqrt", "root": tokens.append(.root)
+                case "cbrt": tokens.append(.nthRoot(3))
                 default:
                     if let found = MathParser.functionPrefix(word) {
                         // sin, cos, tan, ln, log (log₂, log_2, log2(…)) and abs, maybe run into a letter: sinx.
@@ -394,6 +440,12 @@ enum MathParser {
                 i = j
                 continue
             }
+            if c == "√", i + 1 < chars.count, chars[i + 1] == "_" {
+                let small = try MathParser.smallRootNumber(chars, from: i + 2)
+                tokens.append(small.value == 2 ? .root : .nthRoot(small.value))
+                i = small.end
+                continue
+            }
             switch c {
             case "+": tokens.append(.plus)
             case "-", "−", "–": tokens.append(.minus)
@@ -403,6 +455,9 @@ enum MathParser {
             case "⁄": tokens.append(.fractionBar)
             case "^": tokens.append(.caret)
             case "√": tokens.append(.root)
+            case "∛": tokens.append(.nthRoot(3))
+            case "∜": tokens.append(.nthRoot(4))
+            case "±": throw CalcError.syntax("Put ± at the very start, like ±√49")
             case "(", "[": tokens.append(.leftParen)
             case ")", "]": tokens.append(.rightParen)
             case "⟦": tokens.append(.boxOpen)
@@ -416,6 +471,25 @@ enum MathParser {
             i += 1
         }
         return tokens
+    }
+
+    /// The small number on a root: √_⟦3⟧ from the keypad, or √_3. The "√_" has been read.
+    static func smallRootNumber(_ chars: [Character], from start: Int) throws -> (value: Int, end: Int) {
+        let problem = CalcError.syntax("The small number on a root must be a whole number, 2 or more")
+        var j = start
+        let boxed = j < chars.count && chars[j] == "⟦"
+        if boxed { j += 1 }
+        var digits = ""
+        while j < chars.count && chars[j].isASCII && chars[j].isNumber {
+            digits.append(chars[j])
+            j += 1
+        }
+        if boxed {
+            guard j < chars.count && chars[j] == "⟧" else { throw problem }
+            j += 1
+        }
+        guard digits.count <= 2, let value = Int(digits), value >= 2 else { throw problem }
+        return (value, j)
     }
 
     /// A function name at the start of a word, with up to two letters after it: "sinx" → sin, "x".
@@ -497,7 +571,7 @@ enum MathParser {
                     position += 1
                     let right = try signed()
                     left = .divide(left, right)
-                case .variable, .constant, .leftParen, .boxOpen, .root, .function:
+                case .variable, .constant, .leftParen, .boxOpen, .root, .nthRoot, .function:
                     let right = try fraction()
                     left = .multiply(left, right, implicit: true)
                 case .bar where absDepth == 0:
@@ -617,9 +691,9 @@ enum MathParser {
                 let bottom = try boxContents()
                 return .fraction(top, bottom)
             case .root:
-                let inner = try (current == .boxOpen || current == .leftParen ? primary() : postfix())
-                if case .group(let contents) = inner { return .root(contents) }
-                return .root(inner)
+                return .root(try rootArgument())
+            case .nthRoot(let n):
+                return .function("root_\(n)", try rootArgument())
             default:
                 throw CalcError.syntax("Check the problem")
             }
@@ -643,6 +717,17 @@ enum MathParser {
                 }
             }
             return argument
+        }
+
+        /// What a root sign covers: √16, √(x + 1), √⟦x + 1⟧ from the keypad, √x², √−16.
+        mutating func rootArgument() throws -> MathExpr {
+            if current == .minus {
+                position += 1
+                return .negate(try rootArgument())
+            }
+            let inner = try (current == .boxOpen || current == .leftParen ? primary() : postfix())
+            if case .group(let contents) = inner { return contents }
+            return inner
         }
 
         /// Reads up to the closing ⟧. The opening ⟦ has already been read.

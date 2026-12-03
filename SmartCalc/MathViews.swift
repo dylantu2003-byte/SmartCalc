@@ -54,6 +54,22 @@ private struct MathItemView: View {
                     }
             }
             .fixedSize()
+        case .nthRoot(let index, let inner):
+            // The small number sits in the crook of the √.
+            HStack(alignment: .center, spacing: 0) {
+                MathView(row: index, size: size * 0.5)
+                    .padding(.bottom, size * 0.5)
+                    .padding(.trailing, -size * 0.18)
+                Text("√")
+                    .font(.system(size: size * 1.05, weight: .regular, design: .rounded))
+                MathView(row: inner, size: size)
+                    .padding(.top, size * 0.14)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .frame(height: max(1, size * 0.07))
+                    }
+            }
+            .fixedSize()
         case .placeholder(let active):
             RoundedRectangle(cornerRadius: size * 0.12)
                 .strokeBorder(active ? Color.orange : Color.gray,

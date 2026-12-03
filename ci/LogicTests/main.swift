@@ -730,6 +730,124 @@ for problem in ["√72", "√(8x²)", "√(18c²d⁴)", "√(12x⁷)", "√(45cd
     }
 }
 
+
+// MARK: Roots, inverses and combining functions (worksheets: nth roots, inverses, compositions, hundredths)
+
+let rootCases: [(String, String)] = [
+    ("±√(121x⁴y¹⁶)", "±11x²y⁸"),
+    ("±√(49x⁴)", "±7x²"),
+    ("−√(81a¹⁶b²⁰c¹²)", "−9a⁸b¹⁰c⁶"),
+    ("√((x + 15)⁴)", "(x + 15)²"),
+    ("√((a² + 4a)¹²)", "(a² + 4a)⁶"),
+    ("∛(−(y − 9)⁹)", "−(y − 9)³"),
+    ("⁴√(a¹⁶)", "a⁴"),
+    ("∜(a¹⁶)", "a⁴"),
+    ("⁸√(x¹⁶y²⁴)", "x²y³"),
+    ("∛168", "2∛21"),
+    ("⁶√(8912²)", "2∛1114"),
+    ("√92", "2√23"),
+    ("∛8", "2"),
+    ("∛(−8)", "−2"),
+    ("cube root of 27", "3"),
+    ("⁴√81", "3"),
+    ("⁴√9", "√3"),
+    ("√−16", "4i"),
+    ("√(−18)", "3i√2"),
+    ("±√49", "±7"),
+    ("(√x)⁴", "x²"),
+    ("2∛(16x⁴)", "4x∛2x"),
+    ("∛x = 2", "x = 8"),
+    ("∛(x + 1) = −2", "x = −9"),
+    ("⁴√x = 2", "x = 16"),
+]
+for (problem, expected) in rootCases {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("root: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("root: \(problem)", false, "threw \(error)")
+    }
+}
+func rootNotes(_ problem: String) -> [String] { (try? MathSolver.solve(problem))?.notes ?? [] }
+check("⁸√ note gives the |…| form", rootNotes("⁸√(x¹⁶y²⁴)").contains("If letters can be negative: x²|y³|"),
+      "notes: \(rootNotes("⁸√(x¹⁶y²⁴)"))")
+check("√92 to the nearest hundredth", rootNotes("√92").contains("Nearest hundredth: 9.59"), "notes: \(rootNotes("√92"))")
+check("√0.43 is a decimal", (try? MathSolver.solve("√0.43"))?.answerText == "0.6557438524",
+      "got \(String(describing: (try? MathSolver.solve("√0.43"))?.answerText))")
+check("√0.43 to the nearest hundredth", rootNotes("√0.43").contains("Nearest hundredth: 0.66"), "notes: \(rootNotes("√0.43"))")
+check("∛168 to the nearest hundredth", rootNotes("∛168").contains("Nearest hundredth: 5.52"), "notes: \(rootNotes("∛168"))")
+check("⁶√(8912²) to the nearest hundredth", rootNotes("⁶√(8912²)").contains("Nearest hundredth: 20.73"),
+      "notes: \(rootNotes("⁶√(8912²)"))")
+check("x⁴ is read as a power", (try? MathParser.parse("x⁴"))?.row.plainText == "x⁴",
+      "got \(String(describing: (try? MathParser.parse("x⁴"))?.row.plainText))")
+
+let functionCases: [(String, String)] = [
+    ("{(7, 7), (4, 9), (3, −7)}", "{(7, 7), (9, 4), (−7, 3)}"),
+    ("{(4, 3), (−4, −4), (−3, −5), (5, 2)}", "{(3, 4), (−4, −4), (−5, −3), (2, 5)}"),
+    ("inverse of (1, 2), (3, 4)", "{(2, 1), (4, 3)}"),
+    ("domain of {(1, 2), (3, 4), (1, 5)}", "Domain: {1, 3}"),
+    ("is {(1, 2), (3, 4), (1, 5)} a function", "No, it's not a function"),
+    ("f(x) = 3x + 1, g(x) = (x − 1)/3", "Yes, they're inverses"),
+    ("f(x) = 2x − 5, g(x) = ½x + 5", "No, they're not inverses"),
+    ("f(x) = 2x − 5 and g(x) = 1/2x + 5, are they inverses", "No, they're not inverses"),
+    ("inverse of g(x) = 5x", "g⁻¹(x) = x/5"),
+    ("find the inverse of h(x) = (x − 4)/3", "h⁻¹(x) = 3x + 4"),
+    ("g(x) = x + 4, find g⁻¹(x)", "g⁻¹(x) = x − 4"),
+    ("inverse of f(x) = ½x² − 1", "f⁻¹(x) = ±√(2x + 2)"),
+    ("inverse of f(x) = 3x + 1", "f⁻¹(x) = (x − 1)/3"),
+    ("inverse of y = 2x + 3", "y = (x − 3)/2"),
+    ("inverse of f(x) = x³ + 2", "f⁻¹(x) = ∛(x − 2)"),
+    ("inverse of f(x) = √(x − 3)", "f⁻¹(x) = x² + 3"),
+    ("inverse of f(x) = 2^x", "f⁻¹(x) = log₂(x)"),
+    ("f(x) = 2x + 1, g(x) = x², f(g(x))", "f(g(x)) = 2x² + 1"),
+    ("f(x) = 2x + 1, g(x) = x², g(f(x))", "g(f(x)) = 4x² + 4x + 1"),
+    ("f(x) = 2x + 1, g(x) = x², f(g(3))", "f(g(3)) = 19"),
+    ("f(x) = 2x + 1, g(x) = x², (f + g)(x)", "(f + g)(x) = x² + 2x + 1"),
+    ("f(x) = 2x + 1, g(x) = x², g(2)", "g(2) = 4"),
+    ("f(x) = x³, g(x) = ∛x", "Yes, they're inverses"),
+    ("f(x) = 2x + 3, f(4)", "f(4) = 11"),
+]
+for (problem, expected) in functionCases {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("functions: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("functions: \(problem)", false, "threw \(error)")
+    }
+}
+
+for (keys, expected) in [("R3>168>=", "2∛21"), ("R8>x^16>y^24>>=", "x²y³"), ("±√49x^4>>=", "±7x²"),
+                         ("-√81a^16>b^20>c^12>>=", "−9a⁸b¹⁰c⁶"),
+                         ("(7,7),(4,9),(3,-7)=", "{(7, 7), (9, 4), (−7, 3)}"),
+                         ("Qx)~3x+1V=", "f⁻¹(x) = (x − 1)/3"),
+                         ("Qx)~3x+1,Wx)~(x-1)/3>=", "Yes, they're inverses")] {
+    calculator.reset()
+    calculator.type(keys)
+    check("keypad \(keys)", calculator.solution?.answerText == expected,
+          "row \(calculator.row.linearText) got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+}
+calculator.reset()
+calculator.type("R3>8<<")
+check("⌫ goes back to a root's small number", calculator.row.linearText == "√_⟦3⟧⟦⟧" && calculator.isInsideBox,
+      "row \(calculator.row.linearText)")
+calculator.reset()
+calculator.type("R3>8>")
+check("live preview of ∛8", calculator.subText == "= 2", "shows \(calculator.subText)")
+calculator.reset()
+
+for problem in ["∛168", "⁶√(8912²)", "∛(−(y − 9)⁹)", "⁸√(x¹⁶y²⁴)", "−√(81a¹⁶b²⁰c¹²)", "√(−18)", "√((x + 15)⁴)",
+                "{(7, 7), (4, 9), (3, −7)}", "inverse of h(x) = (x − 4)/3", "inverse of f(x) = ½x² − 1",
+                "inverse of f(x) = x³ + 2", "f(x) = 3x + 1, g(x) = (x − 1)/3", "f(x) = 2x − 5, g(x) = ½x + 5",
+                "f(x) = 2x + 1, g(x) = x², g(f(x))"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } else {
+        print("== \(problem)   FAILED")
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
