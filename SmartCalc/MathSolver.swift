@@ -5499,7 +5499,14 @@ extension MathSolver {
         var answerRow: MathRow
         var answerExpr: MathExpr? = nil
         var plusMinus = false
-        if let solved = try? literalEquation(x, swappedBody, target: "y") {
+        var work = steps
+        // Undo one operation at a time when y is in one place; otherwise solve it as a formula.
+        if let found = isolated("y", in: swappedBody, equals: x, steps: &work) {
+            steps = work
+            plusMinus = found.plusMinus
+            answerExpr = plusMinus ? nil : found.value
+            answerRow = y.row + MathRow.text(plusMinus ? " = ±" : " = ") + found.value.row
+        } else if let solved = try? literalEquation(x, swappedBody, target: "y") {
             for step in solved.steps where step.math != swappedRow { steps.add(step.explanation, step.math) }
             answerRow = solved.answer
             plusMinus = solved.answerText.contains("±")
@@ -5516,14 +5523,7 @@ extension MathSolver {
                 }
             }
         } else {
-            var work = steps
-            guard let found = isolated("y", in: swappedBody, equals: x, steps: &work) else {
-                throw CalcError.syntax("I can't find the inverse of that one")
-            }
-            steps = work
-            plusMinus = found.plusMinus
-            answerExpr = plusMinus ? nil : found.value
-            answerRow = y.row + MathRow.text(plusMinus ? " = ±" : " = ") + found.value.row
+            throw CalcError.syntax("I can't find the inverse of that one")
         }
         if let name, case .text("y")? = answerRow.items.first {
             let inverseName = "\(name)⁻¹(\(v))"
