@@ -848,6 +848,13 @@ for problem in ["∛168", "⁶√(8912²)", "∛(−(y − 9)⁹)", "⁸√(x¹�
     }
 }
 
+
+// PROBE
+for problem in ["g(n) = n² + 4 + 2n, h(n) = −3n + 2, (g·h)(1)", "g(n) = n² + 4 + 2n, h(n) = −3n + 2, (g × h)(1)", "g(n) = n² + 4 + 2n, h(n) = −3n + 2, (gh)(1)", "f(x) = 4x − 3, g(x) = x³ + 2x, (f − g)(4)", "h(x) = 3x + 3, g(x) = −4x + 1, (h + g)(10)", "g(a) = 3a + 2, f(a) = 2a − 4, (g/f)(3)", "g(x) = 2x − 5, h(x) = 4x + 5, g(3) − h(3)", "g(a) = 2a − 1, h(a) = 3a − 3, (g·h)(−4)", "g(t) = t² + 3, h(t) = 4t − 3, (g·h)(−1)", "g(n) = 3n + 2, f(n) = 2n² + 5, g(f(2))", "g(x) = −x² − 1 − 2x, f(x) = x + 5, (g − f)(x)", "f(x) = 3x − 1, g(x) = x² − x, (f/g)(x)", "g(a) = −3a − 3, f(a) = a² + 5, (g − f)(a)", "h(t) = 2t + 1, g(t) = 2t + 2, (h − g)(t)", "f(x) = 2x³ − 5x², g(x) = 2x − 1, (f·g)(x)", "h(n) = 4n + 5, g(n) = 3n + 4, (h − g)(n)", "g(a) = −3a² − a, h(a) = −2a − 4, (g/h)(a)", "f(n) = 2n, g(n) = −n − 4, (f∘g)(n)", "h(a) = 3a, g(a) = −a³ − 3, (h/g)(a)", "g(n) = 2n + 3, h(n) = n − 1, (g∘h)(n)", "h(x) = x² − 2, g(x) = 4x + 1, (h∘g)(x)", "g(t) = 2t + 5, f(t) = −t² + 5, (g + f)(t)", "g(x) = 2x − 2, f(x) = x² + 3x, (g∘f)(−2 + x)", "g(a) = 2a + 2, h(a) = −2a − 5, (g∘h)(−4 + a)", "g(x) = 4 − 3/2x, f(x) = 1/2x + 3/2", "g(n) = (−12 − 2n)/3, f(n) = (−5 + 6n)/5", "f(n) = (−16 + n)/4, g(n) = 4n + 16", "f(x) = −4/7x − 16/7, g(x) = 3/2x − 3/2", "f(n) = −(n + 1)³, g(n) = 3 + n³", "f(n) = 2(n − 2)³, g(n) = (4 + ∛(4n))/2", "f(x) = 4/(−x − 2) + 2, h(x) = −1/(x + 3)", "g(x) = −2/x − 1, f(x) = −2/(x + 1)", "inverse of h(x) = ∛x − 3", "inverse of g(x) = 1/x − 2", "inverse of h(x) = 2x³ + 3", "inverse of g(x) = −4x + 1", "inverse of g(x) = (7x + 18)/2", "inverse of f(x) = x + 3", "inverse of f(x) = −x + 3", "inverse of f(x) = 4x", "inverse of f(x) = −1 − 1/5x", "inverse of g(x) = 1/(x − 1)", "inverse of f(x) = −2x³ + 1", "inverse of g(x) = (−x − 5)/3", "7^(1/2)", "radical form 7^(1/2)", "4^(4/3)", "radical form 4^(4/3)", "2^(5/3)", "7^(4/3)", "6^(3/2)", "2^(1/6)", "exponential form (√10)³", "(√10)³", "⁶√2", "exponential form ⁶√2", "(⁴√2)⁵", "(⁴√5)⁵", "∛2", "⁶√10", "(5x)^(−5/4)", "(5x)^(−1/2)", "(10n)^(3/2)", "a^(6/5)", "(6v)^1.5", "m^(−1/2)", "(⁴√m)³", "(∛(6x))⁴", "⁴√v", "√(6p)", "exponential form √(6p)", "(∛(3a))⁴", "1/(√(3k))⁵", "9^(1/2)", "343^(−4/3)", "1000000^(1/6)", "36^(3/2)", "(x⁶)^(1/2)", "(9n⁴)^(1/2)", "(64n¹²)^(−1/6)", "(81m⁶)^(1/2)"] {
+    do { let w = try MathSolver.solve(problem); print("PROBE \(problem)  =>  \(w.answerText)   NOTES \(w.notes)")
+         for st in w.steps { print("      \(st.explanation) | \(st.math.plainText)") } }
+    catch { print("PROBE \(problem)  =>  THREW \(error)") }
+}
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
