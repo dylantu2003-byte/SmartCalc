@@ -5535,7 +5535,7 @@ extension MathSolver {
             notes.append("With ±, the inverse isn't a function; keep one sign by limiting the domain, like x ≥ 0")
         }
         if let answerExpr, let name, sameAsLetter(plugIn(body, letter: v, with: answerExpr), v) {
-            notes.append("Check: \(name)(\(name)⁻¹(\(v))) = \(v) ✓")
+            notes.append("\(name)(\(name)⁻¹(\(v))) = \(v) ✓")
         }
         return MathSolution(problem: MathRow.text("Inverse of ") + defined, steps: steps.steps, answer: answerRow,
                             answerText: answerRow.plainText, notes: notes)

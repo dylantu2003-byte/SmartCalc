@@ -55,11 +55,12 @@ private struct MathItemView: View {
             }
             .fixedSize()
         case .nthRoot(let index, let inner):
-            // The small number sits in the crook of the √.
+            // The small number sits in the crook of the √, with a gap before it so 2∛21 doesn't read as 2³√21.
             HStack(alignment: .center, spacing: 0) {
                 MathView(row: index, size: size * 0.5)
-                    .padding(.bottom, size * 0.5)
-                    .padding(.trailing, -size * 0.18)
+                    .padding(.bottom, size * 0.45)
+                    .padding(.leading, size * 0.22)
+                    .padding(.trailing, -size * 0.3)
                 Text("√")
                     .font(.system(size: size * 1.05, weight: .regular, design: .rounded))
                 MathView(row: inner, size: size)
