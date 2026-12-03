@@ -173,6 +173,8 @@ enum MathSolver {
         if trimmed.hasPrefix("±"), !trimmed.contains("=") {
             return withPlusOrMinus(try solvePrepared(String(trimmed.dropFirst()), target: target))
         }
+        // "7^(1/2) in radical form", "(√10)³ in exponential form".
+        if let written = try powerFormRequest(prepared) { return written }
         if let calculusSolution = try calculus(prepared) { return calculusSolution }
         if let requested = try request(prepared) { return requested }
         if let systemSolution = try system(prepared) { return systemSolution }
@@ -197,18 +199,26 @@ enum MathSolver {
     }
 
     static func solveExpression(_ expression: MathExpr) throws -> MathSolution {
-        if let radical = try simplifiedRadical(expression) { return radical }
+        // 7^(1/2) = √7, 343^(−4/3) = 1/2401, (9n⁴)^(1/2) = 3n².
+        if let powers = fractionPowers(expression) { return powers }
+        if let radical = try simplifiedRadical(expression) { return withExponentNote(radical, expression) }
         let names = expression.variables
-        if names.count > 1 || (names.count == 1 && mentionsPi(expression)) {
-            return try multiLetterExpression(expression)
-        }
-        if let name = names.first {
-            if hasLetterBelow(expression, variable: name), let found = try rationalExpression(expression, variable: name) {
-                return found
+        do {
+            if names.count > 1 || (names.count == 1 && mentionsPi(expression)) {
+                return try multiLetterExpression(expression)
             }
-            return try simplify(expression, variable: name)
+            if let name = names.first {
+                if hasLetterBelow(expression, variable: name), let found = try rationalExpression(expression, variable: name) {
+                    return found
+                }
+                return try simplify(expression, variable: name)
+            }
+            return withExponentNote(try calculate(expression), expression)
+        } catch {
+            // 1/(√(3k))⁵ doesn't simplify, but it can be written as one power: (3k)^(−5/2).
+            if hasRootSign(expression), let written = powerFormSolution(expression, form: .exponent) { return written }
+            throw error
         }
-        return try calculate(expression)
     }
 
     /// Turns dictated or loosely written problems into math: "two x plus three equals eleven" → "2 x + 3 = 11".
@@ -5781,9 +5791,11 @@ extension MathSolver {
             let filled = plugIn(outer.body, letter: outer.letter, with: innerExpr)
             steps.add("Put \(inner.name)(x) into \(outer.name): replace \(outer.letter) with \(innerExpr.row.plainText)",
                       MathRow.text(label + " = ") + filled.row)
-            let result = tidiedExpression(filled) ?? filled
+            let tidied = tidiedExpression(filled) ?? filled
+            let isX = stripped(tidied) == x || sameAsLetter(tidied, "x")
+            // When it comes back to x, say so even if it doesn't tidy up on its own: 2((4 + ∛4x)/2 − 2)³ = x.
+            let result = isX ? x : tidied
             if result.row != filled.row { steps.add("Simplify", MathRow.text(label + " = ") + result.row) }
-            let isX = stripped(result) == x || sameAsLetter(result, "x")
             results.append((label, result, isX))
         }
         let both = results.allSatisfy { $0.isX }
@@ -5881,6 +5893,11 @@ extension MathSolver {
            let outer = byName[g[0].lowercased()], let inner = byName[g[1].lowercased()] {
             return try composition(outer, inner, argumentText: g[2], label: "(\(outer.name)∘\(inner.name))(\(g[2]))")
         }
+        // (gh)(1) is g times h.
+        if let g = groups(#"\(\s*([fgh])\s*([fgh])\s*\)\s*\(\s*([^()]+?)\s*\)"#, rest),
+           let f = byName[g[0].lowercased()], let h = byName[g[1].lowercased()] {
+            return try combined(f, "×", h, argumentText: g[2], label: "(\(f.name) × \(h.name))(\(g[2]))")
+        }
         if let g = groups(#"\(\s*([fgh])\s*([+−\-×*·/÷])\s*([fgh])\s*\)\s*\(\s*([^()]+?)\s*\)"#, rest),
            let f = byName[g[0].lowercased()], let h = byName[g[2].lowercased()] {
             let shown = g[1] == "-" ? "−" : g[1] == "*" || g[1] == "·" ? "×" : g[1] == "÷" ? "/" : g[1]
@@ -5893,5 +5910,458 @@ extension MathSolver {
             return try combined(f, g[2], h, argumentText: g[1], label: "\(f.name)(\(g[1])) \(shown) \(h.name)(\(g[1]))")
         }
         return nil
+    }
+}
+
+// MARK: - Fraction powers: 7^(1/2) = √7, 343^(−4/3) = 1/2401, (9n⁴)^(1/2) = 3n², (√10)³ = 10^(3/2)
+
+/// A number, letter or bracket to a power that may be a fraction: the (5x) and −5/4 in (5x)^(−5/4).
+private struct PowerPiece {
+    let base: MathExpr
+    var exponent: Rational
+}
+
+/// One term as bases and powers, each base kept as written: 3x^(1/2), and 1/(√(3k))⁵ is (3k)^(−5/2).
+private struct PowerTerm {
+    var negative = false
+    var pieces: [PowerPiece] = []
+    var hasRoot = false
+    var hasFractionPower = false
+
+    mutating func add(_ base: MathExpr, _ exponent: Rational) -> Bool {
+        let key = base.row.plainText
+        if let i = pieces.firstIndex(where: { $0.base.row.plainText == key }) {
+            guard let total = pieces[i].exponent.adding(exponent) else { return false }
+            pieces[i].exponent = total
+        } else {
+            pieces.append(PowerPiece(base: base, exponent: exponent))
+        }
+        return true
+    }
+
+    /// Plain numbers to whole powers go first, the way a term is written: 3√x.
+    var ordered: [PowerPiece] {
+        func leads(_ piece: PowerPiece) -> Bool {
+            if case .number = piece.base { return piece.exponent.isInteger }
+            return false
+        }
+        return pieces.filter(leads) + pieces.filter { !leads($0) }
+    }
+}
+
+/// Every prime, letter and bracket in a term with its total power: (9n⁴)^(1/2) has 3¹ and n².
+private struct PowerAtoms {
+    var primes: [Int: Rational] = [:]
+    var others: [(base: MathExpr, power: Rational)] = []
+
+    mutating func addOther(_ base: MathExpr, _ power: Rational) -> Bool {
+        let key = base.row.plainText
+        if let i = others.firstIndex(where: { $0.base.row.plainText == key }) {
+            guard let total = others[i].power.adding(power) else { return false }
+            others[i].power = total
+        } else {
+            others.append((base: base, power: power))
+        }
+        return true
+    }
+
+    var isWhole: Bool {
+        primes.values.allSatisfy(\.isInteger) && others.allSatisfy { $0.power.isInteger }
+    }
+}
+
+/// Which way to write a term: with roots (√7) or with fraction powers (7^(1/2)).
+private enum PowerForm {
+    case radical, exponent
+}
+
+extension MathSolver {
+
+    /// The power as an exact fraction when it's a plain number: 1/2, −5/4, 1.5.
+    private static func exactExponent(_ e: MathExpr) -> Rational? {
+        guard e.variables.isEmpty, let value = try? evaluate(e) else { return nil }
+        return value.rational
+    }
+
+    /// x, 7 or (5x): a base, with brackets when it needs them.
+    private static func powerBase(_ e: MathExpr) -> MathExpr {
+        let s = stripped(e)
+        return s.precedence < 6 ? .group(s) : s
+    }
+
+    /// A power that's a fraction with a small bottom: 1/2, −4/3, 1.5. (2^0.3 stays a decimal.)
+    private static func hasFractionPower(_ e: MathExpr) -> Bool {
+        if case .power(_, let exponent) = e, let k = exactExponent(exponent), !k.isInteger, k.denominator <= 8 {
+            return true
+        }
+        return e.children.contains { hasFractionPower($0) }
+    }
+
+    /// Takes one term apart into bases and powers. False when it isn't one term: √x + 1, (x + 1)/x.
+    private static func collectPowers(_ e: MathExpr, scale: Rational, into term: inout PowerTerm) -> Bool {
+        switch e {
+        case .group(let inner):
+            return collectPowers(inner, scale: scale, into: &term)
+        case .negate(let inner):
+            term.negative.toggle()
+            return collectPowers(inner, scale: scale, into: &term)
+        case .number:
+            return addPowerBase(e, scale, into: &term)
+        case .variable:
+            return term.add(e, scale)
+        case .multiply(let a, let b, _):
+            return collectPowers(a, scale: scale, into: &term) && collectPowers(b, scale: scale, into: &term)
+        case .fraction(let a, let b), .divide(let a, let b):
+            return collectPowers(a, scale: scale, into: &term) && collectPowers(b, scale: scale.negated, into: &term)
+        case .power(let base, let exponent):
+            guard let k = exactExponent(exponent), let total = scale.multiplied(by: k) else { return false }
+            if !k.isInteger { term.hasFractionPower = true }
+            if let root = splitRoot(stripped(base)) {
+                // (∛(6x))⁴ is (6x)^(4/3).
+                term.hasRoot = true
+                guard let share = Rational(1, root.index), let t = total.multiplied(by: share) else { return false }
+                return addPowerBase(root.inside, t, into: &term)
+            }
+            return addPowerBase(base, total, into: &term)
+        default:
+            guard let root = splitRoot(e), let share = Rational(1, root.index),
+                  let t = scale.multiplied(by: share) else { return false }
+            term.hasRoot = true
+            return addPowerBase(root.inside, t, into: &term)
+        }
+    }
+
+    /// The base of a power or root: a positive number, a letter, or a bracket. No minus signs: (−8)^(1/3) isn't handled here.
+    private static func addPowerBase(_ base: MathExpr, _ exponent: Rational, into term: inout PowerTerm) -> Bool {
+        let s = stripped(base)
+        guard !s.startsWithMinus else { return false }
+        if case .number(let n) = s {
+            guard let r = n.rational, r.numerator > 0 else { return false }
+            if r.numerator > 1, !term.add(.number(.integer(r.numerator)), exponent) { return false }
+            if r.denominator > 1, !term.add(.number(.integer(r.denominator)), exponent.negated) { return false }
+            return true
+        }
+        if case .variable = s { return term.add(s, exponent) }
+        return term.add(powerBase(s), exponent)
+    }
+
+    /// Every prime, letter and bracket with its total power. False when something can't be split up.
+    private static func collectAtoms(_ e: MathExpr, _ scale: Rational, into atoms: inout PowerAtoms) -> Bool {
+        switch e {
+        case .group(let inner):
+            switch inner {
+            case .add, .subtract: return atoms.addOther(e, scale)
+            default: return collectAtoms(inner, scale, into: &atoms)
+            }
+        case .number(let n):
+            guard let r = n.rational, r.numerator > 0 else { return false }
+            return addPrimes(r.numerator, scale, into: &atoms) && addPrimes(r.denominator, scale.negated, into: &atoms)
+        case .variable:
+            return atoms.addOther(e, scale)
+        case .multiply(let a, let b, _):
+            return collectAtoms(a, scale, into: &atoms) && collectAtoms(b, scale, into: &atoms)
+        case .fraction(let a, let b), .divide(let a, let b):
+            return collectAtoms(a, scale, into: &atoms) && collectAtoms(b, scale.negated, into: &atoms)
+        case .power(let base, let exponent):
+            guard let k = exactExponent(exponent), let total = scale.multiplied(by: k) else { return false }
+            return collectAtoms(base, total, into: &atoms)
+        default:
+            guard let root = splitRoot(e), let share = Rational(1, root.index),
+                  let t = scale.multiplied(by: share) else { return false }
+            return collectAtoms(root.inside, t, into: &atoms)
+        }
+    }
+
+    private static func addPrimes(_ k: Int, _ scale: Rational, into atoms: inout PowerAtoms) -> Bool {
+        guard k >= 1, k <= radicalLimit else { return false }
+        for (p, count) in primeFactors(k) {
+            guard let more = scale.multiplied(by: Rational(count)) else { return false }
+            if let now = atoms.primes[p] {
+                guard let total = now.adding(more) else { return false }
+                atoms.primes[p] = total
+            } else {
+                atoms.primes[p] = more
+            }
+        }
+        return true
+    }
+
+    /// Factors on top, factors underneath, and a minus in front.
+    private static func assembled(_ top: [MathExpr], _ bottom: [MathExpr], negative: Bool) -> MathExpr {
+        func product(_ factors: [MathExpr]) -> MathExpr? {
+            guard var result = factors.first else { return nil }
+            for factor in factors.dropFirst() { result = .multiply(result, factor, implicit: true) }
+            return result
+        }
+        var result = product(top) ?? .number(.one)
+        if let down = product(bottom) { result = .fraction(result, down) }
+        return negative ? .negate(result) : result
+    }
+
+    /// The term built back from whole powers: 2⁻¹n⁻² is 1/(2n²). Nil when a power isn't whole.
+    private static func wholeExpression(_ atoms: PowerAtoms, negative: Bool) -> (expr: MathExpr, number: Num?)? {
+        guard atoms.isWhole else { return nil }
+        var top = 1
+        var bottom = 1
+        for (p, power) in atoms.primes {
+            let k = power.numerator
+            guard k != 0 else { continue }
+            guard let v = integerPower(p, abs(k)) else { return nil }
+            if k > 0 {
+                guard let t = Rational.checkedMultiply(top, v) else { return nil }
+                top = t
+            } else {
+                guard let b = Rational.checkedMultiply(bottom, v) else { return nil }
+                bottom = b
+            }
+        }
+        var up: [MathExpr] = []
+        var down: [MathExpr] = []
+        for other in atoms.others {
+            let k = other.power.numerator
+            guard k != 0 else { continue }
+            let factor: MathExpr = abs(k) == 1 ? other.base : .power(other.base, .number(.integer(abs(k))))
+            if k > 0 { up.append(factor) } else { down.append(factor) }
+        }
+        if up.isEmpty && down.isEmpty {
+            guard let r = Rational(top, bottom) else { return nil }
+            let value = Num.exact(negative ? r.negated : r)
+            return (.number(value), value)
+        }
+        let topFactors = (top != 1 ? [MathExpr.number(.integer(top))] : []) + up
+        let bottomFactors = (bottom != 1 ? [MathExpr.number(.integer(bottom))] : []) + down
+        return (assembled(topFactors, bottomFactors, negative: negative), nil)
+    }
+
+    private static func wholeForm(_ term: PowerTerm) -> (expr: MathExpr, number: Num?)? {
+        var atoms = PowerAtoms()
+        for piece in term.pieces {
+            guard collectAtoms(piece.base, piece.exponent, into: &atoms) else { return nil }
+        }
+        return wholeExpression(atoms, negative: term.negative)
+    }
+
+    /// a^(m/n) written with a root, (ⁿ√a)ᵐ, and a negative power put under 1: (5x)^(−5/4) = 1/(∜5x)⁵.
+    private static func radicalForm(_ term: PowerTerm) -> MathExpr {
+        var top: [MathExpr] = []
+        var bottom: [MathExpr] = []
+        for piece in term.ordered {
+            let p = piece.exponent.numerator
+            let q = piece.exponent.denominator
+            guard p != 0 else { continue }
+            let m = abs(p)
+            let core: MathExpr
+            if q == 1 {
+                core = m == 1 ? piece.base : .power(piece.base, .number(.integer(m)))
+            } else {
+                let root = rootExpression(stripped(piece.base), index: q)
+                core = m == 1 ? root : .power(.group(root), .number(.integer(m)))
+            }
+            if p > 0 { top.append(core) } else { bottom.append(core) }
+        }
+        return assembled(top, bottom, negative: term.negative)
+    }
+
+    /// The same term with fraction powers instead of roots: 1/(√(3k))⁵ = (3k)^(−5/2).
+    private static func exponentForm(_ term: PowerTerm) -> MathExpr {
+        let factors: [MathExpr] = term.ordered.compactMap { piece in
+            let r = piece.exponent
+            if r.numerator == 0 { return nil }
+            if r == Rational(1) { return piece.base }
+            return .power(powerBase(piece.base), .number(.exact(r)))
+        }
+        return assembled(factors, [], negative: term.negative)
+    }
+
+    /// The term as a decimal, when it has no letters.
+    private static func powerValue(_ term: PowerTerm) -> Double? {
+        var result = 1.0
+        for piece in term.pieces {
+            guard piece.base.variables.isEmpty, let b = try? evaluate(piece.base) else { return nil }
+            result *= pow(b.double, piece.exponent.doubleValue)
+        }
+        guard result.isFinite else { return nil }
+        return term.negative ? -result : result
+    }
+
+    private static func decimalNotes(_ d: Double) -> [String] {
+        ["≈ " + Num.approx(d).plainText, "Nearest hundredth: " + hundredthText(d)]
+    }
+
+    private static func rootWording(_ term: PowerTerm) -> String {
+        let fraction = term.pieces.contains { !$0.exponent.isInteger }
+        let negative = term.pieces.contains { $0.exponent.isNegative }
+        let raised = term.pieces.contains { !$0.exponent.isInteger && abs($0.exponent.numerator) > 1 }
+        switch (fraction, negative) {
+        case (true, true): return "A negative power goes under 1, and the bottom of the power is the root"
+        case (true, false): return raised ? "The bottom of the power is the root, the top is the power" : "The bottom of the power is the root"
+        case (false, true): return "A negative power goes under 1"
+        default: return "Write it with roots"
+        }
+    }
+
+    private static func exponentWording(_ term: PowerTerm) -> String {
+        let raised = term.pieces.contains { !$0.exponent.isInteger && abs($0.exponent.numerator) > 1 }
+        var text = raised ? "The root's small number goes on the bottom of the power, the power on top: (ⁿ√a)^m = a^(m/n)"
+            : "A root is a power with its small number on the bottom: ⁿ√a = a^(1/n)"
+        if term.pieces.contains(where: { $0.exponent.isNegative }) { text += ". 1 over it makes the power negative" }
+        return text
+    }
+
+    /// 343^(−4/3): write it with a root, take the root, then work out the power.
+    private static func wholeSteps(_ term: PowerTerm, answer: MathExpr) -> StepList {
+        var steps = StepList()
+        let written = radicalForm(term)
+        let detail = term.pieces.count == 1 ? ": " + exponentForm(term).row.plainText + " = " + written.row.plainText : ""
+        steps.add(rootWording(term) + detail, written.row)
+        var rootParts: [String] = []
+        var powerParts: [String] = []
+        var indices = Set<Int>()
+        var top: [MathExpr] = []
+        var bottom: [MathExpr] = []
+        var worked = true
+        for piece in term.ordered {
+            let p = piece.exponent.numerator
+            let q = piece.exponent.denominator
+            guard p != 0 else { continue }
+            let m = abs(p)
+            var rootedAtoms = PowerAtoms()
+            var poweredAtoms = PowerAtoms()
+            guard let rootShare = Rational(1, q), let powerShare = Rational(m, q),
+                  collectAtoms(piece.base, rootShare, into: &rootedAtoms),
+                  collectAtoms(piece.base, powerShare, into: &poweredAtoms),
+                  let rooted = wholeExpression(rootedAtoms, negative: false)?.expr,
+                  let powered = wholeExpression(poweredAtoms, negative: false)?.expr else {
+                worked = false
+                break
+            }
+            if q > 1 {
+                indices.insert(q)
+                rootParts.append(rootExpression(stripped(piece.base), index: q).row.plainText + " = " + rooted.row.plainText)
+            }
+            var core = rooted
+            if m > 1 {
+                core = .power(powerBase(rooted), .number(.integer(m)))
+                if core.row != powered.row { powerParts.append(core.row.plainText + " = " + powered.row.plainText) }
+            }
+            if p > 0 { top.append(core) } else { bottom.append(core) }
+        }
+        if worked && !rootParts.isEmpty {
+            let middle = assembled(top, bottom, negative: term.negative)
+            var what = "Take the roots"
+            if indices.count == 1, let only = indices.first { what = "Take the \(rootWord(only))" }
+            steps.add(what + ": " + rootParts.joined(separator: ", "), middle.row)
+            if !powerParts.isEmpty {
+                steps.add("Work out the power" + (powerParts.count > 1 ? "s" : "") + ": " + powerParts.joined(separator: ", "),
+                          answer.row)
+            } else if middle.row != answer.row {
+                steps.add("Multiply", answer.row)
+            }
+        } else if written.row != answer.row {
+            steps.add("Work it out", answer.row)
+        }
+        return steps
+    }
+
+    /// 7^(1/2) = √7, 36^(3/2) = 216, 343^(−4/3) = 1/2401, (9n⁴)^(1/2) = 3n², a^(6/5) = (⁵√a)⁶.
+    fileprivate static func fractionPowers(_ e: MathExpr) -> MathSolution? {
+        guard hasFractionPower(e) else { return nil }
+        var term = PowerTerm()
+        guard collectPowers(e, scale: Rational(1), into: &term), !term.pieces.isEmpty else { return nil }
+        if let whole = wholeForm(term) {
+            let steps = wholeSteps(term, answer: whole.expr)
+            let extra = whole.number.map { notes(for: $0) } ?? []
+            return MathSolution(problem: e.row, steps: steps.steps, answer: whole.expr.row, answerText: whole.expr.row.plainText,
+                                notes: extra, value: whole.number?.double, number: whole.number)
+        }
+        return radicalSolution(e, term)
+    }
+
+    /// Written with roots: 4^(4/3) = (∛4)⁴, with its simplest form and decimal as notes.
+    private static func radicalSolution(_ e: MathExpr, _ term: PowerTerm) -> MathSolution {
+        let answer = radicalForm(term)
+        var steps = StepList()
+        if answer.row != e.row {
+            let detail = term.pieces.count == 1 ? ": " + exponentForm(term).row.plainText + " = " + answer.row.plainText : ""
+            steps.add(rootWording(term) + detail, answer.row)
+        }
+        var extra: [String] = []
+        let whole = wholeForm(term)
+        if let whole {
+            if whole.expr.row != answer.row { extra.append("Simplified: " + whole.expr.row.plainText) }
+        } else if term.pieces.count == 1, let piece = term.pieces.first, piece.exponent.numerator > 0, !piece.exponent.isInteger,
+                  let simplest = try? simplifiedRadical(answer), simplest.answerText != answer.row.plainText {
+            extra.append("Simplest form: " + simplest.answerText)
+        }
+        let value = powerValue(term)
+        if let value, whole == nil { extra += decimalNotes(value) }
+        return MathSolution(problem: e.row, steps: steps.steps, answer: answer.row, answerText: answer.row.plainText,
+                            notes: extra, value: value, number: value.map { Num.approx($0) })
+    }
+
+    /// Written with fraction powers: (√10)³ = 10^(3/2), 1/(√(3k))⁵ = (3k)^(−5/2).
+    private static func exponentSolution(_ e: MathExpr, _ term: PowerTerm) -> MathSolution {
+        let answer = exponentForm(term)
+        var steps = StepList()
+        if answer.row != e.row {
+            let detail = term.pieces.count == 1 ? ": " + e.row.plainText + " = " + answer.row.plainText : ""
+            steps.add(exponentWording(term) + detail, answer.row)
+        }
+        var extra: [String] = []
+        let value = powerValue(term)
+        if let whole = wholeForm(term) {
+            if whole.expr.row != answer.row { extra.append("Simplified: " + whole.expr.row.plainText) }
+        } else if let value {
+            extra += decimalNotes(value)
+        }
+        return MathSolution(problem: e.row, steps: steps.steps, answer: answer.row, answerText: answer.row.plainText,
+                            notes: extra, value: value, number: value.map { Num.approx($0) })
+    }
+
+    private static func powerFormSolution(_ e: MathExpr, form: PowerForm) -> MathSolution? {
+        var term = PowerTerm()
+        guard collectPowers(e, scale: Rational(1), into: &term), !term.pieces.isEmpty,
+              term.hasRoot || term.hasFractionPower else { return nil }
+        return form == .radical ? radicalSolution(e, term) : exponentSolution(e, term)
+    }
+
+    /// "7^(1/2) in radical form", "write (√10)³ in exponential form", "(5x)^(−1/2) as a radical".
+    fileprivate static func powerFormRequest(_ text: String) throws -> MathSolution? {
+        let radicalWords = #"\b(?:radical|root)\s+form\b|\bas\s+(?:a\s+)?(?:radical|root)s?\b|\busing\s+(?:radicals?|roots?)\b"#
+        let exponentWords = #"\b(?:exponential|exponent|index|power)\s+form\b|\b(?:rational|fraction(?:al)?)\s+(?:exponents?|powers?)\b|\bas\s+(?:a\s+)?(?:single\s+)?power\b|\busing\s+(?:exponents?|powers?)\b"#
+        let form: PowerForm
+        if has(radicalWords, text) {
+            form = .radical
+        } else if has(exponentWords, text) {
+            form = .exponent
+        } else {
+            return nil
+        }
+        var body = replacingMatches(of: radicalWords + "|" + exponentWords, in: text, with: " ")
+        body = replacingMatches(of: #"\b(?:write|rewrite|convert|change|put|express|each|the|this|expression|it|in|into|to|form|with|using)\b|[,;:]"#,
+                                in: body, with: " ")
+        body = body.trimmingCharacters(in: .whitespaces)
+        guard !body.isEmpty else {
+            throw CalcError.syntax(form == .radical ? "Type the expression too, like 7^(1/2) in radical form"
+                                   : "Type the expression too, like (√10)³ in exponential form")
+        }
+        guard !body.contains("="), let e = try? MathParser.parse(body) else { return nil }
+        if let found = powerFormSolution(e, form: form) { return found }
+        throw CalcError.syntax(form == .radical ? "Type one term with a fraction power, like 7^(1/2)"
+                               : "Type one term with a root, like ∛(6x)")
+    }
+
+    /// Adds "Exponent form: 10^(3/2)" to roots that aren't plain square roots of numbers.
+    fileprivate static func withExponentNote(_ s: MathSolution, _ e: MathExpr) -> MathSolution {
+        guard hasRootSign(e), !hasFractionPower(e) else { return s }
+        var term = PowerTerm()
+        guard collectPowers(e, scale: Rational(1), into: &term), term.hasRoot else { return s }
+        let worth = !e.variables.isEmpty
+            || term.pieces.contains { $0.exponent.denominator > 2 || abs($0.exponent.numerator) > 1 }
+        guard worth else { return s }
+        let note = "Exponent form: " + exponentForm(term).row.plainText
+        var result = s
+        if !result.notes.contains(note) { result.notes.append(note) }
+        return result
     }
 }

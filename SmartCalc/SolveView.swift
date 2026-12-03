@@ -51,6 +51,9 @@ struct SolveView: View {
         "inverse of h(x) = (x − 4)/3",
         "f(x) = 3x + 1, g(x) = (x − 1)/3",
         "f(x) = 2x + 1, g(x) = x², f(g(x))",
+        "343^(−4/3)",
+        "(9n⁴)^(1/2)",
+        "(√10)³ in exponential form",
     ]
 
     private let tips = [
@@ -65,6 +68,8 @@ struct SolveView: View {
         "Inverses: f(x) = 3x + 1, f⁻¹(x) or “inverse of f(x) = 3x + 1”. Two functions: checks if they're inverses.",
         "Combining: f(x) = 2x, g(x) = x + 1, then f(g(x)), (f∘g)(x) or (f + g)(x).",
         "Points: {(1, 2), (3, 4)} gives the inverse, domain and range.",
+        "Fraction powers: 7^(1/2) gives √7, 36^(3/2) gives 216. Add “radical form” or “exponential form” to pick one.",
+        "Keypad fraction power: xʸ, then a/b inside it: 7, xʸ, 1, a/b, 2.",
         "Lines: line through (1, 2) and (3, 8), slope of …, midpoint of …, distance from … to ….",
         "Parabolas: vertex of …, zeros of …, complete the square ….",
         "Or just say it: “two x plus three equals eleven”.",

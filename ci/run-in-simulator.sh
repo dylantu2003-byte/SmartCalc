@@ -96,6 +96,8 @@ shot 07s-calculator-nth-root-answer 6 -startPage calculator -demoKeys "R3>168>="
 shot 07t-solve-roots 6 -startPage solve -demoProblem "∛(−(y − 9)⁹)"
 shot 07u-solve-inverse 6 -startPage solve -demoProblem "inverse of f(x) = ½x² − 1"
 shot 07v-calculator-inverse 6 -startPage calculator -demoKeys "Qx)~3x+1V="
+shot 07w-calculator-fraction-power 6 -startPage calculator -demoKeys "343^-4/3>>="
+shot 07x-solve-exponent-form 6 -startPage solve -demoProblem "1/(√(3k))⁵ in exponential form"
 shot 08-ask-tip 6 -startPage ask -demoQuery "15% tip on 84.50 split 3 ways"
 shot 09-tip 6 -startPage tip -tipBill 84.5 -tipPercent 18 -tipPeople 3
 shot 10-history 6 -startPage history

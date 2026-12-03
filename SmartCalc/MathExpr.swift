@@ -59,8 +59,30 @@ indirect enum MathItem: Equatable {
 
     private static func wrapped(_ row: MathRow) -> String {
         let text = row.plainText.trimmingCharacters(in: .whitespaces)
-        let isSimple = !text.isEmpty && text.allSatisfy { $0.isNumber || $0.isLetter || $0 == "." }
-        return isSimple ? text : "(\(text))"
+        return isOneUnit(text) ? text : "(\(text))"
+    }
+
+    /// x, 12, x², √5x, ⁵√a, (3k) or (∜5x)⁵: one thing that needs no more brackets around it.
+    private static func isOneUnit(_ text: String) -> Bool {
+        func simple(_ s: Substring) -> Bool { !s.isEmpty && s.allSatisfy { $0.isNumber || $0.isLetter || $0 == "." } }
+        if simple(text[...]) { return true }
+        // A root sign over something simple: √5x, ∛2, ⁵√a.
+        var rest = text[...]
+        while let c = rest.first, "⁰¹²³⁴⁵⁶⁷⁸⁹".contains(c) { rest = rest.dropFirst() }
+        if let c = rest.first, "√∛∜".contains(c), simple(rest.dropFirst()) { return true }
+        // One bracket around all of it, maybe with a raised power after: (∜5x)⁵.
+        guard text.first == "(" else { return false }
+        var depth = 0
+        for (offset, c) in text.enumerated() {
+            if c == "(" { depth += 1 }
+            if c == ")" {
+                depth -= 1
+                if depth == 0 {
+                    return text.dropFirst(offset + 1).allSatisfy { "⁰¹²³⁴⁵⁶⁷⁸⁹⁻".contains($0) }
+                }
+            }
+        }
+        return false
     }
 }
 

@@ -848,6 +848,136 @@ for problem in ["∛168", "⁶√(8912²)", "∛(−(y − 9)⁹)", "⁸√(x¹�
     }
 }
 
+
+// MARK: Function operations, inverses, radicals and rational exponents (Kuta worksheets)
+
+let operationCases: [(String, String)] = [
+    ("g(n) = n² + 4 + 2n, h(n) = −3n + 2, (g·h)(1)", "(g × h)(1) = −7"),
+    ("g(n) = n² + 4 + 2n, h(n) = −3n + 2, (gh)(1)", "(g × h)(1) = −7"),
+    ("f(x) = 4x − 3, g(x) = x³ + 2x, (f − g)(4)", "(f − g)(4) = −59"),
+    ("h(x) = 3x + 3, g(x) = −4x + 1, (h + g)(10)", "(h + g)(10) = −6"),
+    ("g(a) = 3a + 2, f(a) = 2a − 4, (g/f)(3)", "(g/f)(3) = 11/2"),
+    ("g(x) = 2x − 5, h(x) = 4x + 5, g(3) − h(3)", "g(3) − h(3) = −16"),
+    ("g(a) = 2a − 1, h(a) = 3a − 3, (g·h)(−4)", "(g × h)(−4) = 135"),
+    ("g(t) = t² + 3, h(t) = 4t − 3, (g·h)(−1)", "(g × h)(−1) = −28"),
+    ("g(n) = 3n + 2, f(n) = 2n² + 5, g(f(2))", "g(f(2)) = 41"),
+    ("g(x) = −x² − 1 − 2x, f(x) = x + 5, (g − f)(x)", "(g − f)(x) = −x² − 3x − 6"),
+    ("f(x) = 3x − 1, g(x) = x² − x, (f/g)(x)", "(f/g)(x) = (3x − 1)/(x² − x)"),
+    ("g(a) = −3a − 3, f(a) = a² + 5, (g − f)(a)", "(g − f)(a) = −a² − 3a − 8"),
+    ("h(t) = 2t + 1, g(t) = 2t + 2, (h − g)(t)", "(h − g)(t) = −1"),
+    ("f(x) = 2x³ − 5x², g(x) = 2x − 1, (f·g)(x)", "(f × g)(x) = 4x⁴ − 12x³ + 5x²"),
+    ("h(n) = 4n + 5, g(n) = 3n + 4, (h − g)(n)", "(h − g)(n) = n + 1"),
+    ("g(a) = −3a² − a, h(a) = −2a − 4, (g/h)(a)", "(g/h)(a) = (−3a² − a)/(−2a − 4)"),
+    ("f(n) = 2n, g(n) = −n − 4, (f∘g)(n)", "(f∘g)(n) = −2n − 8"),
+    ("h(a) = 3a, g(a) = −a³ − 3, (h/g)(a)", "(h/g)(a) = 3a/(−a³ − 3)"),
+    ("g(n) = 2n + 3, h(n) = n − 1, (g∘h)(n)", "(g∘h)(n) = 2n + 1"),
+    ("h(x) = x² − 2, g(x) = 4x + 1, (h∘g)(x)", "(h∘g)(x) = 16x² + 8x − 1"),
+    ("g(t) = 2t + 5, f(t) = −t² + 5, (g + f)(t)", "(g + f)(t) = −t² + 2t + 10"),
+    ("g(x) = 2x − 2, f(x) = x² + 3x, (g∘f)(−2 + x)", "(g∘f)(−2 + x) = 2x² − 2x − 6"),
+    ("g(a) = 2a + 2, h(a) = −2a − 5, (g∘h)(−4 + a)", "(g∘h)(−4 + a) = −4a + 8"),
+]
+let inverseSheetCases: [(String, String)] = [
+    ("g(x) = 4 − 3/2x, f(x) = 1/2x + 3/2", "No, they're not inverses"),
+    ("g(n) = (−12 − 2n)/3, f(n) = (−5 + 6n)/5", "No, they're not inverses"),
+    ("f(n) = (−16 + n)/4, g(n) = 4n + 16", "Yes, they're inverses"),
+    ("f(x) = −4/7x − 16/7, g(x) = 3/2x − 3/2", "No, they're not inverses"),
+    ("f(n) = −(n + 1)³, g(n) = 3 + n³", "No, they're not inverses"),
+    ("f(n) = 2(n − 2)³, g(n) = (4 + ∛(4n))/2", "Yes, they're inverses"),
+    ("f(x) = 4/(−x − 2) + 2, h(x) = −1/(x + 3)", "No, they're not inverses"),
+    ("g(x) = −2/x − 1, f(x) = −2/(x + 1)", "Yes, they're inverses"),
+    ("inverse of h(x) = ∛x − 3", "h⁻¹(x) = (x + 3)³"),
+    ("inverse of g(x) = 1/x − 2", "g⁻¹(x) = 1/(x + 2)"),
+    ("inverse of h(x) = 2x³ + 3", "h⁻¹(x) = ∛((x − 3)/2)"),
+    ("inverse of g(x) = −4x + 1", "g⁻¹(x) = (−x + 1)/4"),
+    ("inverse of g(x) = (7x + 18)/2", "g⁻¹(x) = (2x − 18)/7"),
+    ("inverse of f(x) = x + 3", "f⁻¹(x) = x − 3"),
+    ("inverse of f(x) = −x + 3", "f⁻¹(x) = −x + 3"),
+    ("inverse of f(x) = 4x", "f⁻¹(x) = x/4"),
+    ("inverse of f(x) = −1 − 1/5x", "f⁻¹(x) = −5x − 5"),
+    ("inverse of g(x) = 1/(x − 1)", "g⁻¹(x) = 1/x + 1"),
+    ("inverse of f(x) = −2x³ + 1", "f⁻¹(x) = ∛((−x + 1)/2)"),
+    ("inverse of g(x) = (−x − 5)/3", "g⁻¹(x) = −3x − 5"),
+]
+let exponentCases: [(String, String)] = [
+    ("7^(1/2)", "√7"),
+    ("4^(4/3)", "(∛4)⁴"),
+    ("2^(5/3)", "(∛2)⁵"),
+    ("7^(4/3)", "(∛7)⁴"),
+    ("6^(3/2)", "(√6)³"),
+    ("2^(1/6)", "⁶√2"),
+    ("(5x)^(−5/4)", "1/(∜5x)⁵"),
+    ("(5x)^(−1/2)", "1/√5x"),
+    ("(10n)^(3/2)", "(√10n)³"),
+    ("a^(6/5)", "(⁵√a)⁶"),
+    ("(6v)^1.5", "(√6v)³"),
+    ("m^(−1/2)", "1/√m"),
+    ("radical form 7^(1/2)", "√7"),
+    ("write 4^(4/3) in radical form", "(∛4)⁴"),
+    ("exponential form (√10)³", "10^(3/2)"),
+    ("exponential form ⁶√2", "2^(1/6)"),
+    ("(⁴√2)⁵ in exponential form", "2^(5/4)"),
+    ("exponential form (⁴√5)⁵", "5^(5/4)"),
+    ("exponential form ∛2", "2^(1/3)"),
+    ("exponential form ⁶√10", "10^(1/6)"),
+    ("exponential form (⁴√m)³", "m^(3/4)"),
+    ("exponential form (∛(6x))⁴", "(6x)^(4/3)"),
+    ("exponential form ⁴√v", "v^(1/4)"),
+    ("exponential form √(6p)", "(6p)^(1/2)"),
+    ("exponential form (∛(3a))⁴", "(3a)^(4/3)"),
+    ("exponential form 1/(√(3k))⁵", "(3k)^(−5/2)"),
+    ("1/(√(3k))⁵", "(3k)^(−5/2)"),
+    ("9^(1/2)", "3"),
+    ("343^(−4/3)", "1/2401"),
+    ("1000000^(1/6)", "10"),
+    ("36^(3/2)", "216"),
+    ("(x⁶)^(1/2)", "x³"),
+    ("(9n⁴)^(1/2)", "3n²"),
+    ("(64n¹²)^(−1/6)", "1/2n²"),
+    ("(81m⁶)^(1/2)", "9m³"),
+    ("8^(2/3)", "4"),
+    ("−8^(2/3)", "−4"),
+    ("3x^(1/2)", "3√x"),
+    ("(√10)³", "10√10"),
+]
+for (problem, expected) in operationCases + inverseSheetCases + exponentCases {
+    do {
+        let solution = try MathSolver.solve(problem)
+        check("worksheet: \(problem)", solution.answerText == expected, "got \(solution.answerText), want \(expected)")
+    } catch {
+        check("worksheet: \(problem)", false, "threw \(error)")
+    }
+}
+func worksheetNotes(_ problem: String) -> [String] { (try? MathSolver.solve(problem))?.notes ?? [] }
+check("4^(4/3) gives its simplest form", worksheetNotes("4^(4/3)").contains("Simplest form: 4∛4"), "notes: \(worksheetNotes("4^(4/3)"))")
+check("4^(4/3) to the nearest hundredth", worksheetNotes("4^(4/3)").contains("Nearest hundredth: 6.35"), "notes: \(worksheetNotes("4^(4/3)"))")
+check("(√10)³ gives the exponent form", worksheetNotes("(√10)³").contains("Exponent form: 10^(3/2)"), "notes: \(worksheetNotes("(√10)³"))")
+check("⁶√2 gives the exponent form", worksheetNotes("⁶√2").contains("Exponent form: 2^(1/6)"), "notes: \(worksheetNotes("⁶√2"))")
+check("√2 has no exponent note", !worksheetNotes("√2").contains { $0.hasPrefix("Exponent form") }, "notes: \(worksheetNotes("√2"))")
+check("inverse check says f(g(x)) = x", worksheetNotes("f(n) = 2(n − 2)³, g(n) = (4 + ∛(4n))/2").contains("f(g(x)) = x ✓"),
+      "notes: \(worksheetNotes("f(n) = 2(n − 2)³, g(n) = (4 + ∛(4n))/2"))")
+check("2^0.3 stays a decimal", (try? MathSolver.solve("2^0.3"))?.answerText == "1.231144413",
+      "got \(String(describing: (try? MathSolver.solve("2^0.3"))?.answerText))")
+
+for (keys, expected) in [("7^1/2>>=", "√7"), ("343^-4/3>>=", "1/2401"), ("(9n^4>)^1/2>>=", "3n²"), ("a^6/5>>=", "(⁵√a)⁶")] {
+    calculator.reset()
+    calculator.type(keys)
+    check("keypad \(keys)", calculator.solution?.answerText == expected,
+          "row \(calculator.row.linearText) got \(String(describing: calculator.solution?.answerText)) \(String(describing: calculator.errorMessage))")
+}
+calculator.reset()
+
+for problem in ["343^(−4/3)", "(9n⁴)^(1/2)", "(64n¹²)^(−1/6)", "36^(3/2)", "4^(4/3)", "(5x)^(−5/4)", "(6v)^1.5",
+                "exponential form 1/(√(3k))⁵", "exponential form (∛(6x))⁴", "(√10)³", "⁶√2",
+                "g(n) = n² + 4 + 2n, h(n) = −3n + 2, (gh)(1)", "f(n) = 2(n − 2)³, g(n) = (4 + ∛(4n))/2"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } else {
+        print("== \(problem)   FAILED")
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
