@@ -23,7 +23,7 @@ from sympy.parsing.sympy_parser import (convert_xor, implicit_multiplication_app
                                         standard_transformations)
 
 TIMEOUT = 10
-SYMBOLS = {name: Symbol(name) for name in "abcdhkmnrtvxyz"}
+SYMBOLS = {name: Symbol(name) for name in "abcdghkmnprstvxyz"}
 x, y = SYMBOLS["x"], SYMBOLS["y"]
 def unevaluated_eq(left, right):
     return Eq(left, right, evaluate=False)

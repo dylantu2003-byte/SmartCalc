@@ -41,6 +41,12 @@
 1 ;; eq ;; 4 − 2(x − 1) = 3(2 − x) + x ;; Eq(4 - 2*(x - 1), 3*(2 - x) + x)
 1 ;; eq ;; 0.25(x − 8) = x + 1 ;; Eq(Rational(1, 4)*(x - 8), x + 1)
 
+1 ;; eq ;; 2(3x − 1) − 4(x + 2) = 3(x − 5) + 1 ;; Eq(2*(3*x - 1) - 4*(x + 2), 3*(x - 5) + 1)
+1 ;; eq ;; (2x − 1)/5 − (x + 3)/2 = 1 ;; Eq((2*x - 1)/5 - (x + 3)/2, 1)
+1 ;; eq ;; 0.3(x + 0.2) = 0.06x ;; Eq(Rational(3, 10)*(x + Rational(1, 5)), Rational(6, 100)*x)
+1 ;; eq ;; x/3 + x/4 + x/5 = 47 ;; Eq(x/3 + x/4 + x/5, 47)
+1 ;; eq ;; (x − 2)(x + 5) = (x + 1)(x − 3) ;; Eq((x - 2)*(x + 5), (x + 1)*(x - 3))
+
 # Tier 2: quadratics, with irrational and complex roots
 2 ;; eq ;; x² − 5x + 6 = 0 ;; Eq(x**2 - 5*x + 6, 0)
 2 ;; eq ;; x² = 49 ;; Eq(x**2, 49)
@@ -69,6 +75,13 @@
 2 ;; eq ;; (x − 1)(x + 2) = 4 ;; Eq((x - 1)*(x + 2), 4)
 2 ;; eqc ;; 3x² + 7x + 5 = 0 ;; Eq(3*x**2 + 7*x + 5, 0)
 2 ;; eq ;; x² + 2x = 2 ;; Eq(x**2 + 2*x, 2)
+
+2 ;; eq ;; x²/2 + x/3 − 1 = 0 ;; Eq(x**2/2 + x/3 - 1, 0)
+2 ;; eqc ;; (x + 1)² = −4 ;; Eq((x + 1)**2, -4)
+2 ;; eqc ;; 2x² + 2x + 1 = 0 ;; Eq(2*x**2 + 2*x + 1, 0)
+2 ;; eq ;; 3x² = 2x + 7 ;; Eq(3*x**2, 2*x + 7)
+2 ;; eq ;; 1.5x² − 6 = 0 ;; Eq(Rational(3, 2)*x**2 - 6, 0)
+2 ;; eq ;; x² − 0.2x − 0.08 = 0 ;; Eq(x**2 - Rational(1, 5)*x - Rational(8, 100), 0)
 
 # Tier 3: polynomials of degree 3 and up, and rational equations
 3 ;; eq ;; x³ − 6x² + 11x − 6 = 0 ;; Eq(x**3 - 6*x**2 + 11*x - 6, 0)
@@ -99,6 +112,16 @@
 3 ;; eq ;; 2x/(x + 2) − 1 = 4/(x + 2) ;; Eq(2*x/(x + 2) - 1, 4/(x + 2))
 3 ;; eq ;; 4/(x² − 9) = 1/(x − 3) ;; Eq(4/(x**2 - 9), 1/(x - 3))
 3 ;; eq ;; x⁴ − 4x³ + 4x² = 0 ;; Eq(x**4 - 4*x**3 + 4*x**2, 0)
+
+3 ;; eq ;; x³ + 1 = 0 ;; Eq(x**3 + 1, 0)
+3 ;; eq ;; x⁴ + 4 = 0 ;; Eq(x**4 + 4, 0)
+3 ;; eq ;; x⁶ − 64 = 0 ;; Eq(x**6 - 64, 0)
+3 ;; eq ;; x³ − 5x² + 2x + 8 = 0 ;; Eq(x**3 - 5*x**2 + 2*x + 8, 0)
+3 ;; eq ;; 2x⁴ − 7x³ + 4x² + 7x − 6 = 0 ;; Eq(2*x**4 - 7*x**3 + 4*x**2 + 7*x - 6, 0)
+3 ;; eq ;; x⁴ − 2x² − 3 = 0 ;; Eq(x**4 - 2*x**2 - 3, 0)
+3 ;; eq ;; (x − 1)/(x + 1) + (x + 1)/(x − 1) = 10/3 ;; Eq((x - 1)/(x + 1) + (x + 1)/(x - 1), Rational(10, 3))
+3 ;; eq ;; 1/(x − 2) + 1/(x + 2) = 4/(x² − 4) ;; Eq(1/(x - 2) + 1/(x + 2), 4/(x**2 - 4))
+3 ;; eq ;; x³ = 4x ;; Eq(x**3, 4*x)
 
 # Tier 4: radical, absolute value, exponential and logarithmic equations
 4 ;; eq ;; √(x + 3) = 5 ;; Eq(sqrt(x + 3), 5)
@@ -132,6 +155,15 @@
 4 ;; eq ;; 2ln(x) = ln(9) ;; Eq(2*log(x), log(9))
 4 ;; eq ;; log₅(2x − 1) = log₅(x + 4) ;; Eq(log(2*x - 1, 5), log(x + 4, 5))
 4 ;; eq ;; log(x²) = 2 ;; Eq(log(x**2, 10), 2)
+
+4 ;; eq ;; √(x + 5) + √x = 5 ;; Eq(sqrt(x + 5) + sqrt(x), 5)
+4 ;; eq ;; √(2x + 3) − √(x + 1) = 1 ;; Eq(sqrt(2*x + 3) - sqrt(x + 1), 1)
+4 ;; eq ;; log(x + 1) − log(x) = 1 ;; Eq(log(x + 1, 10) - log(x, 10), 1)
+4 ;; eq ;; 2^x = 3^(x − 1) ;; Eq(2**x, 3**(x - 1))
+4 ;; eq ;; e^(2x) − 3e^x + 2 = 0 ;; Eq(exp(2*x) - 3*exp(x) + 2, 0)
+4 ;; eq ;; |x² − 4| = 3 ;; Eq(Abs(x**2 - 4), 3)
+4 ;; eq ;; ∛(x² − 1) = 2 ;; Eq(cbrt(x**2 - 1), 2)
+4 ;; eq ;; 4^x − 2^(x + 1) − 8 = 0 ;; Eq(4**x - 2**(x + 1) - 8, 0)
 
 # Tier 5: systems, inequalities, and equations with letters in them
 5 ;; sys ;; x + y = 10, x − y = 2 ;; [Eq(x + y, 10), Eq(x - y, 2)]
@@ -169,6 +201,19 @@
 5 ;; param ;; solve for x: kx − 3 = 2x + k ;; Eq(k*x - 3, 2*x + k) | x
 5 ;; param ;; solve for b: A = 1/2(a + b)h ;; Eq(a, (a + b)*h/2) | b
 5 ;; param ;; solve for x: x/a + x/b = 1 ;; Eq(x/a + x/b, 1) | x
+
+5 ;; sys ;; x + 2y − z = 1, 2x + 4y − 2z = 2, x − y + z = 3 ;; [Eq(x + 2*y - z, 1), Eq(2*x + 4*y - 2*z, 2), Eq(x - y + z, 3)]
+5 ;; sys ;; x + y + z = 1, x + y + z = 2, x − y = 0 ;; [Eq(x + y + z, 1), Eq(x + y + z, 2), Eq(x - y, 0)]
+5 ;; sys ;; x² + y² = 1, y = 5 ;; [Eq(x**2 + y**2, 1), Eq(y, 5)]
+5 ;; sys ;; y = x² + 1, y = 2x ;; [Eq(y, x**2 + 1), Eq(y, 2*x)]
+5 ;; ineq ;; (x − 1)(x + 3)/(x − 2) ≥ 0 ;; (x - 1)*(x + 3)/(x - 2) >= 0
+5 ;; ineq ;; x⁴ − 5x² + 4 < 0 ;; x**4 - 5*x**2 + 4 < 0
+5 ;; ineq ;; 3 − 2x ≥ 5 − x ;; 3 - 2*x >= 5 - x
+5 ;; ineq ;; |x + 1| > −2 ;; Abs(x + 1) > -2
+5 ;; param ;; solve for x: ax² + bx + c = 0 ;; Eq(a*x**2 + b*x + c, 0) | x
+5 ;; param ;; solve for t: s = 1/2gt² ;; Eq(s, g*t**2/2) | t
+5 ;; param ;; solve for y: 3x − 2y = 6 ;; Eq(3*x - 2*y, 6) | y
+5 ;; param ;; solve for n: a = p(1 + r)^n ;; Eq(a, p*(1 + r)**n) | n
 
 # Tier 6: advanced topics
 6 matrices ;; val ;; det [[1, 2], [3, 4]] ;; Matrix([[1, 2], [3, 4]]).det()
