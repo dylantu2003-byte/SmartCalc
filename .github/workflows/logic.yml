@@ -69,6 +69,7 @@ jobs:
 
       - name: Run the stress test
         run: |
+          set -o pipefail
           baseline=""
           if [ -f ci/Stress/baseline.json ]; then baseline=ci/Stress/baseline.json; fi
           python3 ci/Stress/check.py build/stress-runner ci/Stress/cases.txt build/stress $baseline | tee build/stress/run.log

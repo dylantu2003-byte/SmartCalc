@@ -15,8 +15,9 @@ import time
 from collections import OrderedDict
 
 from sympy import (Abs, And, E, Eq, FiniteSet, I, Interval, Matrix, Mul, Pow, Rational, S, Symbol, Union, apart,
-                   cbrt, conjugate, continuous_domain, exp, factor_list, function_range, log, oo, pi, real_root, root,
+                   cbrt, conjugate, exp, factor_list, log, oo, pi, real_root, root,
                    solve, solveset, sqrt, summation, sympify, Add, Complement, Intersection, EmptySet, nsimplify)
+from sympy.calculus.util import continuous_domain, function_range
 from sympy.parsing.sympy_parser import (convert_xor, implicit_multiplication_application, parse_expr,
                                         standard_transformations)
 
