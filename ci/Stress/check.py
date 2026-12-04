@@ -453,6 +453,11 @@ def grade(case, result):
         return "pass", ""
 
     if kind == "ineq":
+        if reference in (S.true, S.false):
+            # SymPy settles |x + 1| > −2 straight away.
+            expected = S.Reals if reference == S.true else S.EmptySet
+            case["expected"] = str(expected)
+            return ("pass", "") if same_set(answer_set(answer, "x"), expected) else ("wrong", "")
         v = sorted(reference.free_symbols, key=str)[0]
         parts = reference.args if isinstance(reference, And) else [reference]
         expected = S.Reals
