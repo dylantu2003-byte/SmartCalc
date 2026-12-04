@@ -7510,7 +7510,7 @@ extension MathSolver {
                 let k = try Num.one.divided(by: p)
                 left[col] = left[col].map { $0.times(k) }
                 right[col] = right[col].map { $0.times(k) }
-                moves.append("R\(col + 1) ÷ \(factorText(p))")
+                moves.append("R\(col + 1) ÷ " + (p.isNegative || p.isExactNonInteger ? "(\(p.plainText))" : p.plainText))
             }
             for r in 0..<n where r != col {
                 let f = left[r][col]
@@ -7607,7 +7607,8 @@ extension MathSolver {
     private static func complexSolution(_ z: Gaussian, problem: MathRow, steps: StepList) -> MathSolution {
         var steps = steps
         let answer = z.expression.row
-        if steps.steps.last?.math != answer { steps.add("Write it as a + bi", answer) }
+        let shown = steps.steps.last?.math
+        if shown != answer && shown?.plainText.hasSuffix("= " + answer.plainText) != true { steps.add("Write it as a + bi", answer) }
         var notes: [String] = []
         if !z.im.isZero && !z.re.isZero { notes.append("Real part \(z.re.plainText), imaginary part \(z.im.plainText)") }
         return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText, notes: notes,
@@ -8011,7 +8012,9 @@ extension MathSolver {
                 let left = target.value(at: root)
                 let multiplier = columns[k].value(at: root)
                 let name = letters[k]
-                steps.add("Put \(v) = \(root.plainText) to make the other parts 0: \(left.plainText) = \(multiplier.plainText)\(name), so \(name) = \(values[k].plainText)",
+                let scaledName = multiplier.isOne ? name : multiplier.integer == -1 ? "−" + name
+                    : (multiplier.isExactNonInteger ? "(\(multiplier.plainText))" : multiplier.plainText) + name
+                steps.add("Put \(v) = \(root.plainText) to make the other parts 0: \(left.plainText) = \(scaledName), so \(name) = \(values[k].plainText)",
                           MathExpr.equationRow(.variable(name), .number(values[k])))
             }
         } else {
@@ -8821,7 +8824,8 @@ extension MathSolver {
         steps.add("The minus sign makes it a hyperbola. The positive part has \(sideways ? "x" : "y"), so it opens \(opens): a = √\(a2.plainText), b = √\(b2.plainText)",
                   MathRow.text("a = ") + semiA.row + MathRow.text(", b = ") + semiB.row)
         let slope = rootForm(try (sideways ? b2 : a2).divided(by: sideways ? a2 : b2))
-        let slopeText = slope.row.plainText == "1" ? "" : slope.row.plainText
+        let slopeRaw = slope.row.plainText
+        let slopeText = slopeRaw == "1" ? "" : (slopeRaw.contains("/") ? "(\(slopeRaw))" : slopeRaw)
         let across = h.isZero ? "x" : "(" + Poly(h.negated, .one).expression("x").row.plainText + ")"
         let asymptotes = k.isZero ? "y = ±\(slopeText)\(across)" : "y = \(k.plainText) ± \(slopeText)\(across)"
         let answer = "Hyperbola: center \(point), opens \(opens), a = \(semiA.row.plainText), b = \(semiB.row.plainText)"

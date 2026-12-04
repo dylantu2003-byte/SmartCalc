@@ -590,6 +590,20 @@ def tier_name(tier):
     return names.get(tier, "Tier " + tier.replace(" ", ": ", 1))
 
 
+def grade_case(case, result):
+    """Sets the case's outcome and detail from SmartCalc's result."""
+    if result.get("status") in ("timeout", "crash"):
+        case["outcome"], case["detail"] = result["status"], result.get("detail", "")
+    else:
+        try:
+            case["outcome"], case["detail"] = grade(case, result)
+        except Unreadable as error:
+            case["outcome"], case["detail"] = "wrong", f"answer not in a form the checker reads: {error}"
+        except Exception as error:
+            case["outcome"], case["detail"] = "checker-error", f"{type(error).__name__}: {error}"
+    case.setdefault("expected", case["reference"])
+
+
 def main():
     binary, cases_path, out = sys.argv[1], sys.argv[2], sys.argv[3]
     baseline = json.load(open(sys.argv[4], encoding="utf-8")) if len(sys.argv) > 4 else None
@@ -597,21 +611,21 @@ def main():
     for case in cases:
         result = run(binary, case["input"])
         case["result"] = result
-        if result.get("status") in ("timeout", "crash"):
-            case["outcome"], case["detail"] = result["status"], result.get("detail", "")
-            case.setdefault("expected", case["reference"])
-            continue
-        try:
-            case["outcome"], case["detail"] = grade(case, result)
-        except Unreadable as error:
-            case["outcome"], case["detail"] = "wrong", f"answer not in a form the checker reads: {error}"
-        except Exception as error:
-            case["outcome"], case["detail"] = "checker-error", f"{type(error).__name__}: {error}"
-        case.setdefault("expected", case["reference"])
+        grade_case(case, result)
         mark = "ok  " if case["outcome"] == "pass" else case["outcome"].upper()
         print(f"{mark:12} {case['input']}  →  {result.get('answer', result.get('error', ''))}", flush=True)
 
     json.dump(cases, open(f"{out}/results.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if baseline:
+        # Grade the old solver's saved answers with today's checker and references, so before and after compare fairly.
+        current = {(c["tier"], c["input"]): c for c in cases}
+        for old in baseline:
+            now = current.get((old["tier"], old["input"]))
+            if now:
+                old["kind"], old["reference"] = now["kind"], now["reference"]
+                old.pop("expected", None)
+            grade_case(old, old["result"])
+        json.dump(baseline, open(f"{out}/baseline-regraded.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     tiers = OrderedDict()
     for case in cases:
@@ -637,6 +651,10 @@ def main():
         row += "".join(f" {n} |" for n in counts)
         lines.append(row)
     lines += ["", f"**Total: {passed_total} of {total} passed ({100 * passed_total / total:.0f}%).**", ""]
+    if baseline:
+        old_passed = sum(c["outcome"] == "pass" for c in baseline)
+        lines += [f"Before = the unchanged solver's saved answers (baseline.json), graded again with this checker: "
+                  f"{old_passed} of {len(baseline)} ({100 * old_passed / len(baseline):.0f}%).", ""]
     checker = [c for c in cases if c["outcome"] == "checker-error"]
     failures = sorted([c for c in cases if c["outcome"] not in ("pass", "checker-error")],
                       key=lambda c: (SEVERITY.index(c["outcome"]), c["line"]))
