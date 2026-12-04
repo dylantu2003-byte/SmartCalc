@@ -978,6 +978,30 @@ for problem in ["343^(−4/3)", "(9n⁴)^(1/2)", "(64n¹²)^(−1/6)", "36^(3/2)
     }
 }
 
+// MARK: Practice problems: fraction powers inside functions
+for (problem, expected) in [("f(x) = x^(2/3) + 1, g(x) = 8x³, f(g(x))", "f(g(x)) = 4x² + 1"),
+                            ("inverse of f(x) = x^(2/3) + 1", "f⁻¹(x) = ±(x − 1)^(3/2)"),
+                            ("inverse of f(x) = x^(1/3) − 2", "f⁻¹(x) = (x + 2)³"),
+                            ("inverse of f(x) = 2x^(3/5)", "f⁻¹(x) = (x/2)^(5/3)"),
+                            ("f(x) = √x, g(x) = 16x⁴, f(g(x))", "f(g(x)) = 4x²"),
+                            ("9^(3/2)", "27"), ("27^(2/3) + 1", "10")] {
+    let got = try? MathSolver.solve(problem)
+    check("practice \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+}
+check("27^(2/3) step shows the root",
+      (try? MathSolver.solve("27^(2/3) + 1"))?.steps.first?.explanation == "The bottom of the power is the root: 27^(2/3) = (∛27)² = 3² = 9",
+      "steps: \(String(describing: (try? MathSolver.solve("27^(2/3) + 1"))?.steps.map(\.explanation)))")
+for problem in ["f(x) = x^(2/3) + 1, g(x) = 8x³, f(g(x))", "inverse of f(x) = x^(2/3) + 1", "27^(2/3) + 1",
+                "inverse of f(x) = 2x^(3/5)"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } else {
+        print("== \(problem)   FAILED")
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

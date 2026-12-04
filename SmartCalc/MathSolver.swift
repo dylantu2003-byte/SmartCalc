@@ -492,9 +492,12 @@ enum MathSolver {
         let exponent = try require(b)
         let result = try base.raised(to: exponent)
         let baseText = base.isNegative || base.isExactNonInteger ? "(\(base.plainText))" : base.plainText
-        let written = baseText + (superscriptText(exponent.plainText) ?? "^\(exponent.plainText)")
+        let written = baseText + (superscriptText(exponent.plainText)
+            ?? (exponent.integer != nil ? "^\(exponent.plainText)" : "^(\(exponent.plainText))"))
         let explanation: String
-        if let k = exponent.integer, (2...5).contains(k), base.integer != nil || base.isExactNonInteger {
+        if let shownRoot = rootedPowerText(base, exponent, result) {
+            explanation = "The bottom of the power is the root: \(written) = \(shownRoot)"
+        } else if let k = exponent.integer, (2...5).contains(k), base.integer != nil || base.isExactNonInteger {
             let repeated = Array(repeating: baseText, count: k).joined(separator: " × ")
             explanation = "\(written) means \(repeated) = \(result.plainText)"
         } else if let k = exponent.integer, k < 0 {
@@ -505,6 +508,20 @@ enum MathSolver {
             explanation = "Work out the power: \(written) = \(result.plainText)"
         }
         return (.number(result), explanation)
+    }
+
+    /// 27^(2/3) → "(∛27)² = 3² = 9" when the root comes out whole.
+    private static func rootedPowerText(_ base: Num, _ exponent: Num, _ result: Num) -> String? {
+        guard let b = base.integer, b > 1, let r = exponent.rational, !r.isInteger, r.numerator > 0,
+              r.denominator <= 8 else { return nil }
+        let q = r.denominator
+        let guess = Int(pow(Double(b), 1 / Double(q)).rounded())
+        guard guess > 1, integerPower(guess, q) == b else { return nil }
+        let rootText = rootExpression(.number(.integer(b)), index: q).row.plainText
+        let p = r.numerator
+        if p == 1 { return "\(rootText) = \(guess)" }
+        let raised = superscriptText(String(p)) ?? "^\(p)"
+        return "(\(rootText))\(raised) = \(guess)\(raised) = \(result.plainText)"
     }
 
     private static func squareRoot(_ a: MathExpr) throws -> (MathExpr, String) {
@@ -5627,10 +5644,20 @@ extension MathSolver {
                 }
             case .power(let base, let exponent):
                 if holds(base) {
-                    guard !plusMinus, exponent.variables.isEmpty, let k = (try? evaluate(exponent))?.integer, k >= 2 else { return nil }
-                    value = rootExpression(value, index: k)
-                    if k % 2 == 0 { plusMinus = true }
-                    explanation = "Take the \(rootWord(k)) of both sides"
+                    guard !plusMinus, exponent.variables.isEmpty, let r = (try? evaluate(exponent))?.rational else { return nil }
+                    if r.isInteger {
+                        let k = r.numerator
+                        guard k >= 2 else { return nil }
+                        value = rootExpression(value, index: k)
+                        if k % 2 == 0 { plusMinus = true }
+                        explanation = "Take the \(rootWord(k)) of both sides"
+                    } else {
+                        // y^(2/3) = x − 1 → y = ±(x − 1)^(3/2): raise both sides to the flipped power.
+                        guard r.denominator <= 8, abs(r.numerator) <= 8, let flipped = r.reciprocal else { return nil }
+                        value = .power(asBase(value), .number(.exact(flipped)))
+                        if r.numerator % 2 == 0 { plusMinus = true }
+                        explanation = "Raise both sides to the power \(flipped.plainText), the flip of \(r.plainText)"
+                    }
                     current = base
                 } else {
                     guard base.variables.isEmpty, let b = try? evaluate(base), b.double > 0, !b.isOne else { return nil }
@@ -5742,7 +5769,14 @@ extension MathSolver {
             }
             return .fraction(mpolyExpression(c.top, order: order), mpolyExpression(c.bottom, order: order))
         }
-        return undoneRoots(e.withChildren(e.children.map { tidiedParts($0) }))
+        let rebuilt = undoneRoots(e.withChildren(e.children.map { tidiedParts($0) }))
+        // (8x³)^(2/3) = 4x²
+        if let whole = wholePowerTerm(rebuilt) { return whole }
+        // (8x³)^(2/3) + 1 became 4x² + 1, which can now be tidied as a whole.
+        if rebuilt.row.plainText != e.row.plainText, !hasConstant(rebuilt), let p = try? mpoly(rebuilt) {
+            return niceForm(p, order: order) ?? mpolyExpression(p, order: order)
+        }
+        return rebuilt
     }
 
     /// The body with `value` in place of the letter, bracketed the way it's written by hand: 3((x − 1)/3) + 1.
@@ -6263,6 +6297,14 @@ extension MathSolver {
             steps.add("Work it out", answer.row)
         }
         return steps
+    }
+
+    /// One term with fraction powers or roots that all come out whole: (8x³)^(2/3) = 4x², √(16x⁴) = 4x². Nil otherwise.
+    fileprivate static func wholePowerTerm(_ e: MathExpr) -> MathExpr? {
+        guard hasFractionPower(e) || hasRootSign(e) else { return nil }
+        var term = PowerTerm()
+        guard collectPowers(e, scale: Rational(1), into: &term), !term.pieces.isEmpty else { return nil }
+        return wholeForm(term)?.expr
     }
 
     /// 7^(1/2) = √7, 36^(3/2) = 216, 343^(−4/3) = 1/2401, (9n⁴)^(1/2) = 3n², a^(6/5) = (⁵√a)⁶.
