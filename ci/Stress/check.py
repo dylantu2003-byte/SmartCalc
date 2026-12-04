@@ -34,7 +34,7 @@ REF_NAMESPACE = dict(SYMBOLS, Eq=unevaluated_eq, Rational=Rational, sqrt=sqrt, c
                      continuous_domain=continuous_domain, function_range=function_range, Interval=Interval,
                      Union=Union, E=E)
 TRANSFORMS = standard_transformations + (implicit_multiplication_application, convert_xor)
-SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
+SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ", "0123456789-+n")
 SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 SEVERITY = ["crash", "timeout", "wrong", "unsupported", "inexact"]
 
@@ -86,7 +86,7 @@ def sympy_text(s):
             continue
         out += s[i]
         i += 1
-    s = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+", lambda m: "**(" + m.group(0).translate(SUPERSCRIPTS) + ")", out)
+    s = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+", lambda m: "**(" + m.group(0).translate(SUPERSCRIPTS) + ")", out)
     s = re.sub(r"log([₀₁₂₃₄₅₆₇₈₉]+)\s*\(", lambda m: "LOGB(" + m.group(1).translate(SUBSCRIPTS) + ",", s)
     s = re.sub(r"log_(\d+)\s*\(", r"LOGB(\1,", s)
     s = re.sub(r"\bln\s*\(", "LN(", s)
@@ -517,6 +517,13 @@ def grade(case, result):
         return "pass", ""
 
     if kind == "val":
+        if form == "complexform":
+            # Simplest form a + bi: no i², no i underneath.
+            plain = read_math(strip_label(answer))
+            i_symbol = Symbol("i")
+            num, den = plain.as_numer_denom()
+            if i_symbol in den.free_symbols or (plain.as_poly(i_symbol) is not None and plain.as_poly(i_symbol).degree() > 1)                     or plain.as_poly(i_symbol) is None and i_symbol in plain.free_symbols:
+                return "wrong", "not in the form a + bi"
         got = read_math(strip_label(answer), complex_unit=True)
         if not close(numeric(got), numeric(reference)):
             return "wrong", ""

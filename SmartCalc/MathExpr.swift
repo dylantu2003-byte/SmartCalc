@@ -39,7 +39,7 @@ indirect enum MathItem: Equatable {
         case .text(let string):
             return string
         case .fraction(let top, let bottom):
-            return MathItem.wrapped(top) + "/" + MathItem.wrapped(bottom)
+            return MathItem.wrapped(top) + "/" + MathItem.wrappedBottom(bottom)
         case .power(let exponent):
             return superscriptText(exponent.plainText) ?? "^" + MathItem.wrapped(exponent)
         case .lowered(let lowered):
@@ -60,6 +60,19 @@ indirect enum MathItem: Equatable {
     private static func wrapped(_ row: MathRow) -> String {
         let text = row.plainText.trimmingCharacters(in: .whitespaces)
         return isOneUnit(text) ? text : "(\(text))"
+    }
+
+    /// A bottom needs brackets unless it's one number, one letter or one bracket: 1/(2n²), not 1/2n².
+    private static func wrappedBottom(_ row: MathRow) -> String {
+        let text = row.plainText.trimmingCharacters(in: .whitespaces)
+        var core = text[...]
+        while let c = core.last, "⁰¹²³⁴⁵⁶⁷⁸⁹⁻".contains(c) { core = core.dropLast() }
+        let number = !core.isEmpty && core.allSatisfy { $0.isNumber || $0 == "." }
+        let letter = core.count == 1 && core.first?.isLetter == true
+        var rest = text[...]
+        while let c = rest.first, "⁰¹²³⁴⁵⁶⁷⁸⁹".contains(c) { rest = rest.dropFirst() }
+        let root = rest.first.map { "√∛∜".contains($0) } == true && isOneUnit(String(rest))
+        return number || letter || root || (text.first == "(" && isOneUnit(text)) ? text : "(\(text))"
     }
 
     /// x, 12, x², √5x, ⁵√a, (3k) or (∜5x)⁵: one thing that needs no more brackets around it.

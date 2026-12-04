@@ -229,16 +229,16 @@
 6 matrices ;; mat ;; [[1, 2, 3], [4, 5, 6]] × [[1, 0], [0, 1], [1, 1]] ;; Matrix([[1, 2, 3], [4, 5, 6]]) * Matrix([[1, 0], [0, 1], [1, 1]])
 6 matrices ;; text ;; inverse of [[1, 2], [2, 4]] ;; no inverse
 
-6 complex ;; val ;; (2 + 3i)(1 − i) ;; (2 + 3*I)*(1 - I)
-6 complex ;; val ;; (3 + 4i) + (1 − 2i) ;; (3 + 4*I) + (1 - 2*I)
-6 complex ;; val ;; (1 + i)/(1 − i) ;; (1 + I)/(1 - I)
-6 complex ;; val ;; i^7 ;; I**7
+6 complex ;; val ;; (2 + 3i)(1 − i) ;; (2 + 3*I)*(1 - I) | complexform
+6 complex ;; val ;; (3 + 4i) + (1 − 2i) ;; (3 + 4*I) + (1 - 2*I) | complexform
+6 complex ;; val ;; (1 + i)/(1 − i) ;; (1 + I)/(1 - I) | complexform
+6 complex ;; val ;; i^7 ;; I**7 | complexform
 6 complex ;; val ;; |3 + 4i| ;; Abs(3 + 4*I)
-6 complex ;; val ;; conjugate of 2 − 5i ;; conjugate(2 - 5*I)
-6 complex ;; val ;; √(−16) ;; sqrt(-16)
-6 complex ;; val ;; (2 − i)² ;; (2 - I)**2
-6 complex ;; val ;; (4 + 2i)/(3 − i) ;; (4 + 2*I)/(3 - I)
-6 complex ;; val ;; (1 + 2i)(3 − 4i) − 2i ;; (1 + 2*I)*(3 - 4*I) - 2*I
+6 complex ;; val ;; conjugate of 2 − 5i ;; conjugate(2 - 5*I) | complexform
+6 complex ;; val ;; √(−16) ;; sqrt(-16) | complexform
+6 complex ;; val ;; (2 − i)² ;; (2 - I)**2 | complexform
+6 complex ;; val ;; (4 + 2i)/(3 − i) ;; (4 + 2*I)/(3 - I) | complexform
+6 complex ;; val ;; (1 + 2i)(3 − 4i) − 2i ;; (1 + 2*I)*(3 - 4*I) - 2*I | complexform
 
 6 division ;; expr ;; (x³ − 1)/(x − 1) ;; x**2 + x + 1
 6 division ;; expr ;; (2x³ + 3x² − x + 5) ÷ (x + 2) ;; (2*x**3 + 3*x**2 - x + 5)/(x + 2) | divided
