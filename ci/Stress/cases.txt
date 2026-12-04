@@ -310,3 +310,81 @@
 6 functions ;; set ;; range of −2x² + 8x ;; function_range(-2*x**2 + 8*x, x, S.Reals) | y
 6 functions ;; set ;; range of 2^x + 3 ;; function_range(2**x + 3, x, S.Reals) | y
 6 functions ;; set ;; range of 1/x ;; Union(Interval.open(-oo, 0), Interval.open(0, oo)) | y
+
+# Tier 7: harder cases for each tier-6 topic, aimed at what tier 6 left out
+# Extra kinds: eig (eigenvalues; reference Matrix), eigvec (eigenvalues with eigenvectors; reference Matrix),
+# polar (polar form or argument; reference the complex number), croots (every complex root; reference Eq(z**n, c))
+
+7 matrices ;; val ;; rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]] ;; Matrix([[1, 2, 3], [2, 4, 6], [1, 0, 1]]).rank()
+7 matrices ;; val ;; rank of [[1, 2], [2, 4]] ;; Matrix([[1, 2], [2, 4]]).rank()
+7 matrices ;; mat ;; rref of [[1, 2, 3], [4, 5, 6], [7, 8, 10]] ;; Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 10]]).rref()[0]
+7 matrices ;; mat ;; reduced row echelon form of [[1, 2, −1, 3], [2, 4, 1, 0]] ;; Matrix([[1, 2, -1, 3], [2, 4, 1, 0]]).rref()[0]
+7 matrices ;; eig ;; eigenvalues of [[4, 1], [2, 3]] ;; Matrix([[4, 1], [2, 3]])
+7 matrices ;; eig ;; eigenvalues of [[2, 0, 0], [1, 3, 0], [4, 5, 6]] ;; Matrix([[2, 0, 0], [1, 3, 0], [4, 5, 6]])
+7 matrices ;; eig ;; eigenvalues of [[2, 1], [1, 3]] ;; Matrix([[2, 1], [1, 3]])
+7 matrices ;; eig ;; eigenvalues of [[0, −1], [1, 0]] ;; Matrix([[0, -1], [1, 0]])
+7 matrices ;; eig ;; eigenvalues of [[2, 1, 1], [1, 2, 1], [1, 1, 2]] ;; Matrix([[2, 1, 1], [1, 2, 1], [1, 1, 2]])
+7 matrices ;; eigvec ;; eigenvectors of [[2, 1], [1, 2]] ;; Matrix([[2, 1], [1, 2]])
+7 matrices ;; eigvec ;; eigenvectors of [[4, 1], [2, 3]] ;; Matrix([[4, 1], [2, 3]])
+7 matrices ;; mat ;; [[1, 1], [0, 1]]^20 ;; Matrix([[1, 1], [0, 1]])**20
+7 matrices ;; mat ;; [[2, 1], [1, 1]]^(−2) ;; Matrix([[2, 1], [1, 1]])**-2
+7 matrices ;; val ;; det [[1, 2, 3, 4], [0, 1, 2, 3], [1, 0, 1, 2], [2, 1, 0, 1]] ;; Matrix([[1, 2, 3, 4], [0, 1, 2, 3], [1, 0, 1, 2], [2, 1, 0, 1]]).det()
+
+7 complex ;; polar ;; polar form of 1 + i ;; 1 + I
+7 complex ;; polar ;; polar form of −2 + 2i√3 ;; -2 + 2*sqrt(3)*I
+7 complex ;; polar ;; −3i in polar form ;; -3*I
+7 complex ;; polar ;; argument of −1 + i ;; -1 + I
+7 complex ;; polar ;; polar form of 3 + 4i ;; 3 + 4*I
+7 complex ;; val ;; √(3 + 4i) ;; sqrt(3 + 4*I) | complexform
+7 complex ;; croots ;; square roots of −5 + 12i ;; Eq(z**2, -5 + 12*I)
+7 complex ;; croots ;; cube roots of 8i ;; Eq(z**3, 8*I)
+7 complex ;; croots ;; fourth roots of −16 ;; Eq(z**4, -16)
+7 complex ;; croots ;; cube roots of 1 ;; Eq(z**3, 1)
+7 complex ;; val ;; |(1 + i)(2 − 3i)| ;; Abs((1 + I)*(2 - 3*I))
+7 complex ;; val ;; i^(−3) ;; I**-3 | complexform
+
+7 partial fractions ;; expr ;; partial fractions 1/((x² + 1)(x² + x + 1)) ;; 1/((x**2 + 1)*(x**2 + x + 1)) | apart
+7 partial fractions ;; expr ;; partial fractions 5/(x⁴ + x³ + 2x² + x + 1) ;; 5/(x**4 + x**3 + 2*x**2 + x + 1) | apart
+7 partial fractions ;; expr ;; partial fractions (x³ + x + 1)/(x² + 1)² ;; (x**3 + x + 1)/(x**2 + 1)**2 | apart
+7 partial fractions ;; expr ;; partial fractions (x² + 1)/(x(x − 1)³) ;; (x**2 + 1)/(x*(x - 1)**3) | apart
+7 partial fractions ;; expr ;; partial fractions (x⁴ + 1)/(x³ − x) ;; (x**4 + 1)/(x**3 - x) | apart
+7 partial fractions ;; expr ;; partial fractions (2x + 1)/(x³ − 1) ;; (2*x + 1)/(x**3 - 1) | apart
+
+7 sequences ;; expr ;; nth term of 1, 8, 27, 64, 125 ;; n**3
+7 sequences ;; expr ;; nth term of 2, 10, 30, 68, 130 ;; n**3 + n
+7 sequences ;; expr ;; sum of the first n terms of 3, 7, 11, 15 ;; 2*n**2 + n
+7 sequences ;; expr ;; sum of the first n terms of 2, 6, 18, 54 ;; 3**n - 1
+7 sequences ;; val ;; 15th term of the arithmetic sequence with a₃ = 7 and a₁₀ = 28 ;; 43
+7 sequences ;; val ;; 7th term of the geometric sequence with a₂ = 6 and a₅ = 162 ;; 1458
+7 sequences ;; val ;; a₁ = 2, aₙ = 3aₙ₋₁ + 1, find a₅ ;; 202
+7 sequences ;; val ;; next term of 1, 1, 2, 3, 5, 8 ;; 13
+7 sequences ;; val ;; sum of (1/3)^k for k = 1 to infinity ;; summation(Rational(1, 3)**k, (k, 1, oo))
+7 sequences ;; val ;; sum of 5(2/3)^(k − 1) for k = 1 to ∞ ;; summation(5*Rational(2, 3)**(k - 1), (k, 1, oo))
+7 sequences ;; text ;; is 99 a term of 3, 7, 11, 15, ... ;; ^yes
+7 sequences ;; text ;; sum to infinity of 1, 2, 4, 8, ... ;; diverge
+7 sequences ;; val ;; sum of the first 20 terms of 1, 4, 9, 16, 25 ;; summation(n**2, (n, 1, 20))
+
+7 conics ;; conic ;; xy = 4 ;; Eq(x*y, 4)
+7 conics ;; conic ;; x² + xy + y² = 3 ;; Eq(x**2 + x*y + y**2, 3)
+7 conics ;; conic ;; 5x² + 4xy + 2y² − 24x − 12y + 18 = 0 ;; Eq(5*x**2 + 4*x*y + 2*y**2 - 24*x - 12*y + 18, 0)
+7 conics ;; conic ;; x² − 4xy + y² = 3 ;; Eq(x**2 - 4*x*y + y**2, 3)
+7 conics ;; conic ;; x² + 2xy + y² − 8x + 8y = 0 ;; Eq(x**2 + 2*x*y + y**2 - 8*x + 8*y, 0)
+7 conics ;; conic ;; identify the conic 2x² − 3y² + 8x + 6y − 7 = 0 ;; Eq(2*x**2 - 3*y**2 + 8*x + 6*y - 7, 0)
+7 conics ;; conic ;; y² − 4x − 6y + 1 = 0 ;; Eq(y**2 - 4*x - 6*y + 1, 0)
+7 conics ;; text ;; identify the conic x² + y² + 2x + 5 = 0 ;; no points
+
+7 functions ;; text ;; domain of tan(x) ;; x ≠ 90° \+ 180°k
+7 functions ;; text ;; domain of tan(2x) ;; x ≠ 45° \+ 90°k
+7 functions ;; set ;; range of x/(x² + 1) ;; function_range(x/(x**2 + 1), x, S.Reals) | y
+7 functions ;; set ;; range of (x² − 1)/(x² + 1) ;; function_range((x**2 - 1)/(x**2 + 1), x, S.Reals) | y
+7 functions ;; set ;; range of (x + 1)/(x² + 3) ;; function_range((x + 1)/(x**2 + 3), x, S.Reals) | y
+7 functions ;; set ;; range of (2x² + 3)/(x² + 1) ;; function_range((2*x**2 + 3)/(x**2 + 1), x, S.Reals) | y
+7 functions ;; set ;; range of (x² − 4)/(x − 2) ;; Union(Interval.open(-oo, 4), Interval.open(4, oo)) | y
+7 functions ;; set ;; range of 3sin(x) + 1 ;; Interval(-2, 4) | y
+7 functions ;; set ;; range of 2 − cos(x) ;; Interval(1, 3) | y
+7 functions ;; set ;; range of 1/(x² + 1) ;; Interval.Lopen(0, 1) | y
+7 functions ;; set ;; range of e^(−x²) ;; Interval.Lopen(0, 1) | y
+7 functions ;; set ;; domain of √((x − 1)/(x + 2)) ;; continuous_domain(sqrt((x - 1)/(x + 2)), x, S.Reals) | x
+7 functions ;; set ;; domain of log(x² − 4) ;; continuous_domain(log(x**2 - 4), x, S.Reals) | x
+7 functions ;; expr ;; inverse of f(x) = (x + 2)/(3x − 1) ;; (x + 2)/(3*x - 1)
+7 functions ;; expr ;; inverse of f(x) = ∛(x − 1) + 2 ;; (x - 2)**3 + 1

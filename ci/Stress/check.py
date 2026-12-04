@@ -6,7 +6,9 @@ Writes results.json (every case with its outcome) and report.md (pass rate per t
 A failure is one of: crash, timeout, unsupported (the solver said it can't do it), wrong, inexact
 (a decimal where an exact answer exists).
 """
+import cmath
 import json
+import math
 import random
 import re
 import subprocess
@@ -16,7 +18,8 @@ from collections import OrderedDict
 
 from sympy import (Abs, And, E, Eq, FiniteSet, I, Interval, Matrix, Mul, Pow, Rational, S, Symbol, Union, apart,
                    cbrt, conjugate, exp, factor_list, log, oo, pi, real_root, root,
-                   solve, solveset, sqrt, summation, sympify, Add, Complement, Intersection, EmptySet, nsimplify)
+                   solve, solveset, sqrt, summation, sympify, Add, Complement, Intersection, EmptySet, nsimplify,
+                   sin, cos, tan)
 from sympy.calculus.util import continuous_domain, function_range
 from sympy.sets.conditionset import ConditionSet
 from sympy.parsing.sympy_parser import (convert_xor, implicit_multiplication_application, parse_expr,
@@ -32,7 +35,7 @@ def unevaluated_eq(left, right):
 REF_NAMESPACE = dict(SYMBOLS, Eq=unevaluated_eq, Rational=Rational, sqrt=sqrt, cbrt=cbrt, Abs=Abs, exp=exp, log=log, pi=pi, I=I,
                      And=And, Matrix=Matrix, conjugate=conjugate, summation=summation, oo=oo, S=S,
                      continuous_domain=continuous_domain, function_range=function_range, Interval=Interval,
-                     Union=Union, E=E)
+                     Union=Union, E=E, FiniteSet=FiniteSet, Complement=Complement, sin=sin, cos=cos, tan=tan)
 TRANSFORMS = standard_transformations + (implicit_multiplication_application, convert_xor)
 SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ", "0123456789-+n")
 SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
@@ -97,7 +100,7 @@ def sympy_text(s):
 
 
 def read_math(text, complex_unit=False):
-    s = sympy_text(text.strip())
+    s = sympy_text(re.sub(r"(?<=[A-Za-z0-9)])√", "·√", text.strip()))
     names = {"e": E, "pi": pi, "sqrt": sqrt, "root": root, "real_root": real_root, "logb": logb, "log10": log10,
              "log": log, "oo": oo}
     if complex_unit:
@@ -364,6 +367,15 @@ def form_problem(form, answer_expr, reference):
 
 def conic_facts(eq):
     p = (eq.lhs - eq.rhs).expand()
+    B = p.coeff(x, 1).coeff(y, 1)
+    if B != 0:
+        A, C = p.coeff(x, 2), p.coeff(y, 2)
+        D, E2 = p.coeff(x, 1).subs(y, 0), p.coeff(y, 1).subs(x, 0)
+        disc = B ** 2 - 4 * A * C
+        if disc == 0:
+            return {"type": "parabola", "point": None}
+        center = solve([2 * A * x + B * y + D, B * x + 2 * C * y + E2], [x, y])
+        return {"type": "ellipse" if disc < 0 else "hyperbola", "point": (center[x], center[y])}
     A, C = p.coeff(x, 2), p.coeff(y, 2)
     D, E2 = p.coeff(x, 1).subs(y, 0), p.coeff(y, 1).subs(x, 0)
     F = p.subs({x: 0, y: 0})
@@ -393,13 +405,76 @@ def check_conic(result, eq):
             points.append((numeric(read_math(m.group(1))), numeric(read_math(m.group(2)))))
         except Exception:
             pass  # points like (±√5, 0) aren't single points
-    h, k = numeric(facts["point"][0]), numeric(facts["point"][1])
-    if not any(close(a, h) and close(b, k) for a, b in points):
+    h, k = (numeric(facts["point"][0]), numeric(facts["point"][1])) if facts["point"] else (None, None)
+    if facts["point"] and not any(close(a, h) and close(b, k) for a, b in points):
         return "wrong", f"expected the point ({facts['point'][0]}, {facts['point'][1]})"
     if "radius" in facts:
         m = re.search(r"radius\s*(?:=|:|is)?\s*([^,;]+)", result.get("answer", ""))
         if not m or not close(numeric(read_math(m.group(1))), numeric(facts["radius"])):
             return "wrong", f"expected radius {facts['radius']}"
+    return "pass", ""
+
+
+# MARK: Eigenvalues, polar form and complex roots
+
+def answer_values(answer):
+    """'λ = 2 or λ = 5', 'z = ±(2 + 3i)' → the values, with i as the imaginary unit."""
+    values = []
+    for piece in re.split(r"\s+or\s+", answer.strip()):
+        piece = piece.split("=", 1)[1] if "=" in piece else piece
+        values += [read_math(t, complex_unit=True) for t in plus_minus(piece.strip())]
+    return values
+
+
+def check_eigenvectors(answer, matrix):
+    found = []
+    for piece in re.split(r";\s*", answer.strip()):
+        m = re.match(r"^\s*λ\s*=\s*(.+?)\s*:\s*(.+)$", piece)
+        if not m:
+            raise Unreadable(piece)
+        lam = read_math(m.group(1), complex_unit=True)
+        vectors = [Matrix([read_math(t, complex_unit=True) for t in v.split(",")])
+                   for v in re.findall(r"\[([^\[\]]+)\]", m.group(2))]
+        found.append((lam, vectors))
+    expected = matrix.eigenvects()
+    if not same_numbers([numeric(l) for l, _ in found], [numeric(v) for v, _, _ in expected]):
+        return "wrong", "eigenvalues"
+    for lam, vectors in found:
+        basis = next(b for v, _, b in expected if close(numeric(v), numeric(lam)))
+        if len(vectors) != len(basis):
+            return "wrong", f"expected {len(basis)} eigenvector(s) for λ = {lam}"
+        for vec in vectors:
+            if vec.shape != (matrix.shape[0], 1) or vec.is_zero_matrix:
+                return "wrong", f"{list(vec)} can't be an eigenvector"
+            if not all(abs(numeric(e)) < 1e-9 for e in (matrix * vec - lam * vec)):
+                return "wrong", f"{list(vec)} isn't an eigenvector for λ = {lam}"
+    return "pass", ""
+
+
+def check_polar(answer, z):
+    """'√2(cos 45° + i sin 45°)', or just 'θ = 135°' for an argument."""
+    want_r, want_t = abs(z), math.degrees(cmath.phase(z))
+    nice = abs(want_t / 15 - round(want_t / 15)) < 1e-9
+    m = re.search(r"cos\s*\(?\s*([−-]?\d+(?:\.\d+)?)\s*°", answer)
+    r_text = None
+    if m:
+        theta_text = m.group(1)
+        head = answer[:answer.find("cos")].strip()
+        head = head[:-1].strip() if head.endswith("(") else head
+        r_text = head or "1"
+    else:
+        m = re.search(r"θ\s*[=≈]\s*([−-]?\d+(?:\.\d+)?)\s*°", answer)
+        if not m:
+            raise Unreadable(answer)
+        theta_text = m.group(1)
+    theta = float(theta_text.replace("−", "-"))
+    off = (theta - want_t) % 360
+    if min(off, 360 - off) > (1e-6 if nice else 0.01):
+        return "wrong", f"the angle should be {want_t:.4f}°"
+    if r_text is not None and not close(abs(numeric(read_math(r_text))), want_r):
+        return "wrong", f"r should be {want_r}"
+    if nice and "." in theta_text or (r_text and has_decimal(r_text)):
+        return "inexact", ""
     return "pass", ""
 
 
@@ -538,6 +613,30 @@ def grade(case, result):
             return "wrong", ""
         problem = form_problem(form, got, reference) if form else None
         return ("wrong", problem) if problem else ("pass", "")
+
+    if kind == "eig":
+        case["expected"] = ", ".join(str(v) for v in reference.eigenvals())
+        got = [numeric(v) for v in answer_values(answer)]
+        if not same_numbers(got, [numeric(v) for v in reference.eigenvals()]):
+            return "wrong", ""
+        return ("inexact", "") if has_decimal(answer) else ("pass", "")
+
+    if kind == "eigvec":
+        case["expected"] = "; ".join(f"λ = {v}: " + ", ".join(str(list(b)) for b in basis)
+                                     for v, _, basis in reference.eigenvects())
+        return check_eigenvectors(answer, reference)
+
+    if kind == "polar":
+        case["expected"] = f"r = {Abs(reference)}, θ = {math.degrees(cmath.phase(complex(reference.evalf()))):.4f}°"
+        return check_polar(answer, complex(reference.evalf()))
+
+    if kind == "croots":
+        roots = solve(reference, SYMBOLS["z"])
+        case["expected"] = ", ".join(str(r) for r in roots)
+        got = [numeric(v) for v in answer_values(answer)]
+        if not same_numbers(got, [numeric(r) for r in roots]):
+            return "wrong", ""
+        return ("inexact", "") if has_decimal(answer) and not asked_decimals else ("pass", "")
 
     if kind == "mat":
         m = re.search(r"\[.*\]", answer)
