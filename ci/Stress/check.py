@@ -89,10 +89,10 @@ def sympy_text(s):
     s = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+", lambda m: "**(" + m.group(0).translate(SUPERSCRIPTS) + ")", out)
     s = re.sub(r"log([₀₁₂₃₄₅₆₇₈₉]+)\s*\(", lambda m: "LOGB(" + m.group(1).translate(SUBSCRIPTS) + ",", s)
     s = re.sub(r"log_(\d+)\s*\(", r"LOGB(\1,", s)
-    s = re.sub(r"\bln\s*\(", "LN(", s)
-    s = re.sub(r"\bln\s+([0-9a-z]+)", r"LN(\1)", s)
-    s = re.sub(r"\blog\s*\(", "log10(", s)
-    s = re.sub(r"\blog\s+([0-9a-z]+)", r"log10(\1)", s)
+    s = re.sub(r"(?<![A-Za-z])ln\s*\(", "LN(", s)
+    s = re.sub(r"(?<![A-Za-z])ln\s+([0-9a-z]+)", r"LN(\1)", s)
+    s = re.sub(r"(?<![A-Za-z])log\s*\(", "log10(", s)
+    s = re.sub(r"(?<![A-Za-z])log\s+([0-9a-z]+)", r"log10(\1)", s)
     return s.replace("LOGB(", " logb(").replace("LN(", " log(").replace("log10(", " log10(")
 
 
@@ -391,8 +391,8 @@ def check_conic(result, eq):
     for m in re.finditer(r"\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)", text):
         try:
             points.append((numeric(read_math(m.group(1))), numeric(read_math(m.group(2)))))
-        except Unreadable:
-            pass
+        except Exception:
+            pass  # points like (±√5, 0) aren't single points
     h, k = numeric(facts["point"][0]), numeric(facts["point"][1])
     if not any(close(a, h) and close(b, k) for a, b in points):
         return "wrong", f"expected the point ({facts['point'][0]}, {facts['point'][1]})"

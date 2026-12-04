@@ -7275,13 +7275,17 @@ extension MathSolver {
         }
         switch token {
         case "det":
-            return try matrixDeterminant(try matrixPostfix(&c, m, &steps), &steps)
+            let inner = try matrixPostfix(&c, m, &steps)
+            return try matrixDeterminant(inner, &steps)
         case "inv":
-            return try matrixInverse(try matrixPostfix(&c, m, &steps), &steps)
+            let inner = try matrixPostfix(&c, m, &steps)
+            return try matrixInverse(inner, &steps)
         case "transpose":
-            return matrixTranspose(try matrixPostfix(&c, m, &steps), &steps)
+            let inner = try matrixPostfix(&c, m, &steps)
+            return matrixTranspose(inner, &steps)
         case "trace":
-            return try matrixTrace(try matrixPostfix(&c, m, &steps), &steps)
+            let inner = try matrixPostfix(&c, m, &steps)
+            return try matrixTrace(inner, &steps)
         default:
             if let n = plainNumber(token) { return .scalar(n) }
             throw CalcError.syntax("Check the problem")
@@ -7946,7 +7950,7 @@ extension MathSolver {
                 if left > 0 { parts.append(raised(base, left)) }
             }
             var product: MathExpr? = nil
-            for part in parts { product = product.map { .multiply($0, part, implicit: true) } ?? part }
+            for part in parts { product = product.map { MathExpr.multiply($0, part, implicit: true) } ?? part }
             multipliers.append(product ?? .number(.one))
         }
         let n = columns.count
@@ -7962,7 +7966,7 @@ extension MathSolver {
         var bottomShown: MathExpr? = nil
         for (base, count) in factors {
             let part = raised(base, count)
-            bottomShown = bottomShown.map { .multiply($0, part, implicit: true) } ?? part
+            bottomShown = bottomShown.map { MathExpr.multiply($0, part, implicit: true) } ?? part
         }
         var factoredBottom = bottomShown ?? .number(.one)
         if !content.isOne {
@@ -8495,7 +8499,7 @@ extension MathSolver {
             case .add, .subtract, .negate: piece = .group(piece)
             default: break
             }
-            result = result.map { .multiply($0, piece, implicit: true) } ?? piece
+            result = result.map { MathExpr.multiply($0, piece, implicit: true) } ?? piece
         }
         return result ?? .number(.one)
     }
@@ -9062,7 +9066,7 @@ extension MathSolver {
         }
         for i in 0...n {
             if sectionOK[i] {
-                if runStart == nil { runStart = (i == 0 ? nil : i - 1, i > 0 && pointOK[i - 1]) }
+                if runStart == nil { runStart = (index: i == 0 ? nil : i - 1, closed: i > 0 && pointOK[i - 1]) }
                 if i == n {
                     closeRun(high: nil, closed: false)
                 } else if sectionOK[i + 1] {

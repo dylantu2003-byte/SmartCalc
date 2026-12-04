@@ -1002,6 +1002,61 @@ for problem in ["f(x) = x^(2/3) + 1, g(x) = 8x³, f(g(x))", "inverse of f(x) = x
     }
 }
 
+// MARK: Advanced topics: matrices, complex numbers, division, partial fractions, sequences, log rules, conics, domain and range
+for (problem, expected) in [("det [[1, 2], [3, 4]]", "det = −2"),
+                            ("determinant of [[2, 0, 1], [1, 3, 2], [1, 1, 2]]", "det = 6"),
+                            ("det [1, 2; 3, 4]", "det = −2"),
+                            ("inverse of [[1, 2], [3, 4]]", "[[−2, 1], [3/2, −1/2]]"),
+                            ("inverse of [[2, 1, 1], [1, 3, 2], [1, 0, 0]]", "[[0, 0, 1], [−2, 1, 3], [3, −1, −5]]"),
+                            ("inverse of [[1, 2], [2, 4]]", "No inverse"),
+                            ("[[1, 2], [3, 4]] × [[5, 6], [7, 8]]", "[[19, 22], [43, 50]]"),
+                            ("[[1, 2], [3, 4]] − [[5, 6], [7, 8]]", "[[−4, −4], [−4, −4]]"),
+                            ("3[[1, −2], [0, 4]]", "[[3, −6], [0, 12]]"),
+                            ("transpose of [[1, 2, 3], [4, 5, 6]]", "[[1, 4], [2, 5], [3, 6]]"),
+                            ("(2 + 3i)(1 − i)", "5 + i"), ("(1 + i)/(1 − i)", "i"), ("i^7", "−i"), ("|3 + 4i|", "5"),
+                            ("conjugate of 2 − 5i", "2 + 5i"), ("√(−16)", "4i"), ("(4 + 2i)/(3 − i)", "1 + i"),
+                            ("(2 − i)²", "3 − 4i"),
+                            ("(2x³ + 3x² − x + 5) ÷ (x + 2)", "2x² − x + 1 + 3/(x + 2)"),
+                            ("divide x⁴ − 1 by x² + 1", "x² − 1"),
+                            ("partial fractions 1/(x² − 1)", "1/(2(x − 1)) − 1/(2(x + 1))"),
+                            ("partial fractions (x + 3)/(x² + 2x + 1)", "1/(x + 1) + 2/(x + 1)²"),
+                            ("partial fractions (2x² + 3)/(x³ + x)", "3/x − x/(x² + 1)"),
+                            ("partial fractions (x² + 2)/(x² − 1)", "1 + 3/(2(x − 1)) − 3/(2(x + 1))"),
+                            ("nth term of 3, 7, 11, 15", "aₙ = 4n − 1"),
+                            ("nth term of 2, 6, 18, 54", "aₙ = 2 × 3^(n − 1)"),
+                            ("20th term of 3, 7, 11, 15", "a₂₀ = 79"),
+                            ("sum of the first 10 terms of 3, 7, 11, 15", "S₁₀ = 210"),
+                            ("sum of 6, 4, 8/3, ...", "S = 18"), ("sum of k² for k = 1 to 5", "55"),
+                            ("12th term of arithmetic sequence a₁ = 5, d = 3", "a₁₂ = 38"),
+                            ("expand log(x²y/z)", "2log(x) + log(y) − log(z)"), ("expand log₂(8x)", "3 + log₂(x)"),
+                            ("condense ln(a) − 3ln(b)", "ln(a/b³)"), ("condense 1/2log(x) + log(y)", "log(y√x)"),
+                            ("x² + y² − 4x + 6y − 3 = 0", "Circle: center (2, −3), radius 4"),
+                            ("4x² + 9y² − 16x + 18y − 11 = 0", "Ellipse: center (2, −1), a = 3, b = 2"),
+                            ("x²/16 − y²/9 = 1", "Hyperbola: center (0, 0), opens left and right, a = 4, b = 3"),
+                            ("x = y² + 2y", "Parabola: vertex (−1, −1), opens right"),
+                            ("domain of f(x) = √(x + 4)/(x − 1)", "Domain: x ≥ −4 and x ≠ 1"),
+                            ("domain of √(9 − x²)", "Domain: −3 ≤ x ≤ 3"),
+                            ("range of 1/x", "Range: y ≠ 0"), ("range of √(x − 2) + 1", "Range: y ≥ 1"),
+                            ("range of 2^x + 3", "Range: y > 3")] {
+    let got = try? MathSolver.solve(problem)
+    check("topic \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("topic \(problem) has steps", got?.steps.isEmpty == false, "no steps")
+}
+for problem in ["determinant of [[2, 0, 1], [1, 3, 2], [1, 1, 2]]", "inverse of [[2, 1, 1], [1, 3, 2], [1, 0, 0]]",
+                "inverse of [[1, 2], [2, 4]]", "(4 + 2i)/(3 − i)", "i^7", "(2x³ + 3x² − x + 5) ÷ (x + 2)",
+                "partial fractions (2x² + 3)/(x³ + x)", "partial fractions (3x + 5)/((x + 1)(x + 2))",
+                "nth term of 3, 5, 9, 15, 23", "sum of 1/2, 1/4, 1/8, ...", "expand ln(x³√y)", "condense 2log(x) + log(y) − log(z)",
+                "4x² + 9y² − 16x + 18y − 11 = 0", "9x² − 4y² − 36 = 0", "identify the conic y = x² − 4x + 1",
+                "domain of 1/(x² − 4)", "range of −2x² + 8x", "range of 1/x"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } else {
+        print("== \(problem)   FAILED")
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
