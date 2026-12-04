@@ -397,7 +397,7 @@ def check_conic(result, eq):
     if not any(close(a, h) and close(b, k) for a, b in points):
         return "wrong", f"expected the point ({facts['point'][0]}, {facts['point'][1]})"
     if "radius" in facts:
-        m = re.search(r"radius\s*(?:=|:|is)?\s*([^,;]+)", text)
+        m = re.search(r"radius\s*(?:=|:|is)?\s*([^,;]+)", result.get("answer", ""))
         if not m or not close(numeric(read_math(m.group(1))), numeric(facts["radius"])):
             return "wrong", f"expected radius {facts['radius']}"
     return "pass", ""
