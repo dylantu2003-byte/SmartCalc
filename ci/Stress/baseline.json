@@ -5631,5 +5631,1208 @@
   "outcome": "unsupported",
   "detail": "syntax(\"I don\\'t know “range”\")",
   "expected": "Union(Interval.open(-oo, 0), Interval.open(0, oo)) | y"
+ },
+ {
+  "line": 318,
+  "tier": "7 matrices",
+  "kind": "val",
+  "input": "rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]]",
+  "reference": "Matrix([[1, 2, 3], [2, 4, 6], [1, 0, 1]]).rank()",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.009,
+   "problem": "rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2, 3], [2, 4, 6], [1, 0, 1]]).rank()"
+ },
+ {
+  "line": 319,
+  "tier": "7 matrices",
+  "kind": "val",
+  "input": "rank of [[1, 2], [2, 4]]",
+  "reference": "Matrix([[1, 2], [2, 4]]).rank()",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "rank of [[1, 2], [2, 4]]",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2], [2, 4]]).rank()"
+ },
+ {
+  "line": 320,
+  "tier": "7 matrices",
+  "kind": "mat",
+  "input": "rref of [[1, 2, 3], [4, 5, 6], [7, 8, 10]]",
+  "reference": "Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 10]]).rref()[0]",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "rref of [[1, 2, 3], [4, 5, 6], [7, 8, 10]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 10]]).rref()[0]"
+ },
+ {
+  "line": 321,
+  "tier": "7 matrices",
+  "kind": "mat",
+  "input": "reduced row echelon form of [[1, 2, −1, 3], [2, 4, 1, 0]]",
+  "reference": "Matrix([[1, 2, -1, 3], [2, 4, 1, 0]]).rref()[0]",
+  "result": {
+   "error": "syntax(\"I don\\'t know “reduced”\")",
+   "seconds": 0.008,
+   "problem": "reduced row echelon form of [[1, 2, −1, 3], [2, 4, 1, 0]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “reduced”\")",
+  "expected": "Matrix([[1, 2, -1, 3], [2, 4, 1, 0]]).rref()[0]"
+ },
+ {
+  "line": 322,
+  "tier": "7 matrices",
+  "kind": "eig",
+  "input": "eigenvalues of [[4, 1], [2, 3]]",
+  "reference": "Matrix([[4, 1], [2, 3]])",
+  "result": {
+   "problem": "eigenvalues of [[4, 1], [2, 3]]",
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “eigenvalues”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvalues”\")",
+  "expected": "Matrix([[4, 1], [2, 3]])"
+ },
+ {
+  "line": 323,
+  "tier": "7 matrices",
+  "kind": "eig",
+  "input": "eigenvalues of [[2, 0, 0], [1, 3, 0], [4, 5, 6]]",
+  "reference": "Matrix([[2, 0, 0], [1, 3, 0], [4, 5, 6]])",
+  "result": {
+   "problem": "eigenvalues of [[2, 0, 0], [1, 3, 0], [4, 5, 6]]",
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “eigenvalues”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvalues”\")",
+  "expected": "Matrix([[2, 0, 0], [1, 3, 0], [4, 5, 6]])"
+ },
+ {
+  "line": 324,
+  "tier": "7 matrices",
+  "kind": "eig",
+  "input": "eigenvalues of [[2, 1], [1, 3]]",
+  "reference": "Matrix([[2, 1], [1, 3]])",
+  "result": {
+   "problem": "eigenvalues of [[2, 1], [1, 3]]",
+   "error": "syntax(\"I don\\'t know “eigenvalues”\")",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvalues”\")",
+  "expected": "Matrix([[2, 1], [1, 3]])"
+ },
+ {
+  "line": 325,
+  "tier": "7 matrices",
+  "kind": "eig",
+  "input": "eigenvalues of [[0, −1], [1, 0]]",
+  "reference": "Matrix([[0, -1], [1, 0]])",
+  "result": {
+   "error": "syntax(\"I don\\'t know “eigenvalues”\")",
+   "problem": "eigenvalues of [[0, −1], [1, 0]]",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvalues”\")",
+  "expected": "Matrix([[0, -1], [1, 0]])"
+ },
+ {
+  "line": 326,
+  "tier": "7 matrices",
+  "kind": "eig",
+  "input": "eigenvalues of [[2, 1, 1], [1, 2, 1], [1, 1, 2]]",
+  "reference": "Matrix([[2, 1, 1], [1, 2, 1], [1, 1, 2]])",
+  "result": {
+   "problem": "eigenvalues of [[2, 1, 1], [1, 2, 1], [1, 1, 2]]",
+   "seconds": 0.007,
+   "error": "syntax(\"I don\\'t know “eigenvalues”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvalues”\")",
+  "expected": "Matrix([[2, 1, 1], [1, 2, 1], [1, 1, 2]])"
+ },
+ {
+  "line": 327,
+  "tier": "7 matrices",
+  "kind": "eigvec",
+  "input": "eigenvectors of [[2, 1], [1, 2]]",
+  "reference": "Matrix([[2, 1], [1, 2]])",
+  "result": {
+   "error": "syntax(\"I don\\'t know “eigenvectors”\")",
+   "seconds": 0.007,
+   "problem": "eigenvectors of [[2, 1], [1, 2]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvectors”\")",
+  "expected": "Matrix([[2, 1], [1, 2]])"
+ },
+ {
+  "line": 328,
+  "tier": "7 matrices",
+  "kind": "eigvec",
+  "input": "eigenvectors of [[4, 1], [2, 3]]",
+  "reference": "Matrix([[4, 1], [2, 3]])",
+  "result": {
+   "seconds": 0.007,
+   "error": "syntax(\"I don\\'t know “eigenvectors”\")",
+   "problem": "eigenvectors of [[4, 1], [2, 3]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eigenvectors”\")",
+  "expected": "Matrix([[4, 1], [2, 3]])"
+ },
+ {
+  "line": 329,
+  "tier": "7 matrices",
+  "kind": "mat",
+  "input": "[[1, 1], [0, 1]]^20",
+  "reference": "Matrix([[1, 1], [0, 1]])**20",
+  "result": {
+   "error": "syntax(\"Matrix powers up to 10 are supported\")",
+   "problem": "[[1, 1], [0, 1]]^20",
+   "seconds": 0.006
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Matrix powers up to 10 are supported\")",
+  "expected": "Matrix([[1, 1], [0, 1]])**20"
+ },
+ {
+  "line": 330,
+  "tier": "7 matrices",
+  "kind": "mat",
+  "input": "[[2, 1], [1, 1]]^(−2)",
+  "reference": "Matrix([[2, 1], [1, 1]])**-2",
+  "result": {
+   "error": "syntax(\"Matrix powers must be whole numbers\")",
+   "seconds": 0.006,
+   "problem": "[[2, 1], [1, 1]]^(−2)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Matrix powers must be whole numbers\")",
+  "expected": "Matrix([[2, 1], [1, 1]])**-2"
+ },
+ {
+  "line": 331,
+  "tier": "7 matrices",
+  "kind": "val",
+  "input": "det [[1, 2, 3, 4], [0, 1, 2, 3], [1, 0, 1, 2], [2, 1, 0, 1]]",
+  "reference": "Matrix([[1, 2, 3, 4], [0, 1, 2, 3], [1, 0, 1, 2], [2, 1, 0, 1]]).det()",
+  "result": {
+   "seconds": 0.006,
+   "answer": "det = 4",
+   "problem": "det [[1, 2, 3, 4], [0, 1, 2, 3], [1, 0, 1, 2], [2, 1, 0, 1]]",
+   "notes": [],
+   "steps": [
+    "Use row operations to get zeros below the diagonal (adding a multiple of one row to another keeps the determinant; a swap changes its sign)  |  [[1, 2, 3, 4], [0, 1, 2, 3], [0, 0, 2, 4], [0, 0, 0, 2]]",
+    "Multiply the diagonal  |  det = 1 × 1 × 2 × 2 = 4"
+   ]
+  },
+  "expected": "4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 333,
+  "tier": "7 complex",
+  "kind": "polar",
+  "input": "polar form of 1 + i",
+  "reference": "1 + I",
+  "result": {
+   "seconds": 0.007,
+   "problem": "polar form of 1 + i",
+   "error": "syntax(\"I don\\'t know “polar”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “polar”\")",
+  "expected": "1 + I"
+ },
+ {
+  "line": 334,
+  "tier": "7 complex",
+  "kind": "polar",
+  "input": "polar form of −2 + 2i√3",
+  "reference": "-2 + 2*sqrt(3)*I",
+  "result": {
+   "problem": "polar form of −2 + 2i√3",
+   "seconds": 0.007,
+   "error": "syntax(\"I don\\'t know “polar”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “polar”\")",
+  "expected": "-2 + 2*sqrt(3)*I"
+ },
+ {
+  "line": 335,
+  "tier": "7 complex",
+  "kind": "polar",
+  "input": "−3i in polar form",
+  "reference": "-3*I",
+  "result": {
+   "seconds": 0.007,
+   "problem": "−3i in polar form",
+   "error": "syntax(\"I don\\'t know “polar”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “polar”\")",
+  "expected": "-3*I"
+ },
+ {
+  "line": 336,
+  "tier": "7 complex",
+  "kind": "polar",
+  "input": "argument of −1 + i",
+  "reference": "-1 + I",
+  "result": {
+   "seconds": 0.007,
+   "problem": "argument of −1 + i",
+   "error": "syntax(\"I don\\'t know “argument”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “argument”\")",
+  "expected": "-1 + I"
+ },
+ {
+  "line": 337,
+  "tier": "7 complex",
+  "kind": "polar",
+  "input": "polar form of 3 + 4i",
+  "reference": "3 + 4*I",
+  "result": {
+   "error": "syntax(\"I don\\'t know “polar”\")",
+   "seconds": 0.007,
+   "problem": "polar form of 3 + 4i"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “polar”\")",
+  "expected": "3 + 4*I"
+ },
+ {
+  "line": 338,
+  "tier": "7 complex",
+  "kind": "val",
+  "input": "√(3 + 4i)",
+  "reference": "sqrt(3 + 4*I) | complexform",
+  "result": {
+   "notes": [],
+   "answer": "(3 + 4i)^(1/2)",
+   "problem": "√(3 + 4i)",
+   "seconds": 0.007,
+   "steps": [
+    "A root is a power with its small number on the bottom: √(3 + 4i) = (3 + 4i)^(1/2)  |  (3 + 4i)^(1/2)"
+   ]
+  },
+  "expected": "2 + I",
+  "outcome": "wrong",
+  "detail": "not in the form a + bi"
+ },
+ {
+  "line": 339,
+  "tier": "7 complex",
+  "kind": "croots",
+  "input": "square roots of −5 + 12i",
+  "reference": "Eq(z**2, -5 + 12*I)",
+  "result": {
+   "problem": "square roots of −5 + 12i",
+   "error": "syntax(\"I don\\'t know “square”\")",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “square”\")",
+  "expected": "Eq(z**2, -5 + 12*I)"
+ },
+ {
+  "line": 340,
+  "tier": "7 complex",
+  "kind": "croots",
+  "input": "cube roots of 8i",
+  "reference": "Eq(z**3, 8*I)",
+  "result": {
+   "problem": "cube roots of 8i",
+   "error": "syntax(\"I don\\'t know “roots”\")",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “roots”\")",
+  "expected": "Eq(z**3, 8*I)"
+ },
+ {
+  "line": 341,
+  "tier": "7 complex",
+  "kind": "croots",
+  "input": "fourth roots of −16",
+  "reference": "Eq(z**4, -16)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “fourth”\")",
+   "seconds": 0.008,
+   "problem": "fourth roots of −16"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “fourth”\")",
+  "expected": "Eq(z**4, -16)"
+ },
+ {
+  "line": 342,
+  "tier": "7 complex",
+  "kind": "croots",
+  "input": "cube roots of 1",
+  "reference": "Eq(z**3, 1)",
+  "result": {
+   "seconds": 0.007,
+   "problem": "cube roots of 1",
+   "error": "syntax(\"I don\\'t know “roots”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “roots”\")",
+  "expected": "Eq(z**3, 1)"
+ },
+ {
+  "line": 343,
+  "tier": "7 complex",
+  "kind": "val",
+  "input": "|(1 + i)(2 − 3i)|",
+  "reference": "Abs((1 + I)*(2 - 3*I))",
+  "result": {
+   "seconds": 0.008,
+   "answer": "√26",
+   "problem": "|(1 + i)(2 − 3i)|",
+   "notes": [
+    "≈ 5.09902"
+   ],
+   "steps": [
+    "Multiply out the brackets (first, outside, inside, last)  |  (1 + i)(2 − 3i) = 2 − 3i + 2i − 3i²",
+    "i² = −1, so collect the plain numbers and the i terms  |  5 − i",
+    "|a + bi| = √(a² + b²), the distance from 0  |  √(5² + (−1)²)",
+    "Square and add  |  √26"
+   ]
+  },
+  "expected": "sqrt(26)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 344,
+  "tier": "7 complex",
+  "kind": "val",
+  "input": "i^(−3)",
+  "reference": "I**-3 | complexform",
+  "result": {
+   "seconds": 0.007,
+   "answer": "i",
+   "notes": [],
+   "steps": [
+    "Powers of i repeat every 4 (i, −1, −i, 1). -3 leaves 1 after taking out 4s, so i⁻³ = i  |  i^(−3) = i"
+   ],
+   "problem": "i^(−3)"
+  },
+  "expected": "I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 346,
+  "tier": "7 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions 1/((x² + 1)(x² + x + 1))",
+  "reference": "1/((x**2 + 1)*(x**2 + x + 1)) | apart",
+  "result": {
+   "error": "syntax(\"The bottom doesn\\'t split into pieces small enough to work with\")",
+   "seconds": 0.007,
+   "problem": "partial fractions 1/((x² + 1)(x² + x + 1))"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"The bottom doesn\\'t split into pieces small enough to work with\")",
+  "expected": "1/((x**2 + 1)*(x**2 + x + 1)) | apart"
+ },
+ {
+  "line": 347,
+  "tier": "7 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions 5/(x⁴ + x³ + 2x² + x + 1)",
+  "reference": "5/(x**4 + x**3 + 2*x**2 + x + 1) | apart",
+  "result": {
+   "seconds": 0.007,
+   "problem": "partial fractions 5/(x⁴ + x³ + 2x² + x + 1)",
+   "error": "syntax(\"The bottom doesn\\'t split into pieces small enough to work with\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"The bottom doesn\\'t split into pieces small enough to work with\")",
+  "expected": "5/(x**4 + x**3 + 2*x**2 + x + 1) | apart"
+ },
+ {
+  "line": 348,
+  "tier": "7 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (x³ + x + 1)/(x² + 1)²",
+  "reference": "(x**3 + x + 1)/(x**2 + 1)**2 | apart",
+  "result": {
+   "seconds": 0.007,
+   "steps": [
+    "Factor the bottom  |  x⁴ + 2x² + 1 = (x² + 1)²",
+    "Give each factor of the bottom its own fraction, with one for each power of a repeated factor, and Ax + B over a factor with x²  |  (x³ + x + 1)/(x² + 1)² = (Ax + B)/(x² + 1) + (Cx + D)/(x² + 1)²",
+    "Multiply both sides by the bottom  |  x³ + x + 1 = (Ax + B)(x² + 1) + (Cx + D)",
+    "Multiply out and match the amount of each power of x on both sides  |  x³: A = 1; x²: B = 0; x: A + C = 1; numbers: B + D = 1",
+    "Solve these together  |  A = 1, B = 0, C = 0, D = 1",
+    "Put the numbers back into the fractions  |  x/(x² + 1) + 1/(x² + 1)²"
+   ],
+   "notes": [],
+   "problem": "partial fractions (x³ + x + 1)/(x² + 1)²",
+   "answer": "x/(x² + 1) + 1/(x² + 1)²"
+  },
+  "expected": "(x**3 + x + 1)/(x**2 + 1)**2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 349,
+  "tier": "7 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (x² + 1)/(x(x − 1)³)",
+  "reference": "(x**2 + 1)/(x*(x - 1)**3) | apart",
+  "result": {
+   "steps": [
+    "Factor the bottom  |  x⁴ − 3x³ + 3x² − x = x(x − 1)³",
+    "Give each factor of the bottom its own fraction, with one for each power of a repeated factor  |  (x² + 1)/(x(x − 1)³) = A/x + B/(x − 1) + C/(x − 1)² + D/(x − 1)³",
+    "Multiply both sides by the bottom  |  x² + 1 = A(x − 1)³ + B × (x(x − 1)²) + C × (x(x − 1)) + Dx",
+    "Multiply out and match the amount of each power of x on both sides  |  x³: A + B = 0; x²: −3A − 2B + C = 1; x: 3A + B − C + D = 0; numbers: −A = 1",
+    "Solve these together  |  A = −1, B = 1, C = 0, D = 2",
+    "Put the numbers back into the fractions  |  −1/x + 1/(x − 1) + 2/(x − 1)³"
+   ],
+   "seconds": 0.007,
+   "notes": [],
+   "problem": "partial fractions (x² + 1)/(x(x − 1)³)",
+   "answer": "−1/x + 1/(x − 1) + 2/(x − 1)³"
+  },
+  "expected": "(x**2 + 1)/(x*(x - 1)**3)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 350,
+  "tier": "7 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (x⁴ + 1)/(x³ − x)",
+  "reference": "(x**4 + 1)/(x**3 - x) | apart",
+  "result": {
+   "notes": [],
+   "problem": "partial fractions (x⁴ + 1)/(x³ − x)",
+   "answer": "x − 1/x + 1/(x − 1) + 1/(x + 1)",
+   "seconds": 0.007,
+   "steps": [
+    "The top's power isn't lower than the bottom's, so divide first  |  (x⁴ + 1)/(x³ − x) = x + (x² + 1)/(x³ − x)",
+    "Factor the bottom  |  x³ − x = x(x − 1)(x + 1)",
+    "Give each factor of the bottom its own fraction  |  (x² + 1)/(x(x − 1)(x + 1)) = A/x + B/(x − 1) + C/(x + 1)",
+    "Multiply both sides by the bottom  |  x² + 1 = A × ((x − 1)(x + 1)) + B × (x(x + 1)) + C × (x(x − 1))",
+    "Put x = 0 to make the other parts 0: 1 = −A, so A = −1  |  A = −1",
+    "Put x = 1 to make the other parts 0: 2 = 2B, so B = 1  |  B = 1",
+    "Put x = −1 to make the other parts 0: 2 = 2C, so C = 1  |  C = 1",
+    "Put the numbers back into the fractions  |  x − 1/x + 1/(x − 1) + 1/(x + 1)"
+   ]
+  },
+  "expected": "(x**4 + 1)/(x**3 - x)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 351,
+  "tier": "7 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (2x + 1)/(x³ − 1)",
+  "reference": "(2*x + 1)/(x**3 - 1) | apart",
+  "result": {
+   "answer": "1/(x − 1) − x/(x² + x + 1)",
+   "steps": [
+    "Factor the bottom  |  x³ − 1 = (x − 1)(x² + x + 1)",
+    "Give each factor of the bottom its own fraction, and Ax + B over a factor with x²  |  (2x + 1)/((x − 1)(x² + x + 1)) = A/(x − 1) + (Bx + C)/(x² + x + 1)",
+    "Multiply both sides by the bottom  |  2x + 1 = A(x² + x + 1) + (Bx + C)(x − 1)",
+    "Multiply out and match the amount of each power of x on both sides  |  x²: A + B = 0; x: A − B + C = 2; numbers: A − C = 1",
+    "Solve these together  |  A = 1, B = −1, C = 0",
+    "Put the numbers back into the fractions  |  1/(x − 1) − x/(x² + x + 1)"
+   ],
+   "seconds": 0.007,
+   "notes": [],
+   "problem": "partial fractions (2x + 1)/(x³ − 1)"
+  },
+  "expected": "(2*x + 1)/(x**3 - 1)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 353,
+  "tier": "7 sequences",
+  "kind": "expr",
+  "input": "nth term of 1, 8, 27, 64, 125",
+  "reference": "n**3",
+  "result": {
+   "error": "syntax(\"I can\\'t find the pattern: the differences and the ratios both change\")",
+   "problem": "nth term of 1, 8, 27, 64, 125",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I can\\'t find the pattern: the differences and the ratios both change\")",
+  "expected": "n**3"
+ },
+ {
+  "line": 354,
+  "tier": "7 sequences",
+  "kind": "expr",
+  "input": "nth term of 2, 10, 30, 68, 130",
+  "reference": "n**3 + n",
+  "result": {
+   "error": "syntax(\"I can\\'t find the pattern: the differences and the ratios both change\")",
+   "seconds": 0.007,
+   "problem": "nth term of 2, 10, 30, 68, 130"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I can\\'t find the pattern: the differences and the ratios both change\")",
+  "expected": "n**3 + n"
+ },
+ {
+  "line": 355,
+  "tier": "7 sequences",
+  "kind": "expr",
+  "input": "sum of the first n terms of 3, 7, 11, 15",
+  "reference": "2*n**2 + n",
+  "result": {
+   "error": "syntax(\"I don\\'t know “first”\")",
+   "seconds": 0.007,
+   "problem": "sum of the first n terms of 3, 7, 11, 15"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “first”\")",
+  "expected": "2*n**2 + n"
+ },
+ {
+  "line": 356,
+  "tier": "7 sequences",
+  "kind": "expr",
+  "input": "sum of the first n terms of 2, 6, 18, 54",
+  "reference": "3**n - 1",
+  "result": {
+   "problem": "sum of the first n terms of 2, 6, 18, 54",
+   "error": "syntax(\"I don\\'t know “first”\")",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “first”\")",
+  "expected": "3**n - 1"
+ },
+ {
+  "line": 357,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "15th term of the arithmetic sequence with a₃ = 7 and a₁₀ = 28",
+  "reference": "43",
+  "result": {
+   "seconds": 0.007,
+   "error": "syntax(\"I don\\'t know “arithmetic”\")",
+   "problem": "15th term of the arithmetic sequence with a₃ = 7 and a₁₀ = 28"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “arithmetic”\")",
+  "expected": "43"
+ },
+ {
+  "line": 358,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "7th term of the geometric sequence with a₂ = 6 and a₅ = 162",
+  "reference": "1458",
+  "result": {
+   "problem": "7th term of the geometric sequence with a₂ = 6 and a₅ = 162",
+   "error": "syntax(\"I don\\'t know “geometric”\")",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “geometric”\")",
+  "expected": "1458"
+ },
+ {
+  "line": 359,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "a₁ = 2, aₙ = 3aₙ₋₁ + 1, find a₅",
+  "reference": "202",
+  "result": {
+   "error": "syntax(\"Unexpected “₁”\")",
+   "problem": "a₁ = 2, aₙ = 3aₙ₋₁ + 1, find a₅",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “₁”\")",
+  "expected": "202"
+ },
+ {
+  "line": 360,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "next term of 1, 1, 2, 3, 5, 8",
+  "reference": "13",
+  "result": {
+   "problem": "next term of 1, 1, 2, 3, 5, 8",
+   "error": "syntax(\"I can\\'t find the pattern: the differences and the ratios both change\")",
+   "seconds": 0.006
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I can\\'t find the pattern: the differences and the ratios both change\")",
+  "expected": "13"
+ },
+ {
+  "line": 361,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "sum of (1/3)^k for k = 1 to infinity",
+  "reference": "summation(Rational(1, 3)**k, (k, 1, oo))",
+  "result": {
+   "error": "syntax(\"I don\\'t know “infinity”\")",
+   "problem": "sum of (1/3)^k for k = 1 to infinity",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “infinity”\")",
+  "expected": "summation(Rational(1, 3)**k, (k, 1, oo))"
+ },
+ {
+  "line": 362,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "sum of 5(2/3)^(k − 1) for k = 1 to ∞",
+  "reference": "summation(5*Rational(2, 3)**(k - 1), (k, 1, oo))",
+  "result": {
+   "problem": "sum of 5(2/3)^(k − 1) for k = 1 to ∞",
+   "seconds": 0.007,
+   "error": "syntax(\"Check the problem\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "summation(5*Rational(2, 3)**(k - 1), (k, 1, oo))"
+ },
+ {
+  "line": 363,
+  "tier": "7 sequences",
+  "kind": "text",
+  "input": "is 99 a term of 3, 7, 11, 15, ...",
+  "reference": "^yes",
+  "result": {
+   "problem": "is 99 a term of 3, 7, 11, 15, ...",
+   "error": "syntax(\"Write something on both sides of =\")",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write something on both sides of =\")",
+  "expected": "^yes"
+ },
+ {
+  "line": 364,
+  "tier": "7 sequences",
+  "kind": "text",
+  "input": "sum to infinity of 1, 2, 4, 8, ...",
+  "reference": "diverge",
+  "result": {
+   "notes": [
+    "Geometric: a₁ = 1, r = 2"
+   ],
+   "problem": "sum to infinity of 1, 2, 4, 8, ...",
+   "answer": "No sum: the series diverges",
+   "steps": [
+    "Each term is 2 times the one before, so it's geometric with r = 2  |  2 ÷ 1 = 2, 4 ÷ 2 = 2, 8 ÷ 4 = 2",
+    "The terms don't shrink toward 0, so adding them forever never settles  |  No sum: the series diverges"
+   ],
+   "seconds": 0.007
+  },
+  "expected": "diverge",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 365,
+  "tier": "7 sequences",
+  "kind": "val",
+  "input": "sum of the first 20 terms of 1, 4, 9, 16, 25",
+  "reference": "summation(n**2, (n, 1, 20))",
+  "result": {
+   "seconds": 0.006,
+   "notes": [
+    "Quadratic: a = 1, b = 0, c = 0"
+   ],
+   "steps": [
+    "The differences 3, 5, 7 change, but their differences are all 2, so the rule is an² + bn + c  |  2a = 2, 3a + b = 3, a + b + c = 1",
+    "Solve for a, b and c  |  a = 1, b = 0, c = 0",
+    "Add the first 20 terms  |  S₂₀ = 1 + 4 + 9 + 16 + … + 400 = 2870"
+   ],
+   "answer": "S₂₀ = 2870",
+   "problem": "sum of the first 20 terms of 1, 4, 9, 16, 25"
+  },
+  "expected": "2870",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 367,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "xy = 4",
+  "reference": "Eq(x*y, 4)",
+  "result": {
+   "answer": "y = 4/x",
+   "steps": [
+    "Divide both sides by x  |  y = 4/x"
+   ],
+   "seconds": 0.008,
+   "notes": [],
+   "problem": "xy = 4"
+  },
+  "expected": "Eq(x*y, 4)",
+  "outcome": "wrong",
+  "detail": "expected a hyperbola"
+ },
+ {
+  "line": 368,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "x² + xy + y² = 3",
+  "reference": "Eq(x**2 + x*y + y**2, 3)",
+  "result": {
+   "problem": "x² + xy + y² = 3",
+   "answer": "y = (−x ± √(−3x² + 12))/2",
+   "seconds": 0.008,
+   "notes": [],
+   "steps": [
+    "Move everything to one side  |  x² + xy + y² − 3 = 0",
+    "It's a quadratic in y: use the formula with a = 1, b = x, c = x² − 3  |  y = (−x ± √(−3x² + 12))/2",
+    "Work out b² − 4ac = −3x² + 12  |  y = (−x ± √(−3x² + 12))/2"
+   ]
+  },
+  "expected": "Eq(x**2 + x*y + y**2, 3)",
+  "outcome": "wrong",
+  "detail": "expected a ellipse"
+ },
+ {
+  "line": 369,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "5x² + 4xy + 2y² − 24x − 12y + 18 = 0",
+  "reference": "Eq(5*x**2 + 4*x*y + 2*y**2 - 24*x - 12*y + 18, 0)",
+  "result": {
+   "steps": [
+    "It's a quadratic in y: use the formula with a = 2, b = 4x − 12, c = 5x² − 24x + 18  |  y = (−4x + 12 ± √(−24x² + 96x))/4",
+    "Work out b² − 4ac = −24x² + 96x  |  y = (−4x + 12 ± √(−24x² + 96x))/4"
+   ],
+   "problem": "5x² + 4xy + 2y² − 24x − 12y + 18 = 0",
+   "answer": "y = (−4x + 12 ± √(−24x² + 96x))/4",
+   "seconds": 0.008,
+   "notes": []
+  },
+  "expected": "Eq(5*x**2 + 4*x*y - 24*x + 2*y**2 - 12*y + 18, 0)",
+  "outcome": "wrong",
+  "detail": "expected a ellipse"
+ },
+ {
+  "line": 370,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "x² − 4xy + y² = 3",
+  "reference": "Eq(x**2 - 4*x*y + y**2, 3)",
+  "result": {
+   "steps": [
+    "Move everything to one side  |  x² − 4xy + y² − 3 = 0",
+    "It's a quadratic in y: use the formula with a = 1, b = −4x, c = x² − 3  |  y = (4x ± √(12x² + 12))/2",
+    "Work out b² − 4ac = 12x² + 12  |  y = (4x ± √(12x² + 12))/2"
+   ],
+   "problem": "x² − 4xy + y² = 3",
+   "seconds": 0.008,
+   "answer": "y = (4x ± √(12x² + 12))/2",
+   "notes": []
+  },
+  "expected": "Eq(x**2 - 4*x*y + y**2, 3)",
+  "outcome": "wrong",
+  "detail": "expected a hyperbola"
+ },
+ {
+  "line": 371,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "x² + 2xy + y² − 8x + 8y = 0",
+  "reference": "Eq(x**2 + 2*x*y + y**2 - 8*x + 8*y, 0)",
+  "result": {
+   "problem": "x² + 2xy + y² − 8x + 8y = 0",
+   "steps": [
+    "It's a quadratic in y: use the formula with a = 1, b = 2x + 8, c = x² − 8x  |  y = (−2x − 8 ± √(64x + 64))/2",
+    "Work out b² − 4ac = 64x + 64  |  y = (−2x − 8 ± √(64x + 64))/2"
+   ],
+   "notes": [],
+   "answer": "y = (−2x − 8 ± √(64x + 64))/2",
+   "seconds": 0.008
+  },
+  "expected": "Eq(x**2 + 2*x*y - 8*x + y**2 + 8*y, 0)",
+  "outcome": "wrong",
+  "detail": "expected a parabola"
+ },
+ {
+  "line": 372,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "identify the conic 2x² − 3y² + 8x + 6y − 7 = 0",
+  "reference": "Eq(2*x**2 - 3*y**2 + 8*x + 6*y - 7, 0)",
+  "result": {
+   "steps": [
+    "Put the x terms together and the y terms together, with the plain number on the other side  |  (2x² + 8x) + (−3y² + 6y) = 7",
+    "Complete the square for x and for y, adding the same amounts to both sides  |  2(x + 2)² − 3(y − 1)² = 12",
+    "Divide both sides by 12 to get 1 on the right  |  (x + 2)²/6 − (y − 1)²/4 = 1",
+    "The minus sign makes it a hyperbola. The positive part has x, so it opens left and right: a = √6, b = √4  |  a = √6, b = 2"
+   ],
+   "answer": "Hyperbola: center (−2, 1), opens left and right, a = √6, b = 2",
+   "notes": [
+    "Standard form: (x + 2)²/6 − (y − 1)²/4 = 1",
+    "Vertices: (−2 ± √6, 1)",
+    "Foci: (−2 ± √10, 1) (c = √10)",
+    "Asymptotes: y = 1 ± (√6/3)(x + 2)"
+   ],
+   "problem": "identify the conic 2x² − 3y² + 8x + 6y − 7 = 0",
+   "seconds": 0.007
+  },
+  "expected": "Eq(2*x**2 + 8*x - 3*y**2 + 6*y - 7, 0)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 373,
+  "tier": "7 conics",
+  "kind": "conic",
+  "input": "y² − 4x − 6y + 1 = 0",
+  "reference": "Eq(y**2 - 4*x - 6*y + 1, 0)",
+  "result": {
+   "seconds": 0.007,
+   "steps": [
+    "Get x on its own  |  x = y²/4 − 3y/2 + 1/4",
+    "Complete the square: the turning point is at y = −b/(2a) = 3  |  x = 1/4(y − 3)² − 2",
+    "The vertex is (−2, 3). The number in front, 1/4, is positive, so it opens right  |  Vertex: (−2, 3)"
+   ],
+   "notes": [
+    "Axis of symmetry: y = 3",
+    "Focus: (−1, 3)",
+    "Directrix: x = −3"
+   ],
+   "problem": "y² − 4x − 6y + 1 = 0",
+   "answer": "Parabola: vertex (−2, 3), opens right"
+  },
+  "expected": "Eq(-4*x + y**2 - 6*y + 1, 0)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 374,
+  "tier": "7 conics",
+  "kind": "text",
+  "input": "identify the conic x² + y² + 2x + 5 = 0",
+  "reference": "no points",
+  "result": {
+   "notes": [],
+   "answer": "No points: a sum of squares can't be negative",
+   "seconds": 0.007,
+   "problem": "identify the conic x² + y² + 2x + 5 = 0",
+   "steps": [
+    "Put the x terms together and the y terms together, with the plain number on the other side  |  (x² + 2x) + (y²) = −5",
+    "Complete the square for x and for y, adding the same amounts to both sides  |  (x + 1)² + y² = −4",
+    "The right side is negative  |  No points: a sum of squares can't be negative"
+   ]
+  },
+  "expected": "no points",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 376,
+  "tier": "7 functions",
+  "kind": "text",
+  "input": "domain of tan(x)",
+  "reference": "x ≠ 90° \\+ 180°k",
+  "result": {
+   "problem": "domain of tan(x)",
+   "seconds": 0.007,
+   "error": "syntax(\"Domains with tan aren\\'t supported yet\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Domains with tan aren\\'t supported yet\")",
+  "expected": "x ≠ 90° \\+ 180°k"
+ },
+ {
+  "line": 377,
+  "tier": "7 functions",
+  "kind": "text",
+  "input": "domain of tan(2x)",
+  "reference": "x ≠ 45° \\+ 90°k",
+  "result": {
+   "error": "syntax(\"Domains with tan aren\\'t supported yet\")",
+   "problem": "domain of tan(2x)",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Domains with tan aren\\'t supported yet\")",
+  "expected": "x ≠ 45° \\+ 90°k"
+ },
+ {
+  "line": 378,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of x/(x² + 1)",
+  "reference": "function_range(x/(x**2 + 1), x, S.Reals) | y",
+  "result": {
+   "problem": "range of x/(x² + 1)",
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "function_range(x/(x**2 + 1), x, S.Reals) | y"
+ },
+ {
+  "line": 379,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of (x² − 1)/(x² + 1)",
+  "reference": "function_range((x**2 - 1)/(x**2 + 1), x, S.Reals) | y",
+  "result": {
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+   "seconds": 0.008,
+   "problem": "range of (x² − 1)/(x² + 1)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "function_range((x**2 - 1)/(x**2 + 1), x, S.Reals) | y"
+ },
+ {
+  "line": 380,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of (x + 1)/(x² + 3)",
+  "reference": "function_range((x + 1)/(x**2 + 3), x, S.Reals) | y",
+  "result": {
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+   "problem": "range of (x + 1)/(x² + 3)",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "function_range((x + 1)/(x**2 + 3), x, S.Reals) | y"
+ },
+ {
+  "line": 381,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of (2x² + 3)/(x² + 1)",
+  "reference": "function_range((2*x**2 + 3)/(x**2 + 1), x, S.Reals) | y",
+  "result": {
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+   "seconds": 0.007,
+   "problem": "range of (2x² + 3)/(x² + 1)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "function_range((2*x**2 + 3)/(x**2 + 1), x, S.Reals) | y"
+ },
+ {
+  "line": 382,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of (x² − 4)/(x − 2)",
+  "reference": "Union(Interval.open(-oo, 4), Interval.open(4, oo)) | y",
+  "result": {
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+   "seconds": 0.007,
+   "problem": "range of (x² − 4)/(x − 2)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "Union(Interval.open(-oo, 4), Interval.open(4, oo)) | y"
+ },
+ {
+  "line": 383,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of 3sin(x) + 1",
+  "reference": "Interval(-2, 4) | y",
+  "result": {
+   "problem": "range of 3sin(x) + 1",
+   "seconds": 0.007,
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "Interval(-2, 4) | y"
+ },
+ {
+  "line": 384,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of 2 − cos(x)",
+  "reference": "Interval(1, 3) | y",
+  "result": {
+   "problem": "range of 2 − cos(x)",
+   "error": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+   "seconds": 0.007
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Ranges of functions like this aren\\'t supported yet\")",
+  "expected": "Interval(1, 3) | y"
+ },
+ {
+  "line": 385,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of 1/(x² + 1)",
+  "reference": "Interval.Lopen(0, 1) | y",
+  "result": {
+   "steps": [
+    "x² + 1 is a parabola opening up, so the vertex is its lowest point  |  x = −b/(2a) = 0",
+    "Put x = 0 in to get the smallest output  |  y = 1",
+    "1 over something is never 0, so (x² + 1)⁻¹ gives  |  0 < y ≤ 1",
+    "So the outputs are  |  0 < y ≤ 1"
+   ],
+   "problem": "range of 1/(x² + 1)",
+   "notes": [
+    "Range in interval notation: (0, 1]"
+   ],
+   "answer": "Range: 0 < y ≤ 1",
+   "seconds": 0.007
+  },
+  "expected": "Interval.Lopen(0, 1)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 386,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "range of e^(−x²)",
+  "reference": "Interval.Lopen(0, 1) | y",
+  "result": {
+   "steps": [
+    "−x² is a parabola opening down, so the vertex is its highest point  |  x = −b/(2a) = 0",
+    "Put x = 0 in to get the biggest output  |  y = 0",
+    "e to any power is positive, so e^(−x²) gives  |  0 < y ≤ e⁰",
+    "So the outputs are  |  0 < y ≤ e⁰"
+   ],
+   "problem": "range of e^(−x²)",
+   "seconds": 0.008,
+   "notes": [
+    "Range in interval notation: (0, e⁰]"
+   ],
+   "answer": "Range: 0 < y ≤ e⁰"
+  },
+  "expected": "Interval.Lopen(0, 1)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 387,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "domain of √((x − 1)/(x + 2))",
+  "reference": "continuous_domain(sqrt((x - 1)/(x + 2)), x, S.Reals) | x",
+  "result": {
+   "answer": "Domain: x < −2 or x ≥ 1",
+   "problem": "domain of √((x − 1)/(x + 2))",
+   "notes": [
+    "Domain in interval notation: (−∞, −2) ∪ [1, ∞)"
+   ],
+   "steps": [
+    "The inside of a square root can't be negative  |  (x − 1)/(x + 2) ≥ 0",
+    "The bottom can't be 0  |  x + 2 ≠ 0",
+    "Keep the numbers that pass every test  |  x < −2 or x ≥ 1"
+   ],
+   "seconds": 0.008
+  },
+  "expected": "Union(Interval.open(-oo, -2), Interval(1, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 388,
+  "tier": "7 functions",
+  "kind": "set",
+  "input": "domain of log(x² − 4)",
+  "reference": "continuous_domain(log(x**2 - 4), x, S.Reals) | x",
+  "result": {
+   "steps": [
+    "A log needs a positive inside  |  x² − 4 > 0",
+    "Keep the numbers that pass every test  |  x < −2 or x > 2"
+   ],
+   "seconds": 0.008,
+   "answer": "Domain: x < −2 or x > 2",
+   "problem": "domain of log(x² − 4)",
+   "notes": [
+    "Domain in interval notation: (−∞, −2) ∪ (2, ∞)"
+   ]
+  },
+  "expected": "Union(Interval.open(-oo, -2), Interval.open(2, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 389,
+  "tier": "7 functions",
+  "kind": "expr",
+  "input": "inverse of f(x) = (x + 2)/(3x − 1)",
+  "reference": "(x + 2)/(3*x - 1)",
+  "result": {
+   "problem": "inverse of f(x) = (x + 2)/(3x − 1)",
+   "seconds": 0.008,
+   "answer": "f⁻¹(x) = (x + 2)/(3x − 1)",
+   "notes": [],
+   "steps": [
+    "Write y for f(x)  |  y = (x + 2)/(3x − 1)",
+    "Swap x and y  |  x = (y + 2)/(3y − 1)",
+    "Multiply both sides by the bottoms to clear the fractions  |  3xy − x = y + 2",
+    "Move the y terms to one side and everything else to the other  |  3xy − y = x + 2",
+    "Take out y  |  (3x − 1)y = x + 2",
+    "Divide both sides by 3x − 1  |  y = (x + 2)/(3x − 1)",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = (x + 2)/(3x − 1)"
+   ]
+  },
+  "expected": "(x + 2)/(3*x - 1)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 390,
+  "tier": "7 functions",
+  "kind": "expr",
+  "input": "inverse of f(x) = ∛(x − 1) + 2",
+  "reference": "(x - 2)**3 + 1",
+  "result": {
+   "seconds": 0.008,
+   "answer": "f⁻¹(x) = (x − 2)³ + 1",
+   "steps": [
+    "Write y for f(x)  |  y = ∛(x − 1) + 2",
+    "Swap x and y  |  x = ∛(y − 1) + 2",
+    "Subtract 2 from both sides  |  ∛(y − 1) = x − 2",
+    "Cube both sides  |  y − 1 = (x − 2)³",
+    "Add 1 to both sides  |  y = (x − 2)³ + 1",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = (x − 2)³ + 1"
+   ],
+   "problem": "inverse of f(x) = ∛(x − 1) + 2",
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ]
+  },
+  "expected": "(x - 2)**3 + 1",
+  "outcome": "pass",
+  "detail": ""
  }
 ]
