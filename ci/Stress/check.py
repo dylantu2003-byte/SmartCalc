@@ -445,7 +445,7 @@ def grade(case, result):
                    sum((plus_minus(p.split("=", 1)[1]) for p in re.split(r"\s+or\s+", note.split(":", 1)[1])), [])]
             if not same_numbers(got, [numeric(r) for r in complex_roots]):
                 return "wrong", f"complex answers {note}"
-        if has_decimal(answer) and not asked_decimals:
+        if (has_decimal(answer) or "≈" in answer) and not asked_decimals:
             exact_exists = all(not r.has(I) and not r.has(real_root) and "CRootOf" not in str(r) and
                                not re.search(r"\*\*\(?1/3", str(r)) for r in ref_values)
             if exact_exists:

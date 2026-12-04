@@ -1,0 +1,5635 @@
+[
+ {
+  "line": 18,
+  "tier": "1",
+  "kind": "eq",
+  "input": "2x + 3 = 11",
+  "reference": "Eq(2*x + 3, 11)",
+  "result": {
+   "steps": [
+    "Subtract 3 from both sides  |  2x = 8",
+    "Divide both sides by 2  |  x = 4",
+    "Check: put x = 4 back in. Both sides come to 11 ✓  |  2 × 4 + 3 = 11"
+   ],
+   "problem": "2x + 3 = 11",
+   "seconds": 0.639,
+   "answer": "x = 4",
+   "notes": []
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 19,
+  "tier": "1",
+  "kind": "eq",
+  "input": "5x − 7 = 3x + 9",
+  "reference": "Eq(5*x - 7, 3*x + 9)",
+  "result": {
+   "problem": "5x − 7 = 3x + 9",
+   "seconds": 0.01,
+   "steps": [
+    "Subtract 3x from both sides  |  2x − 7 = 9",
+    "Add 7 to both sides  |  2x = 16",
+    "Divide both sides by 2  |  x = 8",
+    "Check: put x = 8 back in. Both sides come to 33 ✓  |  5 × 8 − 7 = 3 × 8 + 9"
+   ],
+   "answer": "x = 8",
+   "notes": []
+  },
+  "expected": "{8}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 20,
+  "tier": "1",
+  "kind": "eq",
+  "input": "3(x − 2) = 2x + 5",
+  "reference": "Eq(3*(x - 2), 2*x + 5)",
+  "result": {
+   "answer": "x = 11",
+   "seconds": 0.008,
+   "steps": [
+    "Expand brackets and combine like terms  |  3x − 6 = 2x + 5",
+    "Subtract 2x from both sides  |  x − 6 = 5",
+    "Add 6 to both sides  |  x = 11",
+    "Check: put x = 11 back in. Both sides come to 27 ✓  |  3(11 − 2) = 2 × 11 + 5"
+   ],
+   "notes": [],
+   "problem": "3(x − 2) = 2x + 5"
+  },
+  "expected": "{11}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 21,
+  "tier": "1",
+  "kind": "eq",
+  "input": "x/4 + 2 = 5",
+  "reference": "Eq(x/4 + 2, 5)",
+  "result": {
+   "answer": "x = 12",
+   "steps": [
+    "Subtract 2 from both sides  |  x/4 = 3",
+    "Multiply both sides by 4  |  x = 12",
+    "Check: put x = 12 back in. Both sides come to 5 ✓  |  12/4 + 2 = 5"
+   ],
+   "notes": [],
+   "problem": "x/4 + 2 = 5",
+   "seconds": 0.008
+  },
+  "expected": "{12}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 22,
+  "tier": "1",
+  "kind": "eq",
+  "input": "2/3x − 1 = 5",
+  "reference": "Eq(Rational(2, 3)*x - 1, 5)",
+  "result": {
+   "answer": "x = 9",
+   "seconds": 0.008,
+   "steps": [
+    "Expand brackets and combine like terms  |  2x/3 − 1 = 5",
+    "Add 1 to both sides  |  2x/3 = 6",
+    "Multiply both sides by 3/2  |  x = 9",
+    "Check: put x = 9 back in. Both sides come to 5 ✓  |  2/3 × 9 − 1 = 5"
+   ],
+   "problem": "2/3x − 1 = 5",
+   "notes": []
+  },
+  "expected": "{9}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 23,
+  "tier": "1",
+  "kind": "eq",
+  "input": "0.5x + 1.25 = 3",
+  "reference": "Eq(Rational(1, 2)*x + Rational(5, 4), 3)",
+  "result": {
+   "seconds": 0.959,
+   "notes": [
+    "x ≈ 3.5"
+   ],
+   "problem": "0.5x + 1.25 = 3",
+   "steps": [
+    "Expand brackets and combine like terms  |  x/2 + 5/4 = 3",
+    "Subtract 5/4 from both sides  |  x/2 = 7/4",
+    "Multiply both sides by 2  |  x = 7/2",
+    "Check: put x = 7/2 back in. Both sides come to 3 ✓  |  1/2(7/2) + 5/4 = 3"
+   ],
+   "answer": "x = 7/2"
+  },
+  "expected": "{7/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 24,
+  "tier": "1",
+  "kind": "eq",
+  "input": "4(2x + 1) − 3(x − 5) = 0",
+  "reference": "Eq(4*(2*x + 1) - 3*(x - 5), 0)",
+  "result": {
+   "notes": [
+    "x ≈ −3.8"
+   ],
+   "problem": "4(2x + 1) − 3(x − 5) = 0",
+   "answer": "x = −19/5",
+   "steps": [
+    "Expand brackets and combine like terms  |  5x + 19 = 0",
+    "Subtract 19 from both sides  |  5x = −19",
+    "Divide both sides by 5  |  x = −19/5",
+    "Check: put x = −19/5 back in. Both sides come to 0 ✓  |  4(2(−19/5) + 1) − 3((−19/5) − 5) = 0"
+   ],
+   "seconds": 0.01
+  },
+  "expected": "{-19/5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 25,
+  "tier": "1",
+  "kind": "eq",
+  "input": "−3x + 4 = −2x − 8",
+  "reference": "Eq(-3*x + 4, -2*x - 8)",
+  "result": {
+   "seconds": 0.008,
+   "answer": "x = 12",
+   "problem": "−3x + 4 = −2x − 8",
+   "notes": [],
+   "steps": [
+    "Add 2x to both sides  |  −x + 4 = −8",
+    "Subtract 4 from both sides  |  −x = −12",
+    "Multiply both sides by −1  |  x = 12",
+    "Check: put x = 12 back in. Both sides come to −32 ✓  |  −3 × 12 + 4 = −2 × 12 − 8"
+   ]
+  },
+  "expected": "{12}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 26,
+  "tier": "1",
+  "kind": "eq",
+  "input": "(x + 1)/3 = (x − 2)/4",
+  "reference": "Eq((x + 1)/3, (x - 2)/4)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Expand brackets and combine like terms  |  x/3 + 1/3 = x/4 − 1/2",
+    "Subtract x/4 from both sides  |  x/12 + 1/3 = −1/2",
+    "Subtract 1/3 from both sides  |  x/12 = −5/6",
+    "Multiply both sides by 12  |  x = −10",
+    "Check: put x = −10 back in. Both sides come to −3 ✓  |  ((−10) + 1)/3 = ((−10) − 2)/4"
+   ],
+   "answer": "x = −10",
+   "seconds": 0.008,
+   "problem": "(x + 1)/3 = (x − 2)/4"
+  },
+  "expected": "{-10}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 27,
+  "tier": "1",
+  "kind": "eq",
+  "input": "7 − (2x − 3) = 4x",
+  "reference": "Eq(7 - (2*x - 3), 4*x)",
+  "result": {
+   "problem": "7 − (2x − 3) = 4x",
+   "steps": [
+    "Expand brackets and combine like terms  |  −2x + 10 = 4x",
+    "Subtract 4x from both sides  |  −6x + 10 = 0",
+    "Subtract 10 from both sides  |  −6x = −10",
+    "Divide both sides by −6  |  x = 5/3",
+    "Check: put x = 5/3 back in. Both sides come to 20/3 ✓  |  7 − (2(5/3) − 3) = 4(5/3)"
+   ],
+   "seconds": 0.009,
+   "answer": "x = 5/3",
+   "notes": [
+    "x ≈ 1.66667"
+   ]
+  },
+  "expected": "{5/3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 28,
+  "tier": "1",
+  "kind": "eq",
+  "input": "2(x + 3) = 2x + 6",
+  "reference": "Eq(2*(x + 3), 2*x + 6)",
+  "result": {
+   "problem": "2(x + 3) = 2x + 6",
+   "answer": "Every number works",
+   "seconds": 0.008,
+   "steps": [
+    "Expand brackets and combine like terms  |  2x + 6 = 2x + 6",
+    "Subtract 2x from both sides  |  6 = 6",
+    "Both sides are always the same  |  6 = 6"
+   ],
+   "notes": []
+  },
+  "expected": "every number",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 29,
+  "tier": "1",
+  "kind": "eq",
+  "input": "3x + 1 = 3x − 4",
+  "reference": "Eq(3*x + 1, 3*x - 4)",
+  "result": {
+   "steps": [
+    "Subtract 3x from both sides  |  1 = −4",
+    "The two sides can never be equal  |  1 = −4"
+   ],
+   "answer": "No solution",
+   "problem": "3x + 1 = 3x − 4",
+   "notes": [],
+   "seconds": 0.008
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 30,
+  "tier": "1",
+  "kind": "eq",
+  "input": "6x = 0",
+  "reference": "Eq(6*x, 0)",
+  "result": {
+   "steps": [
+    "Divide both sides by 6  |  x = 0",
+    "Check: put x = 0 back in. Both sides come to 0 ✓  |  6 × 0 = 0"
+   ],
+   "answer": "x = 0",
+   "seconds": 0.008,
+   "notes": [],
+   "problem": "6x = 0"
+  },
+  "expected": "{0}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 31,
+  "tier": "1",
+  "kind": "eq",
+  "input": "1.2x − 0.4 = 2",
+  "reference": "Eq(Rational(6, 5)*x - Rational(2, 5), 2)",
+  "result": {
+   "answer": "x = 2",
+   "seconds": 0.008,
+   "problem": "1.2x − 0.4 = 2",
+   "steps": [
+    "Expand brackets and combine like terms  |  6x/5 − 2/5 = 2",
+    "Add 2/5 to both sides  |  6x/5 = 12/5",
+    "Multiply both sides by 5/6  |  x = 2",
+    "Check: put x = 2 back in. Both sides come to 2 ✓  |  6/5 × 2 − 2/5 = 2"
+   ],
+   "notes": []
+  },
+  "expected": "{2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 32,
+  "tier": "1",
+  "kind": "eq",
+  "input": "x/2 − x/3 = 1",
+  "reference": "Eq(x/2 - x/3, 1)",
+  "result": {
+   "seconds": 0.008,
+   "answer": "x = 6",
+   "steps": [
+    "Expand brackets and combine like terms  |  x/6 = 1",
+    "Multiply both sides by 6  |  x = 6",
+    "Check: put x = 6 back in. Both sides come to 1 ✓  |  6/2 − 6/3 = 1"
+   ],
+   "problem": "x/2 − x/3 = 1",
+   "notes": []
+  },
+  "expected": "{6}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 33,
+  "tier": "1",
+  "kind": "eq",
+  "input": "5 = 2 − x",
+  "reference": "Eq(5, 2 - x)",
+  "result": {
+   "problem": "5 = 2 − x",
+   "answer": "x = −3",
+   "steps": [
+    "Expand brackets and combine like terms  |  5 = −x + 2",
+    "Swap the two sides  |  −x + 2 = 5",
+    "Subtract 2 from both sides  |  −x = 3",
+    "Multiply both sides by −1  |  x = −3",
+    "Check: put x = −3 back in. Both sides come to 5 ✓  |  5 = 2 − (−3)"
+   ],
+   "notes": [],
+   "seconds": 0.008
+  },
+  "expected": "{-3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 34,
+  "tier": "1",
+  "kind": "eq",
+  "input": "3x/5 − 2 = x/10 + 3",
+  "reference": "Eq(3*x/5 - 2, x/10 + 3)",
+  "result": {
+   "seconds": 0.008,
+   "problem": "3x/5 − 2 = x/10 + 3",
+   "notes": [],
+   "answer": "x = 10",
+   "steps": [
+    "Expand brackets and combine like terms  |  3x/5 − 2 = x/10 + 3",
+    "Subtract x/10 from both sides  |  x/2 − 2 = 3",
+    "Add 2 to both sides  |  x/2 = 5",
+    "Multiply both sides by 2  |  x = 10",
+    "Check: put x = 10 back in. Both sides come to 4 ✓  |  3 × 10/5 − 2 = 10/10 + 3"
+   ]
+  },
+  "expected": "{10}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 35,
+  "tier": "1",
+  "kind": "eq",
+  "input": "2x + 3x − 4 = 6x + 1",
+  "reference": "Eq(2*x + 3*x - 4, 6*x + 1)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Expand brackets and combine like terms  |  5x − 4 = 6x + 1",
+    "Subtract 6x from both sides  |  −x − 4 = 1",
+    "Add 4 to both sides  |  −x = 5",
+    "Multiply both sides by −1  |  x = −5",
+    "Check: put x = −5 back in. Both sides come to −29 ✓  |  2(−5) + 3(−5) − 4 = 6(−5) + 1"
+   ],
+   "seconds": 0.008,
+   "answer": "x = −5",
+   "problem": "2x + 3x − 4 = 6x + 1"
+  },
+  "expected": "{-5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 36,
+  "tier": "1",
+  "kind": "eq",
+  "input": "9 − 4x = 9 − 4x",
+  "reference": "Eq(9 - 4*x, 9 - 4*x)",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  −4x + 9 = −4x + 9",
+    "Add 4x to both sides  |  9 = 9",
+    "Both sides are always the same  |  9 = 9"
+   ],
+   "notes": [],
+   "seconds": 0.008,
+   "problem": "9 − 4x = 9 − 4x",
+   "answer": "Every number works"
+  },
+  "expected": "every number",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 37,
+  "tier": "1",
+  "kind": "eq",
+  "input": "1/2(4x − 6) = 3x + 1",
+  "reference": "Eq(Rational(1, 2)*(4*x - 6), 3*x + 1)",
+  "result": {
+   "problem": "1/2(4x − 6) = 3x + 1",
+   "steps": [
+    "Expand brackets and combine like terms  |  2x − 3 = 3x + 1",
+    "Subtract 3x from both sides  |  −x − 3 = 1",
+    "Add 3 to both sides  |  −x = 4",
+    "Multiply both sides by −1  |  x = −4",
+    "Check: put x = −4 back in. Both sides come to −11 ✓  |  1/2(4(−4) − 6) = 3(−4) + 1"
+   ],
+   "notes": [],
+   "answer": "x = −4",
+   "seconds": 0.008
+  },
+  "expected": "{-4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 38,
+  "tier": "1",
+  "kind": "eq",
+  "input": "3(x + 1/3) = 10",
+  "reference": "Eq(3*(x + Rational(1, 3)), 10)",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  3x + 1 = 10",
+    "Subtract 1 from both sides  |  3x = 9",
+    "Divide both sides by 3  |  x = 3",
+    "Check: put x = 3 back in. Both sides come to 10 ✓  |  3(3 + 1/3) = 10"
+   ],
+   "seconds": 0.008,
+   "answer": "x = 3",
+   "notes": [],
+   "problem": "3(x + 1/3) = 10"
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 39,
+  "tier": "1",
+  "kind": "eq",
+  "input": "12x = 8",
+  "reference": "Eq(12*x, 8)",
+  "result": {
+   "problem": "12x = 8",
+   "notes": [
+    "x ≈ 0.666667"
+   ],
+   "answer": "x = 2/3",
+   "steps": [
+    "Divide both sides by 12  |  x = 2/3",
+    "Check: put x = 2/3 back in. Both sides come to 8 ✓  |  12(2/3) = 8"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "{2/3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 40,
+  "tier": "1",
+  "kind": "eq",
+  "input": "−x = 7",
+  "reference": "Eq(-x, 7)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Multiply both sides by −1  |  x = −7",
+    "Check: put x = −7 back in. Both sides come to 7 ✓  |  −(−7) = 7"
+   ],
+   "seconds": 0.008,
+   "problem": "−x = 7",
+   "answer": "x = −7"
+  },
+  "expected": "{-7}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 41,
+  "tier": "1",
+  "kind": "eq",
+  "input": "4 − 2(x − 1) = 3(2 − x) + x",
+  "reference": "Eq(4 - 2*(x - 1), 3*(2 - x) + x)",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  −2x + 6 = −2x + 6",
+    "Add 2x to both sides  |  6 = 6",
+    "Both sides are always the same  |  6 = 6"
+   ],
+   "problem": "4 − 2(x − 1) = 3(2 − x) + x",
+   "notes": [],
+   "answer": "Every number works",
+   "seconds": 0.008
+  },
+  "expected": "every number",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 42,
+  "tier": "1",
+  "kind": "eq",
+  "input": "0.25(x − 8) = x + 1",
+  "reference": "Eq(Rational(1, 4)*(x - 8), x + 1)",
+  "result": {
+   "problem": "0.25(x − 8) = x + 1",
+   "steps": [
+    "Expand brackets and combine like terms  |  x/4 − 2 = x + 1",
+    "Subtract x from both sides  |  −3x/4 − 2 = 1",
+    "Add 2 to both sides  |  −3x/4 = 3",
+    "Multiply both sides by −4/3  |  x = −4",
+    "Check: put x = −4 back in. Both sides come to −3 ✓  |  1/4((−4) − 8) = (−4) + 1"
+   ],
+   "seconds": 0.008,
+   "answer": "x = −4",
+   "notes": []
+  },
+  "expected": "{-4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 44,
+  "tier": "1",
+  "kind": "eq",
+  "input": "2(3x − 1) − 4(x + 2) = 3(x − 5) + 1",
+  "reference": "Eq(2*(3*x - 1) - 4*(x + 2), 3*(x - 5) + 1)",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  2x − 10 = 3x − 14",
+    "Subtract 3x from both sides  |  −x − 10 = −14",
+    "Add 10 to both sides  |  −x = −4",
+    "Multiply both sides by −1  |  x = 4",
+    "Check: put x = 4 back in. Both sides come to −2 ✓  |  2(3 × 4 − 1) − 4(4 + 2) = 3(4 − 5) + 1"
+   ],
+   "seconds": 0.008,
+   "problem": "2(3x − 1) − 4(x + 2) = 3(x − 5) + 1",
+   "answer": "x = 4",
+   "notes": []
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 45,
+  "tier": "1",
+  "kind": "eq",
+  "input": "(2x − 1)/5 − (x + 3)/2 = 1",
+  "reference": "Eq((2*x - 1)/5 - (x + 3)/2, 1)",
+  "result": {
+   "seconds": 0.008,
+   "steps": [
+    "Expand brackets and combine like terms  |  −x/10 − 17/10 = 1",
+    "Add 17/10 to both sides  |  −x/10 = 27/10",
+    "Multiply both sides by −10  |  x = −27",
+    "Check: put x = −27 back in. Both sides come to 1 ✓  |  (2(−27) − 1)/5 − ((−27) + 3)/2 = 1"
+   ],
+   "problem": "(2x − 1)/5 − (x + 3)/2 = 1",
+   "notes": [],
+   "answer": "x = −27"
+  },
+  "expected": "{-27}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 46,
+  "tier": "1",
+  "kind": "eq",
+  "input": "0.3(x + 0.2) = 0.06x",
+  "reference": "Eq(Rational(3, 10)*(x + Rational(1, 5)), Rational(6, 100)*x)",
+  "result": {
+   "notes": [
+    "x ≈ −0.25"
+   ],
+   "answer": "x = −1/4",
+   "seconds": 0.013,
+   "problem": "0.3(x + 0.2) = 0.06x",
+   "steps": [
+    "Expand brackets and combine like terms  |  3x/10 + 3/50 = 3x/50",
+    "Subtract 3x/50 from both sides  |  6x/25 + 3/50 = 0",
+    "Subtract 3/50 from both sides  |  6x/25 = −3/50",
+    "Multiply both sides by 25/6  |  x = −1/4",
+    "Check: put x = −1/4 back in. Both sides come to −3/200 ✓  |  3/10((−1/4) + 1/5) = 3/50(−1/4)"
+   ]
+  },
+  "expected": "{-1/4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 47,
+  "tier": "1",
+  "kind": "eq",
+  "input": "x/3 + x/4 + x/5 = 47",
+  "reference": "Eq(x/3 + x/4 + x/5, 47)",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  47x/60 = 47",
+    "Multiply both sides by 60/47  |  x = 60",
+    "Check: put x = 60 back in. Both sides come to 47 ✓  |  60/3 + 60/4 + 60/5 = 47"
+   ],
+   "answer": "x = 60",
+   "seconds": 0.013,
+   "problem": "x/3 + x/4 + x/5 = 47",
+   "notes": []
+  },
+  "expected": "{60}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 48,
+  "tier": "1",
+  "kind": "eq",
+  "input": "(x − 2)(x + 5) = (x + 1)(x − 3)",
+  "reference": "Eq((x - 2)*(x + 5), (x + 1)*(x - 3))",
+  "result": {
+   "problem": "(x − 2)(x + 5) = (x + 1)(x − 3)",
+   "seconds": 0.01,
+   "answer": "x = 7/5",
+   "notes": [
+    "x ≈ 1.4"
+   ],
+   "steps": [
+    "Expand brackets and combine like terms  |  x² + 3x − 10 = x² − 2x − 3",
+    "Subtract x² from both sides  |  3x − 10 = −2x − 3",
+    "Add 2x to both sides  |  5x − 10 = −3",
+    "Add 10 to both sides  |  5x = 7",
+    "Divide both sides by 5  |  x = 7/5",
+    "Check: put x = 7/5 back in. Both sides come to −96/25 ✓  |  ((7/5) − 2)((7/5) + 5) = ((7/5) + 1)((7/5) − 3)"
+   ]
+  },
+  "expected": "{7/5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 51,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² − 5x + 6 = 0",
+  "reference": "Eq(x**2 - 5*x + 6, 0)",
+  "result": {
+   "seconds": 0.009,
+   "steps": [
+    "Factor: −2 and −3 multiply to 6 and add to −5  |  (x − 2)(x − 3) = 0",
+    "Set each bracket to 0  |  x − 2 = 0 or x − 3 = 0"
+   ],
+   "problem": "x² − 5x + 6 = 0",
+   "answer": "x = 2 or x = 3",
+   "notes": []
+  },
+  "expected": "{2, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 52,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² = 49",
+  "reference": "Eq(x**2, 49)",
+  "result": {
+   "problem": "x² = 49",
+   "answer": "x = −7 or x = 7",
+   "steps": [
+    "Move everything to one side  |  x² − 49 = 0",
+    "Get x² by itself  |  x² = 49",
+    "Take the square root of both sides  |  x = ±7"
+   ],
+   "seconds": 0.009,
+   "notes": []
+  },
+  "expected": "{-7, 7}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 53,
+  "tier": "2",
+  "kind": "eq",
+  "input": "2x² + 3x − 2 = 0",
+  "reference": "Eq(2*x**2 + 3*x - 2, 0)",
+  "result": {
+   "steps": [
+    "Look for two numbers that multiply to a·c = −4 and add to 3: 4 and −1. Split the middle term  |  2x² + 4x − x − 2 = 0",
+    "Group in pairs and take out what each pair shares  |  2x(x + 2) − (x + 2) = 0",
+    "Take out the shared bracket  |  (2x − 1)(x + 2) = 0",
+    "Set each bracket to 0  |  2x − 1 = 0 or x + 2 = 0"
+   ],
+   "notes": [
+    "x ≈ 0.5"
+   ],
+   "problem": "2x² + 3x − 2 = 0",
+   "answer": "x = −2 or x = 1/2",
+   "seconds": 0.01
+  },
+  "expected": "{-2, 1/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 54,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² − 2x − 2 = 0",
+  "reference": "Eq(x**2 - 2*x - 2, 0)",
+  "result": {
+   "notes": [
+    "x ≈ −0.732051 or x ≈ 2.73205"
+   ],
+   "seconds": 0.01,
+   "problem": "x² − 2x − 2 = 0",
+   "answer": "x = 1 ± √3",
+   "steps": [
+    "Use the quadratic formula with a = 1, b = −2, c = −2  |  x = (2 ± √((−2)² − 4 × 1 × (−2)))/2",
+    "Work out b² − 4ac = 12  |  x = (2 ± √12)/2",
+    "Simplify the square root: √12 = 2√3  |  x = (2 ± 2√3)/2",
+    "Divide every part by 2  |  x = 1 ± √3"
+   ]
+  },
+  "expected": "{1 + sqrt(3), 1 - sqrt(3)}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 55,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "x² + 4x + 13 = 0",
+  "reference": "Eq(x**2 + 4*x + 13, 0)",
+  "result": {
+   "answer": "No real solution",
+   "seconds": 0.009,
+   "steps": [
+    "Work out the discriminant, b² − 4ac  |  4² − 4 × 1 × 13 = −36",
+    "The discriminant is negative, so no real number works  |  b² − 4ac < 0"
+   ],
+   "problem": "x² + 4x + 13 = 0",
+   "notes": [
+    "Complex answers: x = −2 ± 3i"
+   ]
+  },
+  "expected": "no solution; complex -2 - 3*I, -2 + 3*I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 56,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "x² + 1 = 0",
+  "reference": "Eq(x**2 + 1, 0)",
+  "result": {
+   "notes": [
+    "Complex answers: x = ±i"
+   ],
+   "seconds": 0.009,
+   "problem": "x² + 1 = 0",
+   "answer": "No real solution",
+   "steps": [
+    "Get x² by itself  |  x² = −1",
+    "A square can't be negative  |  No real number works"
+   ]
+  },
+  "expected": "no solution; complex I, -I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 57,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² − 6x + 9 = 0",
+  "reference": "Eq(x**2 - 6*x + 9, 0)",
+  "result": {
+   "steps": [
+    "It's a perfect square: (x − 3)² multiplies out to x² − 6x + 9  |  (x − 3)² = 0",
+    "Set the bracket to 0  |  x − 3 = 0"
+   ],
+   "notes": [],
+   "seconds": 0.009,
+   "answer": "x = 3",
+   "problem": "x² − 6x + 9 = 0"
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 58,
+  "tier": "2",
+  "kind": "eq",
+  "input": "3x² − 12 = 0",
+  "reference": "Eq(3*x**2 - 12, 0)",
+  "result": {
+   "problem": "3x² − 12 = 0",
+   "notes": [],
+   "answer": "x = −2 or x = 2",
+   "steps": [
+    "Get x² by itself  |  x² = 4",
+    "Take the square root of both sides  |  x = ±2"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 59,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² + 5x = 0",
+  "reference": "Eq(x**2 + 5*x, 0)",
+  "result": {
+   "notes": [],
+   "problem": "x² + 5x = 0",
+   "seconds": 0.009,
+   "answer": "x = −5 or x = 0",
+   "steps": [
+    "Factor out x  |  x(x + 5) = 0",
+    "A product is 0 when one of its parts is 0  |  x = 0 or x + 5 = 0"
+   ]
+  },
+  "expected": "{-5, 0}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 60,
+  "tier": "2",
+  "kind": "eq",
+  "input": "4x² − 4x + 1 = 0",
+  "reference": "Eq(4*x**2 - 4*x + 1, 0)",
+  "result": {
+   "notes": [
+    "x ≈ 0.5"
+   ],
+   "problem": "4x² − 4x + 1 = 0",
+   "seconds": 0.01,
+   "answer": "x = 1/2",
+   "steps": [
+    "It's a perfect square: (2x − 1)² multiplies out to 4x² − 4x + 1  |  (2x − 1)² = 0",
+    "Set the bracket to 0  |  2x − 1 = 0"
+   ]
+  },
+  "expected": "{1/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 61,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "x² − 3x + 5 = 0",
+  "reference": "Eq(x**2 - 3*x + 5, 0)",
+  "result": {
+   "steps": [
+    "Work out the discriminant, b² − 4ac  |  (−3)² − 4 × 1 × 5 = −11",
+    "The discriminant is negative, so no real number works  |  b² − 4ac < 0"
+   ],
+   "seconds": 0.009,
+   "notes": [
+    "Complex answers: x = (3 ± i√11)/2"
+   ],
+   "problem": "x² − 3x + 5 = 0",
+   "answer": "No real solution"
+  },
+  "expected": "no solution; complex 3/2 - sqrt(11)*I/2, 3/2 + sqrt(11)*I/2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 62,
+  "tier": "2",
+  "kind": "eq",
+  "input": "2x² − 4x − 3 = 0",
+  "reference": "Eq(2*x**2 - 4*x - 3, 0)",
+  "result": {
+   "problem": "2x² − 4x − 3 = 0",
+   "steps": [
+    "Use the quadratic formula with a = 2, b = −4, c = −3  |  x = (4 ± √((−4)² − 4 × 2 × (−3)))/4",
+    "Work out b² − 4ac = 40  |  x = (4 ± √40)/4",
+    "Simplify the square root: √40 = 2√10  |  x = (4 ± 2√10)/4",
+    "Divide every part by 2  |  x = (2 ± √10)/2"
+   ],
+   "answer": "x = (2 ± √10)/2",
+   "notes": [
+    "x ≈ −0.581139 or x ≈ 2.58114"
+   ],
+   "seconds": 0.011
+  },
+  "expected": "{1 - sqrt(10)/2, 1 + sqrt(10)/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 63,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x(x − 4) = 12",
+  "reference": "Eq(x*(x - 4), 12)",
+  "result": {
+   "notes": [],
+   "seconds": 0.009,
+   "steps": [
+    "Expand brackets and combine like terms  |  x² − 4x = 12",
+    "Move everything to one side  |  x² − 4x − 12 = 0",
+    "Factor: 2 and −6 multiply to −12 and add to −4  |  (x + 2)(x − 6) = 0",
+    "Set each bracket to 0  |  x + 2 = 0 or x − 6 = 0"
+   ],
+   "answer": "x = −2 or x = 6",
+   "problem": "x(x − 4) = 12"
+  },
+  "expected": "{-2, 6}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 64,
+  "tier": "2",
+  "kind": "eq",
+  "input": "(x + 3)² = 16",
+  "reference": "Eq((x + 3)**2, 16)",
+  "result": {
+   "answer": "x = −7 or x = 1",
+   "steps": [
+    "Take the square root of both sides  |  x + 3 = ±4",
+    "Split into two equations  |  x + 3 = 4 or x + 3 = −4"
+   ],
+   "notes": [],
+   "problem": "(x + 3)² = 16",
+   "seconds": 0.008
+  },
+  "expected": "{-7, 1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 65,
+  "tier": "2",
+  "kind": "eq",
+  "input": "(2x − 1)² = 5",
+  "reference": "Eq((2*x - 1)**2, 5)",
+  "result": {
+   "problem": "(2x − 1)² = 5",
+   "seconds": 0.009,
+   "steps": [
+    "Take the square root of both sides  |  2x − 1 = ±√5",
+    "Get x by itself and simplify  |  x = (1 ± √5)/2"
+   ],
+   "notes": [
+    "x ≈ −0.618034 or x ≈ 1.61803"
+   ],
+   "answer": "x = (1 ± √5)/2"
+  },
+  "expected": "{1/2 - sqrt(5)/2, 1/2 + sqrt(5)/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 66,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² = 3x",
+  "reference": "Eq(x**2, 3*x)",
+  "result": {
+   "answer": "x = 0 or x = 3",
+   "notes": [],
+   "steps": [
+    "Move everything to one side  |  x² − 3x = 0",
+    "Factor out x  |  x(x − 3) = 0",
+    "A product is 0 when one of its parts is 0  |  x = 0 or x − 3 = 0"
+   ],
+   "seconds": 0.008,
+   "problem": "x² = 3x"
+  },
+  "expected": "{0, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 67,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "5x² + 2x + 1 = 0",
+  "reference": "Eq(5*x**2 + 2*x + 1, 0)",
+  "result": {
+   "steps": [
+    "Work out the discriminant, b² − 4ac  |  2² − 4 × 5 × 1 = −16",
+    "The discriminant is negative, so no real number works  |  b² − 4ac < 0"
+   ],
+   "answer": "No real solution",
+   "notes": [
+    "Complex answers: x = (−1 ± 2i)/5"
+   ],
+   "problem": "5x² + 2x + 1 = 0",
+   "seconds": 0.008
+  },
+  "expected": "no solution; complex -1/5 - 2*I/5, -1/5 + 2*I/5",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 68,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² + x − 1 = 0",
+  "reference": "Eq(x**2 + x - 1, 0)",
+  "result": {
+   "problem": "x² + x − 1 = 0",
+   "answer": "x = (−1 ± √5)/2",
+   "notes": [
+    "x ≈ −1.61803 or x ≈ 0.618034"
+   ],
+   "steps": [
+    "Use the quadratic formula with a = 1, b = 1, c = −1  |  x = (−1 ± √(1² − 4 × 1 × (−1)))/2",
+    "Work out b² − 4ac = 5  |  x = (−1 ± √5)/2"
+   ],
+   "seconds": 0.01
+  },
+  "expected": "{-1/2 + sqrt(5)/2, -sqrt(5)/2 - 1/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 69,
+  "tier": "2",
+  "kind": "eq",
+  "input": "6x² − x − 15 = 0",
+  "reference": "Eq(6*x**2 - x - 15, 0)",
+  "result": {
+   "problem": "6x² − x − 15 = 0",
+   "seconds": 0.01,
+   "notes": [
+    "x ≈ −1.5",
+    "x ≈ 1.66667"
+   ],
+   "answer": "x = −3/2 or x = 5/3",
+   "steps": [
+    "Look for two numbers that multiply to a·c = −90 and add to −1: −10 and 9. Split the middle term  |  6x² − 10x + 9x − 15 = 0",
+    "Group in pairs and take out what each pair shares  |  2x(3x − 5) + 3(3x − 5) = 0",
+    "Take out the shared bracket  |  (2x + 3)(3x − 5) = 0",
+    "Set each bracket to 0  |  2x + 3 = 0 or 3x − 5 = 0"
+   ]
+  },
+  "expected": "{-3/2, 5/3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 70,
+  "tier": "2",
+  "kind": "eq",
+  "input": "−x² + 4x − 1 = 0",
+  "reference": "Eq(-x**2 + 4*x - 1, 0)",
+  "result": {
+   "notes": [
+    "x ≈ 0.267949 or x ≈ 3.73205"
+   ],
+   "answer": "x = 2 ± √3",
+   "steps": [
+    "Multiply both sides by −1  |  x² − 4x + 1 = 0",
+    "Use the quadratic formula with a = 1, b = −4, c = 1  |  x = (4 ± √((−4)² − 4 × 1 × 1))/2",
+    "Work out b² − 4ac = 12  |  x = (4 ± √12)/2",
+    "Simplify the square root: √12 = 2√3  |  x = (4 ± 2√3)/2",
+    "Divide every part by 2  |  x = 2 ± √3"
+   ],
+   "seconds": 0.009,
+   "problem": "−x² + 4x − 1 = 0"
+  },
+  "expected": "{sqrt(3) + 2, 2 - sqrt(3)}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 71,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² − 8 = 0",
+  "reference": "Eq(x**2 - 8, 0)",
+  "result": {
+   "notes": [
+    "x ≈ −2.82843 or x ≈ 2.82843"
+   ],
+   "seconds": 0.009,
+   "steps": [
+    "Get x² by itself  |  x² = 8",
+    "Take the square root of both sides  |  x = ±√8",
+    "Simplify the square root  |  x = ±2√2"
+   ],
+   "answer": "x = ±2√2",
+   "problem": "x² − 8 = 0"
+  },
+  "expected": "{-2*sqrt(2), 2*sqrt(2)}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 72,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "9x² + 6x + 2 = 0",
+  "reference": "Eq(9*x**2 + 6*x + 2, 0)",
+  "result": {
+   "answer": "No real solution",
+   "seconds": 0.009,
+   "notes": [
+    "Complex answers: x = (−1 ± i)/3"
+   ],
+   "steps": [
+    "Work out the discriminant, b² − 4ac  |  6² − 4 × 9 × 2 = −36",
+    "The discriminant is negative, so no real number works  |  b² − 4ac < 0"
+   ],
+   "problem": "9x² + 6x + 2 = 0"
+  },
+  "expected": "no solution; complex -1/3 - I/3, -1/3 + I/3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 73,
+  "tier": "2",
+  "kind": "eq",
+  "input": "0.5x² − x − 4 = 0",
+  "reference": "Eq(Rational(1, 2)*x**2 - x - 4, 0)",
+  "result": {
+   "problem": "0.5x² − x − 4 = 0",
+   "steps": [
+    "Expand brackets and combine like terms  |  x²/2 − x − 4 = 0",
+    "Multiply both sides by 2  |  x² − 2x − 8 = 0",
+    "Factor: 2 and −4 multiply to −8 and add to −2  |  (x + 2)(x − 4) = 0",
+    "Set each bracket to 0  |  x + 2 = 0 or x − 4 = 0"
+   ],
+   "notes": [],
+   "answer": "x = −2 or x = 4",
+   "seconds": 0.009
+  },
+  "expected": "{-2, 4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 74,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x²/4 − 1 = 0",
+  "reference": "Eq(x**2/4 - 1, 0)",
+  "result": {
+   "problem": "x²/4 − 1 = 0",
+   "answer": "x = −2 or x = 2",
+   "steps": [
+    "Get x² by itself  |  x² = 4",
+    "Take the square root of both sides  |  x = ±2"
+   ],
+   "seconds": 0.009,
+   "notes": []
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 75,
+  "tier": "2",
+  "kind": "eq",
+  "input": "(x − 1)(x + 2) = 4",
+  "reference": "Eq((x - 1)*(x + 2), 4)",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  x² + x − 2 = 4",
+    "Move everything to one side  |  x² + x − 6 = 0",
+    "Factor: −2 and 3 multiply to −6 and add to 1  |  (x − 2)(x + 3) = 0",
+    "Set each bracket to 0  |  x − 2 = 0 or x + 3 = 0"
+   ],
+   "seconds": 0.009,
+   "notes": [],
+   "answer": "x = −3 or x = 2",
+   "problem": "(x − 1)(x + 2) = 4"
+  },
+  "expected": "{-3, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 76,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "3x² + 7x + 5 = 0",
+  "reference": "Eq(3*x**2 + 7*x + 5, 0)",
+  "result": {
+   "steps": [
+    "Work out the discriminant, b² − 4ac  |  7² − 4 × 3 × 5 = −11",
+    "The discriminant is negative, so no real number works  |  b² − 4ac < 0"
+   ],
+   "notes": [
+    "Complex answers: x = (−7 ± i√11)/6"
+   ],
+   "seconds": 0.009,
+   "problem": "3x² + 7x + 5 = 0",
+   "answer": "No real solution"
+  },
+  "expected": "no solution; complex -7/6 - sqrt(11)*I/6, -7/6 + sqrt(11)*I/6",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 77,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² + 2x = 2",
+  "reference": "Eq(x**2 + 2*x, 2)",
+  "result": {
+   "answer": "x = −1 ± √3",
+   "notes": [
+    "x ≈ −2.73205 or x ≈ 0.732051"
+   ],
+   "problem": "x² + 2x = 2",
+   "steps": [
+    "Move everything to one side  |  x² + 2x − 2 = 0",
+    "Use the quadratic formula with a = 1, b = 2, c = −2  |  x = (−2 ± √(2² − 4 × 1 × (−2)))/2",
+    "Work out b² − 4ac = 12  |  x = (−2 ± √12)/2",
+    "Simplify the square root: √12 = 2√3  |  x = (−2 ± 2√3)/2",
+    "Divide every part by 2  |  x = −1 ± √3"
+   ],
+   "seconds": 0.01
+  },
+  "expected": "{-1 + sqrt(3), -sqrt(3) - 1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 79,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x²/2 + x/3 − 1 = 0",
+  "reference": "Eq(x**2/2 + x/3 - 1, 0)",
+  "result": {
+   "notes": [
+    "x ≈ −1.7863 or x ≈ 1.11963"
+   ],
+   "steps": [
+    "Multiply both sides by 6  |  3x² + 2x − 6 = 0",
+    "Use the quadratic formula with a = 3, b = 2, c = −6  |  x = (−2 ± √(2² − 4 × 3 × (−6)))/6",
+    "Work out b² − 4ac = 76  |  x = (−2 ± √76)/6",
+    "Simplify the square root: √76 = 2√19  |  x = (−2 ± 2√19)/6",
+    "Divide every part by 2  |  x = (−1 ± √19)/3"
+   ],
+   "answer": "x = (−1 ± √19)/3",
+   "seconds": 0.01,
+   "problem": "x²/2 + x/3 − 1 = 0"
+  },
+  "expected": "{-1/3 + sqrt(19)/3, -sqrt(19)/3 - 1/3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 80,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "(x + 1)² = −4",
+  "reference": "Eq((x + 1)**2, -4)",
+  "result": {
+   "seconds": 0.009,
+   "answer": "No real solution",
+   "problem": "(x + 1)² = −4",
+   "steps": [
+    "A square can't be negative  |  No real number works"
+   ],
+   "notes": [
+    "Complex answers: x = −1 ± 2i"
+   ]
+  },
+  "expected": "no solution; complex -1 - 2*I, -1 + 2*I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 81,
+  "tier": "2",
+  "kind": "eqc",
+  "input": "2x² + 2x + 1 = 0",
+  "reference": "Eq(2*x**2 + 2*x + 1, 0)",
+  "result": {
+   "notes": [
+    "Complex answers: x = (−1 ± i)/2"
+   ],
+   "seconds": 0.009,
+   "answer": "No real solution",
+   "steps": [
+    "Work out the discriminant, b² − 4ac  |  2² − 4 × 2 × 1 = −4",
+    "The discriminant is negative, so no real number works  |  b² − 4ac < 0"
+   ],
+   "problem": "2x² + 2x + 1 = 0"
+  },
+  "expected": "no solution; complex -1/2 - I/2, -1/2 + I/2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 82,
+  "tier": "2",
+  "kind": "eq",
+  "input": "3x² = 2x + 7",
+  "reference": "Eq(3*x**2, 2*x + 7)",
+  "result": {
+   "notes": [
+    "x ≈ −1.23014 or x ≈ 1.89681"
+   ],
+   "steps": [
+    "Move everything to one side  |  3x² − 2x − 7 = 0",
+    "Use the quadratic formula with a = 3, b = −2, c = −7  |  x = (2 ± √((−2)² − 4 × 3 × (−7)))/6",
+    "Work out b² − 4ac = 88  |  x = (2 ± √88)/6",
+    "Simplify the square root: √88 = 2√22  |  x = (2 ± 2√22)/6",
+    "Divide every part by 2  |  x = (1 ± √22)/3"
+   ],
+   "seconds": 0.01,
+   "problem": "3x² = 2x + 7",
+   "answer": "x = (1 ± √22)/3"
+  },
+  "expected": "{1/3 - sqrt(22)/3, 1/3 + sqrt(22)/3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 83,
+  "tier": "2",
+  "kind": "eq",
+  "input": "1.5x² − 6 = 0",
+  "reference": "Eq(Rational(3, 2)*x**2 - 6, 0)",
+  "result": {
+   "answer": "x = −2 or x = 2",
+   "seconds": 0.009,
+   "steps": [
+    "Expand brackets and combine like terms  |  3x²/2 − 6 = 0",
+    "Get x² by itself  |  x² = 4",
+    "Take the square root of both sides  |  x = ±2"
+   ],
+   "notes": [],
+   "problem": "1.5x² − 6 = 0"
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 84,
+  "tier": "2",
+  "kind": "eq",
+  "input": "x² − 0.2x − 0.08 = 0",
+  "reference": "Eq(x**2 - Rational(1, 5)*x - Rational(8, 100), 0)",
+  "result": {
+   "seconds": 0.009,
+   "answer": "x = −1/5 or x = 2/5",
+   "notes": [
+    "x ≈ −0.2",
+    "x ≈ 0.4"
+   ],
+   "problem": "x² − 0.2x − 0.08 = 0",
+   "steps": [
+    "Expand brackets and combine like terms  |  x² − x/5 − 2/25 = 0",
+    "Multiply both sides by 25  |  25x² − 5x − 2 = 0",
+    "Look for two numbers that multiply to a·c = −50 and add to −5: −10 and 5. Split the middle term  |  25x² − 10x + 5x − 2 = 0",
+    "Group in pairs and take out what each pair shares  |  5x(5x − 2) + (5x − 2) = 0",
+    "Take out the shared bracket  |  (5x + 1)(5x − 2) = 0",
+    "Set each bracket to 0  |  5x + 1 = 0 or 5x − 2 = 0"
+   ]
+  },
+  "expected": "{-1/5, 2/5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 87,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 6x² + 11x − 6 = 0",
+  "reference": "Eq(x**3 - 6*x**2 + 11*x - 6, 0)",
+  "result": {
+   "answer": "x = 1 or x = 2 or x = 3",
+   "notes": [],
+   "seconds": 0.008,
+   "problem": "x³ − 6x² + 11x − 6 = 0",
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x² − 5x + 6) = 0",
+    "Factor the x² part  |  (x − 2)(x − 3) = 0"
+   ]
+  },
+  "expected": "{1, 2, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 88,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 8 = 0",
+  "reference": "Eq(x**3 - 8, 0)",
+  "result": {
+   "problem": "x³ − 8 = 0",
+   "answer": "x = 2",
+   "steps": [
+    "Try x = 2: it makes it 0, so (x − 2) is a factor  |  (x − 2)(x² + 2x + 4) = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² + 2x + 4 = 0"
+   ],
+   "notes": [],
+   "seconds": 0.008
+  },
+  "expected": "{2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 89,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ − 5x² + 4 = 0",
+  "reference": "Eq(x**4 - 5*x**2 + 4, 0)",
+  "result": {
+   "notes": [],
+   "answer": "x = −2 or x = −1 or x = 1 or x = 2",
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x³ + x² − 4x − 4) = 0",
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − 4) = 0",
+    "Factor the x² part  |  (x − 2)(x + 2) = 0"
+   ],
+   "problem": "x⁴ − 5x² + 4 = 0",
+   "seconds": 0.008
+  },
+  "expected": "{-2, -1, 1, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 90,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ + x² − 4x − 4 = 0",
+  "reference": "Eq(x**3 + x**2 - 4*x - 4, 0)",
+  "result": {
+   "steps": [
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − 4) = 0",
+    "Factor the x² part  |  (x − 2)(x + 2) = 0"
+   ],
+   "answer": "x = −2 or x = −1 or x = 2",
+   "notes": [],
+   "problem": "x³ + x² − 4x − 4 = 0",
+   "seconds": 0.008
+  },
+  "expected": "{-2, -1, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 91,
+  "tier": "3",
+  "kind": "eq",
+  "input": "2x³ − 3x² − 2x = 0",
+  "reference": "Eq(2*x**3 - 3*x**2 - 2*x, 0)",
+  "result": {
+   "seconds": 0.009,
+   "answer": "x = −1/2 or x = 0 or x = 2",
+   "problem": "2x³ − 3x² − 2x = 0",
+   "steps": [
+    "Factor out x, so x = 0 is one answer  |  x(2x² − 3x − 2) = 0",
+    "Factor the x² part  |  (2x + 1)(x − 2) = 0"
+   ],
+   "notes": [
+    "x ≈ −0.5"
+   ]
+  },
+  "expected": "{-1/2, 0, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 92,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ − 16 = 0",
+  "reference": "Eq(x**4 - 16, 0)",
+  "result": {
+   "answer": "x = −2 or x = 2",
+   "problem": "x⁴ − 16 = 0",
+   "seconds": 0.008,
+   "notes": [],
+   "steps": [
+    "Try x = 2: it makes it 0, so (x − 2) is a factor  |  (x − 2)(x³ + 2x² + 4x + 8) = 0",
+    "Try x = −2: it makes it 0, so (x + 2) is a factor  |  (x + 2)(x² + 4) = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² + 4 = 0"
+   ]
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 93,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 3x + 2 = 0",
+  "reference": "Eq(x**3 - 3*x + 2, 0)",
+  "result": {
+   "seconds": 0.008,
+   "answer": "x = −2 or x = 1",
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x² + x − 2) = 0",
+    "Factor the x² part  |  (x − 1)(x + 2) = 0"
+   ],
+   "problem": "x³ − 3x + 2 = 0",
+   "notes": []
+  },
+  "expected": "{-2, 1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 94,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 2 = 0",
+  "reference": "Eq(x**3 - 2, 0)",
+  "result": {
+   "answer": "x = 1.25992105",
+   "steps": [
+    "No whole-number or fraction answers are left, so narrow in on the rest numerically  |  x³ − 2 = 0"
+   ],
+   "problem": "x³ − 2 = 0",
+   "notes": [],
+   "seconds": 0.009
+  },
+  "expected": "{2**(1/3)}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 95,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ − 10x² + 9 = 0",
+  "reference": "Eq(x**4 - 10*x**2 + 9, 0)",
+  "result": {
+   "answer": "x = −3 or x = −1 or x = 1 or x = 3",
+   "notes": [],
+   "problem": "x⁴ − 10x² + 9 = 0",
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x³ + x² − 9x − 9) = 0",
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − 9) = 0",
+    "Factor the x² part  |  (x − 3)(x + 3) = 0"
+   ],
+   "seconds": 0.008
+  },
+  "expected": "{-3, -1, 1, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 96,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 7x − 6 = 0",
+  "reference": "Eq(x**3 - 7*x - 6, 0)",
+  "result": {
+   "answer": "x = −2 or x = −1 or x = 3",
+   "notes": [],
+   "problem": "x³ − 7x − 6 = 0",
+   "steps": [
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − x − 6) = 0",
+    "Factor the x² part  |  (x + 2)(x − 3) = 0"
+   ],
+   "seconds": 0.008
+  },
+  "expected": "{-2, -1, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 97,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁵ − x = 0",
+  "reference": "Eq(x**5 - x, 0)",
+  "result": {
+   "steps": [
+    "Factor out x, so x = 0 is one answer  |  x(x⁴ − 1) = 0",
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x³ + x² + x + 1) = 0",
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² + 1) = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² + 1 = 0"
+   ],
+   "notes": [],
+   "answer": "x = −1 or x = 0 or x = 1",
+   "seconds": 0.008,
+   "problem": "x⁵ − x = 0"
+  },
+  "expected": "{-1, 0, 1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 98,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 3x² + 3x − 1 = 0",
+  "reference": "Eq(x**3 - 3*x**2 + 3*x - 1, 0)",
+  "result": {
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x² − 2x + 1) = 0",
+    "Factor the x² part  |  (x − 1)² = 0"
+   ],
+   "answer": "x = 1",
+   "notes": [],
+   "problem": "x³ − 3x² + 3x − 1 = 0",
+   "seconds": 0.008
+  },
+  "expected": "{1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 99,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ − 3x² − 4 = 0",
+  "reference": "Eq(x**4 - 3*x**2 - 4, 0)",
+  "result": {
+   "seconds": 0.009,
+   "steps": [
+    "Try x = 2: it makes it 0, so (x − 2) is a factor  |  (x − 2)(x³ + 2x² + x + 2) = 0",
+    "Try x = −2: it makes it 0, so (x + 2) is a factor  |  (x + 2)(x² + 1) = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² + 1 = 0"
+   ],
+   "notes": [],
+   "problem": "x⁴ − 3x² − 4 = 0",
+   "answer": "x = −2 or x = 2"
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 100,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ + 2x² + x = 0",
+  "reference": "Eq(x**3 + 2*x**2 + x, 0)",
+  "result": {
+   "steps": [
+    "Factor out x, so x = 0 is one answer  |  x(x² + 2x + 1) = 0",
+    "Factor the x² part  |  (x + 1)² = 0"
+   ],
+   "notes": [],
+   "answer": "x = −1 or x = 0",
+   "problem": "x³ + 2x² + x = 0",
+   "seconds": 0.009
+  },
+  "expected": "{-1, 0}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 101,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − x² − 2x + 2 = 0",
+  "reference": "Eq(x**3 - x**2 - 2*x + 2, 0)",
+  "result": {
+   "notes": [],
+   "problem": "x³ − x² − 2x + 2 = 0",
+   "answer": "x = −1.414213562 or x = 1 or x = 1.414213562",
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x² − 2) = 0",
+    "Solve the x² part with the quadratic formula  |  x = (0 ± √8)/2"
+   ],
+   "seconds": 0.01
+  },
+  "expected": "{1, sqrt(2), -sqrt(2)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 102,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ + x² − 6 = 0",
+  "reference": "Eq(x**4 + x**2 - 6, 0)",
+  "result": {
+   "steps": [
+    "No whole-number or fraction answers are left, so narrow in on the rest numerically  |  x⁴ + x² − 6 = 0"
+   ],
+   "answer": "x = −1.414213562 or x = 1.414213562",
+   "problem": "x⁴ + x² − 6 = 0",
+   "notes": [],
+   "seconds": 0.009
+  },
+  "expected": "{sqrt(2), -sqrt(2)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 103,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 2x − 5 = 0",
+  "reference": "Eq(x**3 - 2*x - 5, 0)",
+  "result": {
+   "answer": "x = 2.094551482",
+   "steps": [
+    "No whole-number or fraction answers are left, so narrow in on the rest numerically  |  x³ − 2x − 5 = 0"
+   ],
+   "notes": [],
+   "problem": "x³ − 2x − 5 = 0",
+   "seconds": 0.009
+  },
+  "expected": "{2/(3*(sqrt(1929)/18 + 5/2)**(1/3)) + (sqrt(1929)/18 + 5/2)**(1/3)}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 104,
+  "tier": "3",
+  "kind": "eq",
+  "input": "1/x + 1/(x + 1) = 5/6",
+  "reference": "Eq(1/x + 1/(x + 1), Rational(5, 6))",
+  "result": {
+   "seconds": 0.031,
+   "problem": "1/x + 1/(x + 1) = 5/6",
+   "notes": [
+    "x ≈ −0.6"
+   ],
+   "answer": "x = −3/5 or x = 2",
+   "steps": [
+    "x can't be −1 or 0, because that makes a bottom 0  |  x ≠ −1,  x ≠ 0",
+    "Multiply both sides by 6x(x + 1) to clear the fractions  |  6(x + 1) + 6x = 5x² + 5x",
+    "Expand brackets and combine like terms  |  12x + 6 = 5x² + 5x",
+    "Move everything to one side  |  −5x² + 7x + 6 = 0",
+    "Multiply both sides by −1  |  5x² − 7x − 6 = 0",
+    "Look for two numbers that multiply to a·c = −30 and add to −7: −10 and 3. Split the middle term  |  5x² − 10x + 3x − 6 = 0",
+    "Group in pairs and take out what each pair shares  |  5x(x − 2) + 3(x − 2) = 0",
+    "Take out the shared bracket  |  (5x + 3)(x − 2) = 0",
+    "Set each bracket to 0  |  5x + 3 = 0 or x − 2 = 0",
+    "Check x = −3/5 in the original: both sides match ✓  |  1/(−3/5) + 1/((−3/5) + 1) = 5/6",
+    "Check x = 2 in the original: both sides match ✓  |  1/2 + 1/(2 + 1) = 5/6"
+   ]
+  },
+  "expected": "{-3/5, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 105,
+  "tier": "3",
+  "kind": "eq",
+  "input": "(x + 1)/(x − 2) = 3",
+  "reference": "Eq((x + 1)/(x - 2), 3)",
+  "result": {
+   "steps": [
+    "x can't be 2, because that makes a bottom 0  |  x ≠ 2",
+    "Multiply both sides by x − 2 to clear the fractions  |  x + 1 = 3x − 6",
+    "Subtract 3x from both sides  |  −2x + 1 = −6",
+    "Subtract 1 from both sides  |  −2x = −7",
+    "Divide both sides by −2  |  x = 7/2",
+    "Check x = 7/2 in the original: both sides match ✓  |  ((7/2) + 1)/((7/2) − 2) = 3"
+   ],
+   "answer": "x = 7/2",
+   "notes": [
+    "x ≈ 3.5"
+   ],
+   "seconds": 0.01,
+   "problem": "(x + 1)/(x − 2) = 3"
+  },
+  "expected": "{7/2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 106,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x/(x − 3) = 3/(x − 3)",
+  "reference": "Eq(x/(x - 3), 3/(x - 3))",
+  "result": {
+   "steps": [
+    "x can't be 3, because that makes a bottom 0  |  x ≠ 3",
+    "Multiply both sides by x − 3 to clear the fractions  |  x = 3",
+    "x = 3 would make a bottom 0, so it isn't an answer  |  3/(3 − 3) = 3/(3 − 3)"
+   ],
+   "problem": "x/(x − 3) = 3/(x − 3)",
+   "notes": [],
+   "seconds": 0.009,
+   "answer": "No solution"
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 107,
+  "tier": "3",
+  "kind": "eq",
+  "input": "2/(x + 1) + 1 = 3/(x + 1)",
+  "reference": "Eq(2/(x + 1) + 1, 3/(x + 1))",
+  "result": {
+   "steps": [
+    "x can't be −1, because that makes a bottom 0  |  x ≠ −1",
+    "Multiply both sides by x + 1 to clear the fractions  |  2 + x + 1 = 3",
+    "Expand brackets and combine like terms  |  x + 3 = 3",
+    "Subtract 3 from both sides  |  x = 0",
+    "Check x = 0 in the original: both sides match ✓  |  2/(0 + 1) + 1 = 3/(0 + 1)"
+   ],
+   "answer": "x = 0",
+   "notes": [],
+   "seconds": 0.009,
+   "problem": "2/(x + 1) + 1 = 3/(x + 1)"
+  },
+  "expected": "{0}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 108,
+  "tier": "3",
+  "kind": "eq",
+  "input": "1/(x − 1) = 2/(x² − 1)",
+  "reference": "Eq(1/(x - 1), 2/(x**2 - 1))",
+  "result": {
+   "problem": "1/(x − 1) = 2/(x² − 1)",
+   "answer": "No solution",
+   "notes": [],
+   "steps": [
+    "x can't be −1 or 1, because that makes a bottom 0  |  x ≠ −1,  x ≠ 1",
+    "Multiply both sides by (x − 1)(x + 1) to clear the fractions  |  x + 1 = 2",
+    "Subtract 1 from both sides  |  x = 1",
+    "x = 1 would make a bottom 0, so it isn't an answer  |  1/(1 − 1) = 2/(1² − 1)"
+   ],
+   "seconds": 0.008
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 109,
+  "tier": "3",
+  "kind": "eq",
+  "input": "(x² − 4)/(x − 2) = 5",
+  "reference": "Eq((x**2 - 4)/(x - 2), 5)",
+  "result": {
+   "seconds": 0.009,
+   "answer": "x = 3",
+   "steps": [
+    "x can't be 2, because that makes a bottom 0  |  x ≠ 2",
+    "Multiply both sides by x − 2 to clear the fractions  |  x² − 4 = 5x − 10",
+    "Move everything to one side  |  x² − 5x + 6 = 0",
+    "Factor: −2 and −3 multiply to 6 and add to −5  |  (x − 2)(x − 3) = 0",
+    "Set each bracket to 0  |  x − 2 = 0 or x − 3 = 0",
+    "x = 2 would make a bottom 0, so it isn't an answer  |  (2² − 4)/(2 − 2) = 5",
+    "Check x = 3 in the original: both sides match ✓  |  (3² − 4)/(3 − 2) = 5"
+   ],
+   "notes": [],
+   "problem": "(x² − 4)/(x − 2) = 5"
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 110,
+  "tier": "3",
+  "kind": "eq",
+  "input": "3/x − 2 = 1/(2x)",
+  "reference": "Eq(3/x - 2, 1/(2*x))",
+  "result": {
+   "seconds": 0.009,
+   "steps": [
+    "x can't be 0, because that makes a bottom 0  |  x ≠ 0",
+    "Multiply both sides by 2x to clear the fractions  |  6 − 4x = 1",
+    "Expand brackets and combine like terms  |  −4x + 6 = 1",
+    "Subtract 6 from both sides  |  −4x = −5",
+    "Divide both sides by −4  |  x = 5/4",
+    "Check x = 5/4 in the original: both sides match ✓  |  3/(5/4) − 2 = 1/(2(5/4))"
+   ],
+   "problem": "3/x − 2 = 1/(2x)",
+   "notes": [
+    "x ≈ 1.25"
+   ],
+   "answer": "x = 5/4"
+  },
+  "expected": "{5/4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 111,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x + 6/x = 5",
+  "reference": "Eq(x + 6/x, 5)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "x can't be 0, because that makes a bottom 0  |  x ≠ 0",
+    "Multiply both sides by x to clear the fractions  |  x² + 6 = 5x",
+    "Move everything to one side  |  x² − 5x + 6 = 0",
+    "Factor: −2 and −3 multiply to 6 and add to −5  |  (x − 2)(x − 3) = 0",
+    "Set each bracket to 0  |  x − 2 = 0 or x − 3 = 0",
+    "Check x = 2 in the original: both sides match ✓  |  2 + 6/2 = 5",
+    "Check x = 3 in the original: both sides match ✓  |  3 + 6/3 = 5"
+   ],
+   "answer": "x = 2 or x = 3",
+   "seconds": 0.008,
+   "problem": "x + 6/x = 5"
+  },
+  "expected": "{2, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 112,
+  "tier": "3",
+  "kind": "eq",
+  "input": "2x/(x + 2) − 1 = 4/(x + 2)",
+  "reference": "Eq(2*x/(x + 2) - 1, 4/(x + 2))",
+  "result": {
+   "answer": "x = 6",
+   "problem": "2x/(x + 2) − 1 = 4/(x + 2)",
+   "seconds": 0.009,
+   "steps": [
+    "x can't be −2, because that makes a bottom 0  |  x ≠ −2",
+    "Multiply both sides by x + 2 to clear the fractions  |  2x − x − 2 = 4",
+    "Expand brackets and combine like terms  |  x − 2 = 4",
+    "Add 2 to both sides  |  x = 6",
+    "Check x = 6 in the original: both sides match ✓  |  2 × 6/(6 + 2) − 1 = 4/(6 + 2)"
+   ],
+   "notes": []
+  },
+  "expected": "{6}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 113,
+  "tier": "3",
+  "kind": "eq",
+  "input": "4/(x² − 9) = 1/(x − 3)",
+  "reference": "Eq(4/(x**2 - 9), 1/(x - 3))",
+  "result": {
+   "steps": [
+    "x can't be −3 or 3, because that makes a bottom 0  |  x ≠ −3,  x ≠ 3",
+    "Multiply both sides by (x − 3)(x + 3) to clear the fractions  |  4 = x + 3",
+    "Swap the two sides  |  x + 3 = 4",
+    "Subtract 3 from both sides  |  x = 1",
+    "Check x = 1 in the original: both sides match ✓  |  4/(1² − 9) = 1/(1 − 3)"
+   ],
+   "problem": "4/(x² − 9) = 1/(x − 3)",
+   "notes": [],
+   "answer": "x = 1",
+   "seconds": 0.009
+  },
+  "expected": "{1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 114,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ − 4x³ + 4x² = 0",
+  "reference": "Eq(x**4 - 4*x**3 + 4*x**2, 0)",
+  "result": {
+   "answer": "x = 0 or x = 2",
+   "seconds": 0.009,
+   "steps": [
+    "Factor out x², so x = 0 is one answer  |  x²(x² − 4x + 4) = 0",
+    "Factor the x² part  |  (x − 2)² = 0"
+   ],
+   "problem": "x⁴ − 4x³ + 4x² = 0",
+   "notes": []
+  },
+  "expected": "{0, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 116,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ + 1 = 0",
+  "reference": "Eq(x**3 + 1, 0)",
+  "result": {
+   "steps": [
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − x + 1) = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² − x + 1 = 0"
+   ],
+   "problem": "x³ + 1 = 0",
+   "answer": "x = −1",
+   "notes": [],
+   "seconds": 0.008
+  },
+  "expected": "{-1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 117,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ + 4 = 0",
+  "reference": "Eq(x**4 + 4, 0)",
+  "result": {
+   "seconds": 0.008,
+   "problem": "x⁴ + 4 = 0",
+   "answer": "No real solution",
+   "steps": [
+    "No whole-number or fraction answers are left, so narrow in on the rest numerically  |  x⁴ + 4 = 0",
+    "No real number makes it 0  |  No real solution"
+   ],
+   "notes": []
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 118,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁶ − 64 = 0",
+  "reference": "Eq(x**6 - 64, 0)",
+  "result": {
+   "notes": [],
+   "answer": "x = −2 or x = 2",
+   "steps": [
+    "Try x = 2: it makes it 0, so (x − 2) is a factor  |  (x − 2)(x⁵ + 2x⁴ + 4x³ + 8x² + 16x + 32) = 0",
+    "Try x = −2: it makes it 0, so (x + 2) is a factor  |  (x + 2)(x⁴ + 4x² + 16) = 0",
+    "No whole-number or fraction answers are left, so narrow in on the rest numerically  |  x⁴ + 4x² + 16 = 0"
+   ],
+   "seconds": 0.008,
+   "problem": "x⁶ − 64 = 0"
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 119,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ − 5x² + 2x + 8 = 0",
+  "reference": "Eq(x**3 - 5*x**2 + 2*x + 8, 0)",
+  "result": {
+   "answer": "x = −1 or x = 2 or x = 4",
+   "seconds": 0.008,
+   "notes": [],
+   "problem": "x³ − 5x² + 2x + 8 = 0",
+   "steps": [
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − 6x + 8) = 0",
+    "Factor the x² part  |  (x − 2)(x − 4) = 0"
+   ]
+  },
+  "expected": "{-1, 2, 4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 120,
+  "tier": "3",
+  "kind": "eq",
+  "input": "2x⁴ − 7x³ + 4x² + 7x − 6 = 0",
+  "reference": "Eq(2*x**4 - 7*x**3 + 4*x**2 + 7*x - 6, 0)",
+  "result": {
+   "problem": "2x⁴ − 7x³ + 4x² + 7x − 6 = 0",
+   "answer": "x = −1 or x = 1 or x = 3/2 or x = 2",
+   "steps": [
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(2x³ − 5x² − x + 6) = 0",
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(2x² − 7x + 6) = 0",
+    "Factor the x² part  |  (2x − 3)(x − 2) = 0"
+   ],
+   "notes": [
+    "x ≈ 1.5"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "{-1, 1, 3/2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 121,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x⁴ − 2x² − 3 = 0",
+  "reference": "Eq(x**4 - 2*x**2 - 3, 0)",
+  "result": {
+   "problem": "x⁴ − 2x² − 3 = 0",
+   "notes": [],
+   "seconds": 0.009,
+   "answer": "x = −1.732050808 or x = 1.732050808",
+   "steps": [
+    "No whole-number or fraction answers are left, so narrow in on the rest numerically  |  x⁴ − 2x² − 3 = 0"
+   ]
+  },
+  "expected": "{sqrt(3), -sqrt(3)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 122,
+  "tier": "3",
+  "kind": "eq",
+  "input": "(x − 1)/(x + 1) + (x + 1)/(x − 1) = 10/3",
+  "reference": "Eq((x - 1)/(x + 1) + (x + 1)/(x - 1), Rational(10, 3))",
+  "result": {
+   "seconds": 0.009,
+   "steps": [
+    "x can't be −1 or 1, because that makes a bottom 0  |  x ≠ −1,  x ≠ 1",
+    "Multiply both sides by 3(x − 1)(x + 1) to clear the fractions  |  3(x − 1)(x − 1) + 3(x + 1)(x + 1) = 10x² − 10",
+    "Expand brackets and combine like terms  |  6x² + 6 = 10x² − 10",
+    "Move everything to one side  |  −4x² + 16 = 0",
+    "Multiply both sides by −1  |  4x² − 16 = 0",
+    "Get x² by itself  |  x² = 4",
+    "Take the square root of both sides  |  x = ±2",
+    "Check x = −2 in the original: both sides match ✓  |  ((−2) − 1)/((−2) + 1) + ((−2) + 1)/((−2) − 1) = 10/3",
+    "Check x = 2 in the original: both sides match ✓  |  (2 − 1)/(2 + 1) + (2 + 1)/(2 − 1) = 10/3"
+   ],
+   "notes": [],
+   "problem": "(x − 1)/(x + 1) + (x + 1)/(x − 1) = 10/3",
+   "answer": "x = −2 or x = 2"
+  },
+  "expected": "{-2, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 123,
+  "tier": "3",
+  "kind": "eq",
+  "input": "1/(x − 2) + 1/(x + 2) = 4/(x² − 4)",
+  "reference": "Eq(1/(x - 2) + 1/(x + 2), 4/(x**2 - 4))",
+  "result": {
+   "seconds": 0.009,
+   "answer": "No solution",
+   "notes": [],
+   "steps": [
+    "x can't be −2 or 2, because that makes a bottom 0  |  x ≠ −2,  x ≠ 2",
+    "Multiply both sides by (x − 2)(x + 2) to clear the fractions  |  x + 2 + x − 2 = 4",
+    "Expand brackets and combine like terms  |  2x = 4",
+    "Divide both sides by 2  |  x = 2",
+    "x = 2 would make a bottom 0, so it isn't an answer  |  1/(2 − 2) + 1/(2 + 2) = 4/(2² − 4)"
+   ],
+   "problem": "1/(x − 2) + 1/(x + 2) = 4/(x² − 4)"
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 124,
+  "tier": "3",
+  "kind": "eq",
+  "input": "x³ = 4x",
+  "reference": "Eq(x**3, 4*x)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Move everything to one side  |  x³ − 4x = 0",
+    "Factor out x, so x = 0 is one answer  |  x(x² − 4) = 0",
+    "Factor the x² part  |  (x − 2)(x + 2) = 0"
+   ],
+   "seconds": 0.009,
+   "answer": "x = −2 or x = 0 or x = 2",
+   "problem": "x³ = 4x"
+  },
+  "expected": "{-2, 0, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 127,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(x + 3) = 5",
+  "reference": "Eq(sqrt(x + 3), 5)",
+  "result": {
+   "problem": "√(x + 3) = 5",
+   "answer": "x = 22",
+   "notes": [],
+   "seconds": 0.009,
+   "steps": [
+    "Square both sides  |  x + 3 = 25",
+    "Subtract 3 from both sides  |  x = 22",
+    "Check x = 22 in the original: both sides match ✓  |  √(22 + 3) = 5"
+   ]
+  },
+  "expected": "{22}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 128,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(2x − 1) = x − 2",
+  "reference": "Eq(sqrt(2*x - 1), x - 2)",
+  "result": {
+   "answer": "x = 5",
+   "problem": "√(2x − 1) = x − 2",
+   "seconds": 0.009,
+   "notes": [],
+   "steps": [
+    "Square both sides  |  2x − 1 = (x − 2)²",
+    "Expand brackets and combine like terms  |  2x − 1 = x² − 4x + 4",
+    "Move everything to one side  |  −x² + 6x − 5 = 0",
+    "Multiply both sides by −1  |  x² − 6x + 5 = 0",
+    "Factor: −1 and −5 multiply to 5 and add to −6  |  (x − 1)(x − 5) = 0",
+    "Set each bracket to 0  |  x − 1 = 0 or x − 5 = 0",
+    "Check x = 1: it doesn't work in the original, so drop it ✗  |  √(2 × 1 − 1) = 1 − 2",
+    "Check x = 5 in the original: both sides match ✓  |  √(2 × 5 − 1) = 5 − 2"
+   ]
+  },
+  "expected": "{5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 129,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√x + 2 = x",
+  "reference": "Eq(sqrt(x) + 2, x)",
+  "result": {
+   "notes": [],
+   "seconds": 0.01,
+   "answer": "x = 4",
+   "problem": "√x + 2 = x",
+   "steps": [
+    "Get the square root by itself  |  √x = x − 2",
+    "Square both sides  |  x = (x − 2)²",
+    "Expand brackets and combine like terms  |  x = x² − 4x + 4",
+    "Move everything to one side  |  −x² + 5x − 4 = 0",
+    "Multiply both sides by −1  |  x² − 5x + 4 = 0",
+    "Factor: −1 and −4 multiply to 4 and add to −5  |  (x − 1)(x − 4) = 0",
+    "Set each bracket to 0  |  x − 1 = 0 or x − 4 = 0",
+    "Check x = 1: it doesn't work in the original, so drop it ✗  |  √1 + 2 = 1",
+    "Check x = 4 in the original: both sides match ✓  |  √4 + 2 = 4"
+   ]
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 130,
+  "tier": "4",
+  "kind": "eq",
+  "input": "∛(x − 1) = 2",
+  "reference": "Eq(cbrt(x - 1), 2)",
+  "result": {
+   "notes": [],
+   "seconds": 0.009,
+   "problem": "∛(x − 1) = 2",
+   "steps": [
+    "Cube both sides  |  x − 1 = 8",
+    "Add 1 to both sides  |  x = 9",
+    "Check x = 9 in the original: both sides match ✓  |  ∛(9 − 1) = 2"
+   ],
+   "answer": "x = 9"
+  },
+  "expected": "{9}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 131,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(x + 7) − √x = 1",
+  "reference": "Eq(sqrt(x + 7) - sqrt(x), 1)",
+  "result": {
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  √(x + 7) − √x = 1",
+    "Both sides match at about x = 9  |  x ≈ 9"
+   ],
+   "seconds": 0.01,
+   "problem": "√(x + 7) − √x = 1",
+   "answer": "x ≈ 9"
+  },
+  "expected": "{9}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 132,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(3x + 1) = −2",
+  "reference": "Eq(sqrt(3*x + 1), -2)",
+  "result": {
+   "notes": [],
+   "problem": "√(3x + 1) = −2",
+   "answer": "No solution",
+   "steps": [
+    "A square root is never negative  |  No real number works"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 133,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(x² + 9) = 5",
+  "reference": "Eq(sqrt(x**2 + 9), 5)",
+  "result": {
+   "problem": "√(x² + 9) = 5",
+   "seconds": 0.008,
+   "notes": [],
+   "steps": [
+    "Square both sides  |  x² + 9 = 25",
+    "Move everything to one side  |  x² − 16 = 0",
+    "Get x² by itself  |  x² = 16",
+    "Take the square root of both sides  |  x = ±4",
+    "Check x = −4 in the original: both sides match ✓  |  √((−4)² + 9) = 5",
+    "Check x = 4 in the original: both sides match ✓  |  √(4² + 9) = 5"
+   ],
+   "answer": "x = −4 or x = 4"
+  },
+  "expected": "{-4, 4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 134,
+  "tier": "4",
+  "kind": "eq",
+  "input": "|x − 3| = 7",
+  "reference": "Eq(Abs(x - 3), 7)",
+  "result": {
+   "seconds": 0.008,
+   "steps": [
+    "Split into two equations: the inside is 7 or −7  |  x − 3 = 7 or x − 3 = −7",
+    "First equation  |  x − 3 = 7",
+    "Add 3 to both sides  |  x = 10",
+    "Second equation  |  x − 3 = −7",
+    "Add 3 to both sides  |  x = −4",
+    "Check x = 10 in the original: both sides match ✓  |  |10 − 3| = 7",
+    "Check x = −4 in the original: both sides match ✓  |  |(−4) − 3| = 7"
+   ],
+   "notes": [],
+   "answer": "x = −4 or x = 10",
+   "problem": "|x − 3| = 7"
+  },
+  "expected": "{-4, 10}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 135,
+  "tier": "4",
+  "kind": "eq",
+  "input": "|2x + 1| = 5",
+  "reference": "Eq(Abs(2*x + 1), 5)",
+  "result": {
+   "steps": [
+    "Split into two equations: the inside is 5 or −5  |  2x + 1 = 5 or 2x + 1 = −5",
+    "First equation  |  2x + 1 = 5",
+    "Subtract 1 from both sides  |  2x = 4",
+    "Divide both sides by 2  |  x = 2",
+    "Second equation  |  2x + 1 = −5",
+    "Subtract 1 from both sides  |  2x = −6",
+    "Divide both sides by 2  |  x = −3",
+    "Check x = 2 in the original: both sides match ✓  |  |2 × 2 + 1| = 5",
+    "Check x = −3 in the original: both sides match ✓  |  |2(−3) + 1| = 5"
+   ],
+   "notes": [],
+   "seconds": 0.008,
+   "answer": "x = −3 or x = 2",
+   "problem": "|2x + 1| = 5"
+  },
+  "expected": "{-3, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 136,
+  "tier": "4",
+  "kind": "eq",
+  "input": "|x + 4| = −1",
+  "reference": "Eq(Abs(x + 4), -1)",
+  "result": {
+   "notes": [],
+   "answer": "No solution",
+   "steps": [
+    "An absolute value is never negative, so this has no answer  |  |x + 4| = −1"
+   ],
+   "seconds": 0.008,
+   "problem": "|x + 4| = −1"
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 137,
+  "tier": "4",
+  "kind": "eq",
+  "input": "|3x − 2| = |x + 6|",
+  "reference": "Eq(Abs(3*x - 2), Abs(x + 6))",
+  "result": {
+   "steps": [
+    "Two absolute values are equal when the insides are equal or opposite  |  3x − 2 = x + 6 or 3x − 2 = −(x + 6)",
+    "First equation  |  3x − 2 = x + 6",
+    "Subtract x from both sides  |  2x − 2 = 6",
+    "Add 2 to both sides  |  2x = 8",
+    "Divide both sides by 2  |  x = 4",
+    "Second equation  |  3x − 2 = −(x + 6)",
+    "Expand brackets and combine like terms  |  3x − 2 = −x − 6",
+    "Add x to both sides  |  4x − 2 = −6",
+    "Add 2 to both sides  |  4x = −4",
+    "Divide both sides by 4  |  x = −1",
+    "Check x = 4 in the original: both sides match ✓  |  |3 × 4 − 2| = |4 + 6|",
+    "Check x = −1 in the original: both sides match ✓  |  |3(−1) − 2| = |(−1) + 6|"
+   ],
+   "problem": "|3x − 2| = |x + 6|",
+   "notes": [],
+   "seconds": 0.008,
+   "answer": "x = −1 or x = 4"
+  },
+  "expected": "{-1, 4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 138,
+  "tier": "4",
+  "kind": "eq",
+  "input": "2|x − 1| + 3 = 9",
+  "reference": "Eq(2*Abs(x - 1) + 3, 9)",
+  "result": {
+   "steps": [
+    "Subtract 3 from both sides  |  2|x − 1| = 6",
+    "Divide both sides by 2  |  |x − 1| = 3",
+    "Split into two equations: the inside is 3 or −3  |  x − 1 = 3 or x − 1 = −3",
+    "First equation  |  x − 1 = 3",
+    "Add 1 to both sides  |  x = 4",
+    "Second equation  |  x − 1 = −3",
+    "Add 1 to both sides  |  x = −2",
+    "Check x = 4 in the original: both sides match ✓  |  2|4 − 1| + 3 = 9",
+    "Check x = −2 in the original: both sides match ✓  |  2|(−2) − 1| + 3 = 9"
+   ],
+   "seconds": 0.009,
+   "answer": "x = −2 or x = 4",
+   "notes": [],
+   "problem": "2|x − 1| + 3 = 9"
+  },
+  "expected": "{-2, 4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 139,
+  "tier": "4",
+  "kind": "eq",
+  "input": "|x| = 2x − 3",
+  "reference": "Eq(Abs(x), 2*x - 3)",
+  "result": {
+   "seconds": 0.01,
+   "answer": "x ≈ 3",
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  |x| = 2x − 3",
+    "Both sides match at about x = 3  |  x ≈ 3"
+   ],
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "problem": "|x| = 2x − 3"
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 140,
+  "tier": "4",
+  "kind": "eq",
+  "input": "2^x = 32",
+  "reference": "Eq(2**x, 32)",
+  "result": {
+   "answer": "x = 5",
+   "problem": "2^x = 32",
+   "notes": [],
+   "seconds": 0.009,
+   "steps": [
+    "Write 32 as a power of 2  |  2^x = 2⁵",
+    "The bases are the same, so the powers are equal  |  x = 5",
+    "Check x = 5 in the original: both sides match ✓  |  2⁵ = 32"
+   ]
+  },
+  "expected": "{5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 141,
+  "tier": "4",
+  "kind": "eq",
+  "input": "3^(x + 1) = 81",
+  "reference": "Eq(3**(x + 1), 81)",
+  "result": {
+   "seconds": 0.008,
+   "steps": [
+    "Write 81 as a power of 3  |  3^(x + 1) = 3⁴",
+    "The bases are the same, so the powers are equal  |  x + 1 = 4",
+    "Subtract 1 from both sides  |  x = 3",
+    "Check x = 3 in the original: both sides match ✓  |  3^(3 + 1) = 81"
+   ],
+   "notes": [],
+   "answer": "x = 3",
+   "problem": "3^(x + 1) = 81"
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 142,
+  "tier": "4",
+  "kind": "eq",
+  "input": "5^x = 12",
+  "reference": "Eq(5**x, 12)",
+  "result": {
+   "problem": "5^x = 12",
+   "answer": "x ≈ 1.543959311",
+   "notes": [],
+   "seconds": 0.009,
+   "steps": [
+    "Take log base 5 of both sides  |  x = log₅(12)",
+    "Work it out  |  x ≈ 1.543959311",
+    "Check x = 1.543959311 in the original: both sides match ✓  |  5^1.543959311 = 12"
+   ]
+  },
+  "expected": "{log(12)/log(5)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 143,
+  "tier": "4",
+  "kind": "eq",
+  "input": "e^(2x) = 7",
+  "reference": "Eq(exp(2*x), 7)",
+  "result": {
+   "notes": [],
+   "answer": "x ≈ 0.9729550745",
+   "problem": "e^(2x) = 7",
+   "steps": [
+    "Take ln of both sides: ln(eᵃ) = a  |  2x = ln(7)",
+    "Work it out  |  2x ≈ 1.945910149",
+    "Divide both sides by 2  |  x = 0.9729550745",
+    "Check x = 0.9729550745 in the original: both sides match ✓  |  e^(2 × 0.9729550745) = 7"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "{log(7)/2}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 144,
+  "tier": "4",
+  "kind": "eq",
+  "input": "4^x = 2^(x + 3)",
+  "reference": "Eq(4**x, 2**(x + 3))",
+  "result": {
+   "steps": [
+    "Write both sides as powers of 2  |  2^2x = 2^(x + 3)",
+    "The bases are the same, so the powers are equal  |  2x = x + 3",
+    "Subtract x from both sides  |  x = 3",
+    "Check x = 3 in the original: both sides match ✓  |  4³ = 2^(3 + 3)"
+   ],
+   "problem": "4^x = 2^(x + 3)",
+   "notes": [],
+   "seconds": 0.008,
+   "answer": "x = 3"
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 145,
+  "tier": "4",
+  "kind": "eq",
+  "input": "2^(2x) − 6·2^x + 8 = 0",
+  "reference": "Eq(2**(2*x) - 6*2**x + 8, 0)",
+  "result": {
+   "answer": "x ≈ 1 or x ≈ 2",
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "seconds": 0.011,
+   "problem": "2^(2x) − 6·2^x + 8 = 0",
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  2^(2x) − 6 × 2^x + 8 = 0",
+    "Both sides match at about x = 1  |  x ≈ 1",
+    "Both sides match at about x = 2  |  x ≈ 2"
+   ]
+  },
+  "expected": "{1, 2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 146,
+  "tier": "4",
+  "kind": "eq",
+  "input": "10^(x − 1) = 1000",
+  "reference": "Eq(10**(x - 1), 1000)",
+  "result": {
+   "steps": [
+    "Write 1000 as a power of 10  |  10^(x − 1) = 10³",
+    "The bases are the same, so the powers are equal  |  x − 1 = 3",
+    "Add 1 to both sides  |  x = 4",
+    "Check x = 4 in the original: both sides match ✓  |  10^(4 − 1) = 1000"
+   ],
+   "notes": [],
+   "problem": "10^(x − 1) = 1000",
+   "answer": "x = 4",
+   "seconds": 0.009
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 147,
+  "tier": "4",
+  "kind": "eq",
+  "input": "3·2^x = 48",
+  "reference": "Eq(3*2**x, 48)",
+  "result": {
+   "answer": "x = 4",
+   "notes": [],
+   "problem": "3·2^x = 48",
+   "seconds": 0.008,
+   "steps": [
+    "Divide both sides by 3  |  2^x = 16",
+    "Write 16 as a power of 2  |  2^x = 2⁴",
+    "The bases are the same, so the powers are equal  |  x = 4",
+    "Check x = 4 in the original: both sides match ✓  |  3 × 2⁴ = 48"
+   ]
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 148,
+  "tier": "4",
+  "kind": "eq",
+  "input": "e^x = −2",
+  "reference": "Eq(exp(x), -2)",
+  "result": {
+   "notes": [],
+   "seconds": 0.009,
+   "problem": "e^x = −2",
+   "answer": "No solution",
+   "steps": [
+    "2.718281828 to any power is positive, so it can't be −2  |  No real number works"
+   ]
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 149,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log(x) = 2",
+  "reference": "Eq(log(x, 10), 2)",
+  "result": {
+   "problem": "log(x) = 2",
+   "answer": "x = 100",
+   "steps": [
+    "Rewrite as a power of 10: log(a) = c means a = 10ᶜ  |  x = 10²",
+    "Work out the power  |  x = 100",
+    "Check x = 100 in the original: both sides match ✓  |  log(100) = 2"
+   ],
+   "seconds": 0.008,
+   "notes": []
+  },
+  "expected": "{100}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 150,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log₂(x) = 5",
+  "reference": "Eq(log(x, 2), 5)",
+  "result": {
+   "answer": "x = 32",
+   "seconds": 0.008,
+   "steps": [
+    "Rewrite as a power of 2: log(a) = c means a = 2ᶜ  |  x = 2⁵",
+    "Work out the power  |  x = 32",
+    "Check x = 32 in the original: both sides match ✓  |  log₂(32) = 5"
+   ],
+   "problem": "log₂(x) = 5",
+   "notes": []
+  },
+  "expected": "{32}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 151,
+  "tier": "4",
+  "kind": "eq",
+  "input": "ln(x) = 3",
+  "reference": "Eq(log(x), 3)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Rewrite as a power of e: ln(a) = c means a = eᶜ  |  x = e³",
+    "Work out the power  |  x = 20.08553692",
+    "Check x = 20.08553692 in the original: both sides match ✓  |  ln(20.08553692) = 3"
+   ],
+   "seconds": 0.009,
+   "problem": "ln(x) = 3",
+   "answer": "x ≈ 20.08553692"
+  },
+  "expected": "{exp(3)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 152,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log₃(x + 1) = 2",
+  "reference": "Eq(log(x + 1, 3), 2)",
+  "result": {
+   "notes": [],
+   "problem": "log₃(x + 1) = 2",
+   "seconds": 0.008,
+   "steps": [
+    "Rewrite as a power of 3: log(a) = c means a = 3ᶜ  |  x + 1 = 3²",
+    "Work out the power  |  x + 1 = 9",
+    "Subtract 1 from both sides  |  x = 8",
+    "Check x = 8 in the original: both sides match ✓  |  log₃(8 + 1) = 2"
+   ],
+   "answer": "x = 8"
+  },
+  "expected": "{8}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 153,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log(x) + log(x − 3) = 1",
+  "reference": "Eq(log(x, 10) + log(x - 3, 10), 1)",
+  "result": {
+   "steps": [
+    "Combine the logs: log(a) + log(b) = log(ab)  |  log(x(x − 3)) = 1",
+    "Rewrite as a power of 10  |  x(x − 3) = 10¹",
+    "Work out the power  |  x(x − 3) = 10",
+    "Expand brackets and combine like terms  |  x² − 3x = 10",
+    "Move everything to one side  |  x² − 3x − 10 = 0",
+    "Factor: 2 and −5 multiply to −10 and add to −3  |  (x + 2)(x − 5) = 0",
+    "Set each bracket to 0  |  x + 2 = 0 or x − 5 = 0",
+    "Check x = −2: it doesn't work in the original, so drop it ✗  |  log(−2) + log((−2) − 3) = 1",
+    "Check x = 5 in the original: both sides match ✓  |  log(5) + log(5 − 3) = 1"
+   ],
+   "answer": "x = 5",
+   "problem": "log(x) + log(x − 3) = 1",
+   "seconds": 0.009,
+   "notes": []
+  },
+  "expected": "{5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 154,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log₂(x) + log₂(x − 2) = 3",
+  "reference": "Eq(log(x, 2) + log(x - 2, 2), 3)",
+  "result": {
+   "seconds": 0.009,
+   "problem": "log₂(x) + log₂(x − 2) = 3",
+   "notes": [],
+   "steps": [
+    "Combine the logs: log(a) + log(b) = log(ab)  |  log₂(x(x − 2)) = 3",
+    "Rewrite as a power of 2  |  x(x − 2) = 2³",
+    "Work out the power  |  x(x − 2) = 8",
+    "Expand brackets and combine like terms  |  x² − 2x = 8",
+    "Move everything to one side  |  x² − 2x − 8 = 0",
+    "Factor: 2 and −4 multiply to −8 and add to −2  |  (x + 2)(x − 4) = 0",
+    "Set each bracket to 0  |  x + 2 = 0 or x − 4 = 0",
+    "Check x = −2: it doesn't work in the original, so drop it ✗  |  log₂(−2) + log₂((−2) − 2) = 3",
+    "Check x = 4 in the original: both sides match ✓  |  log₂(4) + log₂(4 − 2) = 3"
+   ],
+   "answer": "x = 4"
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 155,
+  "tier": "4",
+  "kind": "eq",
+  "input": "2ln(x) = ln(9)",
+  "reference": "Eq(2*log(x), log(9))",
+  "result": {
+   "notes": [],
+   "problem": "2ln(x) = ln(9)",
+   "answer": "x = 3",
+   "seconds": 0.01,
+   "steps": [
+    "Combine the logs: k·log(a) = log(aᵏ), log(a) − log(b) = log(a/b)  |  ln(x²/9) = 0",
+    "Rewrite as a power of e  |  x²/9 = e⁰",
+    "Multiply both sides by the bottom  |  x² = 9",
+    "Move everything to one side  |  x² − 9 = 0",
+    "Get x² by itself  |  x² = 9",
+    "Take the square root of both sides  |  x = ±3",
+    "Check x = −3: it doesn't work in the original, so drop it ✗  |  2ln(−3) = ln(9)",
+    "Check x = 3 in the original: both sides match ✓  |  2ln(3) = ln(9)"
+   ]
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 156,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log₅(2x − 1) = log₅(x + 4)",
+  "reference": "Eq(log(2*x - 1, 5), log(x + 4, 5))",
+  "result": {
+   "steps": [
+    "Both sides are logs with the same base, so the insides are equal  |  2x − 1 = x + 4",
+    "Subtract x from both sides  |  x − 1 = 4",
+    "Add 1 to both sides  |  x = 5",
+    "Check x = 5 in the original: both sides match ✓  |  log₅(2 × 5 − 1) = log₅(5 + 4)"
+   ],
+   "notes": [],
+   "answer": "x = 5",
+   "problem": "log₅(2x − 1) = log₅(x + 4)",
+   "seconds": 0.01
+  },
+  "expected": "{5}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 157,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log(x²) = 2",
+  "reference": "Eq(log(x**2, 10), 2)",
+  "result": {
+   "notes": [],
+   "answer": "x = −10 or x = 10",
+   "problem": "log(x²) = 2",
+   "seconds": 0.011,
+   "steps": [
+    "Rewrite as a power of 10: log(a) = c means a = 10ᶜ  |  x² = 10²",
+    "Work out the power  |  x² = 100",
+    "Move everything to one side  |  x² − 100 = 0",
+    "Get x² by itself  |  x² = 100",
+    "Take the square root of both sides  |  x = ±10",
+    "Check x = −10 in the original: both sides match ✓  |  log((−10)²) = 2",
+    "Check x = 10 in the original: both sides match ✓  |  log(10²) = 2"
+   ]
+  },
+  "expected": "{-10, 10}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 159,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(x + 5) + √x = 5",
+  "reference": "Eq(sqrt(x + 5) + sqrt(x), 5)",
+  "result": {
+   "seconds": 0.011,
+   "answer": "x ≈ 4",
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  √(x + 5) + √x = 5",
+    "Both sides match at about x = 4  |  x ≈ 4"
+   ],
+   "problem": "√(x + 5) + √x = 5"
+  },
+  "expected": "{4}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 160,
+  "tier": "4",
+  "kind": "eq",
+  "input": "√(2x + 3) − √(x + 1) = 1",
+  "reference": "Eq(sqrt(2*x + 3) - sqrt(x + 1), 1)",
+  "result": {
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  √(2x + 3) − √(x + 1) = 1",
+    "Both sides match at about x = 3  |  x ≈ 3"
+   ],
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "seconds": 0.012,
+   "answer": "x ≈ 3",
+   "problem": "√(2x + 3) − √(x + 1) = 1"
+  },
+  "expected": "{-1, 3}",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 161,
+  "tier": "4",
+  "kind": "eq",
+  "input": "log(x + 1) − log(x) = 1",
+  "reference": "Eq(log(x + 1, 10) - log(x, 10), 1)",
+  "result": {
+   "problem": "log(x + 1) − log(x) = 1",
+   "seconds": 0.01,
+   "steps": [
+    "Combine the logs: log(a) − log(b) = log(a/b)  |  log((x + 1)/x) = 1",
+    "Rewrite as a power of 10  |  (x + 1)/x = 10¹",
+    "Multiply both sides by the bottom  |  x + 1 = 10(x)",
+    "Expand brackets and combine like terms  |  x + 1 = 10x",
+    "Subtract 10x from both sides  |  −9x + 1 = 0",
+    "Subtract 1 from both sides  |  −9x = −1",
+    "Divide both sides by −9  |  x = 1/9",
+    "Check x = 1/9 in the original: both sides match ✓  |  log((1/9) + 1) − log(1/9) = 1"
+   ],
+   "answer": "x = 1/9",
+   "notes": [
+    "x ≈ 0.111111"
+   ]
+  },
+  "expected": "{1/9}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 162,
+  "tier": "4",
+  "kind": "eq",
+  "input": "2^x = 3^(x − 1)",
+  "reference": "Eq(2**x, 3**(x - 1))",
+  "result": {
+   "steps": [
+    "Take ln of both sides and bring the powers down  |  ln(2)x = ln(3)(x − 1)",
+    "Solve for x  |  x ≈ 2.709511291",
+    "Check x = 2.709511291 in the original: both sides match ✓  |  2^2.709511291 = 3^(2.709511291 − 1)"
+   ],
+   "problem": "2^x = 3^(x − 1)",
+   "seconds": 0.011,
+   "notes": [],
+   "answer": "x ≈ 2.709511291"
+  },
+  "expected": "{-log(3)/(-log(3) + log(2))}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 163,
+  "tier": "4",
+  "kind": "eq",
+  "input": "e^(2x) − 3e^x + 2 = 0",
+  "reference": "Eq(exp(2*x) - 3*exp(x) + 2, 0)",
+  "result": {
+   "seconds": 0.013,
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  e^(2x) − 3e^x + 2 = 0",
+    "Both sides match at about x = 0  |  x ≈ 0",
+    "Both sides match at about x = 0.6931471806  |  x ≈ 0.6931471806"
+   ],
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "problem": "e^(2x) − 3e^x + 2 = 0",
+   "answer": "x ≈ 0 or x ≈ 0.6931471806"
+  },
+  "expected": "{0, log(2)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 164,
+  "tier": "4",
+  "kind": "eq",
+  "input": "|x² − 4| = 3",
+  "reference": "Eq(Abs(x**2 - 4), 3)",
+  "result": {
+   "answer": "x ≈ −2.645751311 or x = −1 or x = 1 or x ≈ 2.645751311",
+   "problem": "|x² − 4| = 3",
+   "seconds": 0.011,
+   "steps": [
+    "Split into two equations: the inside is 3 or −3  |  x² − 4 = 3 or x² − 4 = −3",
+    "First equation  |  x² − 4 = 3",
+    "Move everything to one side  |  x² − 7 = 0",
+    "Get x² by itself  |  x² = 7",
+    "Take the square root of both sides  |  x = ±√7",
+    "Simplify the square root  |  x = ±√7",
+    "Second equation  |  x² − 4 = −3",
+    "Move everything to one side  |  x² − 1 = 0",
+    "Get x² by itself  |  x² = 1",
+    "Take the square root of both sides  |  x = ±1",
+    "Check x = −2.645751311 in the original: both sides match ✓  |  |(−2.645751311)² − 4| = 3",
+    "Check x = 2.645751311 in the original: both sides match ✓  |  |2.645751311² − 4| = 3",
+    "Check x = −1 in the original: both sides match ✓  |  |(−1)² − 4| = 3",
+    "Check x = 1 in the original: both sides match ✓  |  |1² − 4| = 3"
+   ],
+   "notes": []
+  },
+  "expected": "{-1, 1, sqrt(7), -sqrt(7)}",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 165,
+  "tier": "4",
+  "kind": "eq",
+  "input": "∛(x² − 1) = 2",
+  "reference": "Eq(cbrt(x**2 - 1), 2)",
+  "result": {
+   "answer": "x = −3 or x = 3",
+   "notes": [],
+   "steps": [
+    "Cube both sides  |  x² − 1 = 8",
+    "Move everything to one side  |  x² − 9 = 0",
+    "Get x² by itself  |  x² = 9",
+    "Take the square root of both sides  |  x = ±3",
+    "Check x = −3 in the original: both sides match ✓  |  ∛((−3)² − 1) = 2",
+    "Check x = 3 in the original: both sides match ✓  |  ∛(3² − 1) = 2"
+   ],
+   "problem": "∛(x² − 1) = 2",
+   "seconds": 0.01
+  },
+  "expected": "{-3, 3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 166,
+  "tier": "4",
+  "kind": "eq",
+  "input": "4^x − 2^(x + 1) − 8 = 0",
+  "reference": "Eq(4**x - 2**(x + 1) - 8, 0)",
+  "result": {
+   "steps": [
+    "No algebra rule gets x by itself here, so zoom in on where both sides are equal  |  4^x − 2^(x + 1) − 8 = 0",
+    "Both sides match at about x = 2  |  x ≈ 2"
+   ],
+   "problem": "4^x − 2^(x + 1) − 8 = 0",
+   "seconds": 0.011,
+   "notes": [
+    "Found by zooming in, between −100 and 100"
+   ],
+   "answer": "x ≈ 2"
+  },
+  "expected": "{2}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 169,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x + y = 10, x − y = 2",
+  "reference": "[Eq(x + y, 10), Eq(x - y, 2)]",
+  "result": {
+   "notes": [],
+   "problem": "x + y = 10, x − y = 2",
+   "answer": "x = 6, y = 4",
+   "steps": [
+    "Multiply the first equation by −1 and the second by 1 so the y terms match  |  −x − y = −10   and   x − y = 2",
+    "Subtract the second from the first: the y terms cancel  |  −2x = −12",
+    "Divide both sides by −2  |  x = 6",
+    "Put x = 6 into the first equation  |  y = 4",
+    "Check in the second equation: 1·6 + −1·4 = 2 ✓  |  x − y = 2"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "x = 6, y = 4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 170,
+  "tier": "5",
+  "kind": "sys",
+  "input": "2x + 3y = 7, 4x − y = 7",
+  "reference": "[Eq(2*x + 3*y, 7), Eq(4*x - y, 7)]",
+  "result": {
+   "steps": [
+    "Multiply the first equation by −1 and the second by 3 so the y terms match  |  −2x − 3y = −7   and   12x − 3y = 21",
+    "Subtract the second from the first: the y terms cancel  |  −14x = −28",
+    "Divide both sides by −14  |  x = 2",
+    "Put x = 2 into the first equation  |  3y = 3",
+    "Divide both sides by 3  |  y = 1",
+    "Check in the second equation: 4·2 + −1·1 = 7 ✓  |  4x − y = 7"
+   ],
+   "problem": "2x + 3y = 7, 4x − y = 7",
+   "seconds": 0.009,
+   "answer": "x = 2, y = 1",
+   "notes": []
+  },
+  "expected": "x = 2, y = 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 171,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x + y = 2, 2x + 2y = 4",
+  "reference": "[Eq(x + y, 2), Eq(2*x + 2*y, 4)]",
+  "result": {
+   "steps": [
+    "Both equations describe the same line, so every point on it works  |  Infinitely many solutions"
+   ],
+   "seconds": 0.008,
+   "problem": "x + y = 2, 2x + 2y = 4",
+   "answer": "Infinitely many solutions",
+   "notes": []
+  },
+  "expected": "infinitely many solutions",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 172,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x + y = 2, x + y = 5",
+  "reference": "[Eq(x + y, 2), Eq(x + y, 5)]",
+  "result": {
+   "steps": [
+    "The lines are parallel, so they never meet  |  No solution"
+   ],
+   "notes": [],
+   "seconds": 0.008,
+   "problem": "x + y = 2, x + y = 5",
+   "answer": "No solution"
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 173,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x + y + z = 6, x − y + z = 2, 2x + y − z = 1",
+  "reference": "[Eq(x + y + z, 6), Eq(x - y + z, 2), Eq(2*x + y - z, 1)]",
+  "result": {
+   "notes": [],
+   "problem": "x + y + z = 6, x − y + z = 2, 2x + y − z = 1",
+   "answer": "x = 1, y = 2, z = 3",
+   "seconds": 0.008,
+   "steps": [
+    "Cancel x: take equation 2 minus equation 1  |  2y = 4",
+    "Cancel x: take equation 3 minus 2 × equation 1  |  y + 3z = 11",
+    "Cancel y from those two the same way  |  6z = 18",
+    "Divide both sides by 6  |  z = 3",
+    "Put z = 3 into y + 3z = 11  |  y = 2",
+    "Put y = 2 and z = 3 into equation 1  |  x = 1",
+    "Check: these work in all three equations ✓  |  x = 1, y = 2, z = 3"
+   ]
+  },
+  "expected": "x = 1, y = 2, z = 3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 174,
+  "tier": "5",
+  "kind": "sys",
+  "input": "3x − 2y = 4, 6x − 4y = 8",
+  "reference": "[Eq(3*x - 2*y, 4), Eq(6*x - 4*y, 8)]",
+  "result": {
+   "notes": [],
+   "problem": "3x − 2y = 4, 6x − 4y = 8",
+   "steps": [
+    "Both equations describe the same line, so every point on it works  |  Infinitely many solutions"
+   ],
+   "seconds": 0.008,
+   "answer": "Infinitely many solutions"
+  },
+  "expected": "infinitely many solutions",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 175,
+  "tier": "5",
+  "kind": "sys",
+  "input": "1/2x + y = 3, x − y = 3",
+  "reference": "[Eq(x/2 + y, 3), Eq(x - y, 3)]",
+  "result": {
+   "notes": [],
+   "seconds": 0.008,
+   "answer": "x = 4, y = 1",
+   "problem": "1/2x + y = 3, x − y = 3",
+   "steps": [
+    "Write both in the form ax + by = c  |  x/2 + y = 3   and   x − y = 3",
+    "Multiply the first equation by −1 and the second by 1 so the y terms match  |  −x/2 − y = −3   and   x − y = 3",
+    "Subtract the second from the first: the y terms cancel  |  −3x/2 = −6",
+    "Divide both sides by −3/2  |  x = 4",
+    "Put x = 4 into the first equation  |  y = 1",
+    "Check in the second equation: 1·4 + −1·1 = 3 ✓  |  x − y = 3"
+   ]
+  },
+  "expected": "x = 4, y = 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 176,
+  "tier": "5",
+  "kind": "sys",
+  "input": "y = x², y = x + 2",
+  "reference": "[Eq(y, x**2), Eq(y, x + 2)]",
+  "result": {
+   "answer": "x = −1, y = 1 or x = 2, y = 4",
+   "steps": [
+    "Put that in place of y in the other equation  |  x + 2 = x²",
+    "Move everything to one side  |  −x² + x + 2 = 0",
+    "Multiply both sides by −1  |  x² − x − 2 = 0",
+    "Factor: 1 and −2 multiply to −2 and add to −1  |  (x + 1)(x − 2) = 0",
+    "Set each bracket to 0  |  x + 1 = 0 or x − 2 = 0",
+    "When x = −1: y = 1  |  y = 1",
+    "When x = 2: y = 4  |  y = 4"
+   ],
+   "seconds": 0.008,
+   "problem": "y = x², y = x + 2",
+   "notes": []
+  },
+  "expected": "x = -1, y = 1; x = 2, y = 4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 177,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x² + y² = 25, x + y = 7",
+  "reference": "[Eq(x**2 + y**2, 25), Eq(x + y, 7)]",
+  "result": {
+   "problem": "x² + y² = 25, x + y = 7",
+   "answer": "x = 3, y = 4 or x = 4, y = 3",
+   "steps": [
+    "Get y by itself in equation 2  |  y = −x + 7",
+    "Put that in place of y in the other equation  |  x² + (−x + 7)² = 25",
+    "Expand brackets and combine like terms  |  2x² − 14x + 49 = 25",
+    "Move everything to one side  |  2x² − 14x + 24 = 0",
+    "Divide both sides by 2  |  x² − 7x + 12 = 0",
+    "Factor: −3 and −4 multiply to 12 and add to −7  |  (x − 3)(x − 4) = 0",
+    "Set each bracket to 0  |  x − 3 = 0 or x − 4 = 0",
+    "When x = 3: y = 4  |  y = 4",
+    "When x = 4: y = 3  |  y = 3"
+   ],
+   "seconds": 0.008,
+   "notes": []
+  },
+  "expected": "x = 3, y = 4; x = 4, y = 3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 178,
+  "tier": "5",
+  "kind": "sys",
+  "input": "xy = 6, x + y = 5",
+  "reference": "[Eq(x*y, 6), Eq(x + y, 5)]",
+  "result": {
+   "notes": [],
+   "seconds": 0.008,
+   "answer": "x = 2, y = 3 or x = 3, y = 2",
+   "steps": [
+    "Get y by itself in equation 2  |  y = −x + 5",
+    "Put that in place of y in the other equation  |  x(−x + 5) = 6",
+    "Expand brackets and combine like terms  |  −x² + 5x = 6",
+    "Move everything to one side  |  −x² + 5x − 6 = 0",
+    "Multiply both sides by −1  |  x² − 5x + 6 = 0",
+    "Factor: −2 and −3 multiply to 6 and add to −5  |  (x − 2)(x − 3) = 0",
+    "Set each bracket to 0  |  x − 2 = 0 or x − 3 = 0",
+    "When x = 2: y = 3  |  y = 3",
+    "When x = 3: y = 2  |  y = 2"
+   ],
+   "problem": "xy = 6, x + y = 5"
+  },
+  "expected": "x = 2, y = 3; x = 3, y = 2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 179,
+  "tier": "5",
+  "kind": "sys",
+  "input": "y = x² − 4, y = 2x − 1",
+  "reference": "[Eq(y, x**2 - 4), Eq(y, 2*x - 1)]",
+  "result": {
+   "steps": [
+    "Put that in place of y in the other equation  |  2x − 1 = x² − 4",
+    "Move everything to one side  |  −x² + 2x + 3 = 0",
+    "Multiply both sides by −1  |  x² − 2x − 3 = 0",
+    "Factor: 1 and −3 multiply to −3 and add to −2  |  (x + 1)(x − 3) = 0",
+    "Set each bracket to 0  |  x + 1 = 0 or x − 3 = 0",
+    "When x = −1: y = −3  |  y = −3",
+    "When x = 3: y = 5  |  y = 5"
+   ],
+   "notes": [],
+   "answer": "x = −1, y = −3 or x = 3, y = 5",
+   "problem": "y = x² − 4, y = 2x − 1",
+   "seconds": 0.008
+  },
+  "expected": "x = -1, y = -3; x = 3, y = 5",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 180,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x² + y² = 10, y = 3x",
+  "reference": "[Eq(x**2 + y**2, 10), Eq(y, 3*x)]",
+  "result": {
+   "answer": "x = −1, y = −3 or x = 1, y = 3",
+   "notes": [],
+   "seconds": 0.009,
+   "steps": [
+    "Put that in place of y in the other equation  |  x² + (3x)² = 10",
+    "Expand brackets and combine like terms  |  10x² = 10",
+    "Move everything to one side  |  10x² − 10 = 0",
+    "Get x² by itself  |  x² = 1",
+    "Take the square root of both sides  |  x = ±1",
+    "When x = −1: y = −3  |  y = −3",
+    "When x = 1: y = 3  |  y = 3"
+   ],
+   "problem": "x² + y² = 10, y = 3x"
+  },
+  "expected": "x = -1, y = -3; x = 1, y = 3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 181,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "2x + 3 < 11",
+  "reference": "2*x + 3 < 11",
+  "result": {
+   "answer": "x < 4",
+   "steps": [
+    "Subtract 3 from both sides  |  2x < 8",
+    "Divide both sides by 2  |  x < 4"
+   ],
+   "notes": [
+    "Interval: (−∞, 4)"
+   ],
+   "seconds": 0.008,
+   "problem": "2x + 3 < 11"
+  },
+  "expected": "Interval.open(-oo, 4)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 182,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "−3x + 1 ≥ 7",
+  "reference": "-3*x + 1 >= 7",
+  "result": {
+   "answer": "x ≤ −2",
+   "notes": [
+    "Interval: (−∞, −2]"
+   ],
+   "problem": "−3x + 1 ≥ 7",
+   "steps": [
+    "Subtract 1 from both sides  |  −3x ≥ 6",
+    "Divide both sides by −3. Dividing by a negative flips the sign  |  x ≤ −2"
+   ],
+   "seconds": 0.009
+  },
+  "expected": "Interval(-oo, -2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 183,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x² − 4 ≥ 0",
+  "reference": "x**2 - 4 >= 0",
+  "result": {
+   "answer": "x ≤ −2 or x ≥ 2",
+   "seconds": 0.01,
+   "steps": [
+    "Move everything to one side  |  x² − 4 ≥ 0",
+    "Find where it equals 0  |  x² − 4 = 0",
+    "Factor the x² part  |  (x − 2)(x + 2) = 0",
+    "Test a number in each section: x = −3 gives yes; x = 0 gives no; x = 3 gives yes  |  x² − 4 ≥ 0"
+   ],
+   "notes": [
+    "Interval: (−∞, −2] ∪ [2, ∞)"
+   ],
+   "problem": "x² − 4 ≥ 0"
+  },
+  "expected": "Union(Interval(-oo, -2), Interval(2, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 184,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x² − x − 6 < 0",
+  "reference": "x**2 - x - 6 < 0",
+  "result": {
+   "answer": "−2 < x < 3",
+   "steps": [
+    "Move everything to one side  |  x² − x − 6 < 0",
+    "Find where it equals 0  |  x² − x − 6 = 0",
+    "Factor the x² part  |  (x + 2)(x − 3) = 0",
+    "Test a number in each section: x = −3 gives no; x = 0.5 gives yes; x = 4 gives no  |  x² − x − 6 < 0"
+   ],
+   "problem": "x² − x − 6 < 0",
+   "notes": [
+    "Interval: (−2, 3)"
+   ],
+   "seconds": 0.011
+  },
+  "expected": "Interval.open(-2, 3)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 185,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x³ − x > 0",
+  "reference": "x**3 - x > 0",
+  "result": {
+   "steps": [
+    "Move everything to one side  |  x³ − x > 0",
+    "Find where it equals 0  |  x³ − x = 0",
+    "Factor out x, so x = 0 is one answer  |  x(x² − 1) = 0",
+    "Factor the x² part  |  (x − 1)(x + 1) = 0",
+    "Test a number in each section: x = −2 gives no; x = −0.5 gives yes; x = 0.5 gives no; x = 2 gives yes  |  x³ − x > 0"
+   ],
+   "notes": [
+    "Interval: (−1, 0) ∪ (1, ∞)"
+   ],
+   "problem": "x³ − x > 0",
+   "answer": "−1 < x < 0 or x > 1",
+   "seconds": 0.011
+  },
+  "expected": "Union(Interval.open(-1, 0), Interval.open(1, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 186,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "|x − 2| < 3",
+  "reference": "Abs(x - 2) < 3",
+  "result": {
+   "notes": [
+    "Interval: (−1, 5)"
+   ],
+   "answer": "−1 < x < 5",
+   "seconds": 0.01,
+   "steps": [
+    "|x − 2| < 3 means the inside is between −3 and 3  |  −3 < x − 2 < 3",
+    "Add 2 to all three parts  |  −1 < x < 5"
+   ],
+   "problem": "|x − 2| < 3"
+  },
+  "expected": "Interval.open(-1, 5)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 187,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "|2x + 1| ≥ 5",
+  "reference": "Abs(2*x + 1) >= 5",
+  "result": {
+   "steps": [
+    "|2x + 1| ≥ 5 means the inside is below −5 or above 5  |  2x + 1 ≤ −5  or  2x + 1 ≥ 5",
+    "Solve each part  |  x ≤ −3 or x ≥ 2"
+   ],
+   "notes": [
+    "Interval: (−∞, −3] ∪ [2, ∞)"
+   ],
+   "seconds": 0.01,
+   "problem": "|2x + 1| ≥ 5",
+   "answer": "x ≤ −3 or x ≥ 2"
+  },
+  "expected": "Union(Interval(-oo, -3), Interval(2, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 188,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "(x − 1)/(x + 2) ≤ 0",
+  "reference": "(x - 1)/(x + 2) <= 0",
+  "result": {
+   "seconds": 0.011,
+   "problem": "(x − 1)/(x + 2) ≤ 0",
+   "error": "syntax(\"Dividing by x isn\\'t supported yet\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Dividing by x isn\\'t supported yet\")",
+  "expected": "(x - 1)/(x + 2) <= 0"
+ },
+ {
+  "line": 189,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x² + 1 > 0",
+  "reference": "x**2 + 1 > 0",
+  "result": {
+   "seconds": 0.009,
+   "problem": "x² + 1 > 0",
+   "steps": [
+    "Move everything to one side  |  x² + 1 > 0",
+    "Find where it equals 0  |  x² + 1 = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² + 1 = 0",
+    "Test a number in each section: x = 0 gives yes  |  x² + 1 > 0"
+   ],
+   "answer": "Every number works",
+   "notes": [
+    "Interval: (−∞, ∞)"
+   ]
+  },
+  "expected": "Reals",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 190,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x² + 1 < 0",
+  "reference": "x**2 + 1 < 0",
+  "result": {
+   "steps": [
+    "Move everything to one side  |  x² + 1 < 0",
+    "Find where it equals 0  |  x² + 1 = 0",
+    "The x² part has no real answers (its discriminant is negative)  |  x² + 1 = 0",
+    "Test a number in each section: x = 0 gives no  |  x² + 1 < 0"
+   ],
+   "notes": [],
+   "answer": "No solution",
+   "problem": "x² + 1 < 0",
+   "seconds": 0.009
+  },
+  "expected": "EmptySet",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 191,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "−4 ≤ 3x + 2 < 8",
+  "reference": "And(-4 <= 3*x + 2, 3*x + 2 < 8)",
+  "result": {
+   "problem": "−4 ≤ 3x + 2 < 8",
+   "notes": [
+    "Interval: [−2, 2)"
+   ],
+   "steps": [
+    "Subtract 2 from all three parts  |  −6 ≤ 3x < 6",
+    "Divide all three parts by 3  |  −2 ≤ x < 2"
+   ],
+   "seconds": 0.009,
+   "answer": "−2 ≤ x < 2"
+  },
+  "expected": "Interval.Ropen(-2, 2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 192,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x² ≤ 2x + 8",
+  "reference": "x**2 <= 2*x + 8",
+  "result": {
+   "answer": "−2 ≤ x ≤ 4",
+   "steps": [
+    "Move everything to one side  |  x² − 2x − 8 ≤ 0",
+    "Find where it equals 0  |  x² − 2x − 8 = 0",
+    "Factor the x² part  |  (x + 2)(x − 4) = 0",
+    "Test a number in each section: x = −3 gives no; x = 1 gives yes; x = 5 gives no  |  x² − 2x − 8 ≤ 0"
+   ],
+   "notes": [
+    "Interval: [−2, 4]"
+   ],
+   "problem": "x² ≤ 2x + 8",
+   "seconds": 0.011
+  },
+  "expected": "Interval(-2, 4)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 193,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "2(x − 1) ≤ 2x + 5",
+  "reference": "2*(x - 1) <= 2*x + 5",
+  "result": {
+   "seconds": 0.01,
+   "answer": "Every number works",
+   "steps": [
+    "Expand brackets and combine like terms  |  2x − 2 ≤ 2x + 5",
+    "That's always true  |  −2 ≤ 5"
+   ],
+   "notes": [
+    "Interval: (−∞, ∞)"
+   ],
+   "problem": "2(x − 1) ≤ 2x + 5"
+  },
+  "expected": "Reals",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 194,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "(x − 3)² ≤ 0",
+  "reference": "(x - 3)**2 <= 0",
+  "result": {
+   "seconds": 0.01,
+   "problem": "(x − 3)² ≤ 0",
+   "answer": "x = 3",
+   "steps": [
+    "Expand brackets and combine like terms  |  x² − 6x + 9 ≤ 0",
+    "Move everything to one side  |  x² − 6x + 9 ≤ 0",
+    "Find where it equals 0  |  x² − 6x + 9 = 0",
+    "Factor the x² part  |  (x − 3)² = 0",
+    "Test a number in each section: x = 2 gives no; x = 4 gives no  |  x² − 6x + 9 ≤ 0"
+   ],
+   "notes": [
+    "Interval: {3}"
+   ]
+  },
+  "expected": "{3}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 195,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "1/x > 2",
+  "reference": "1/x > 2",
+  "result": {
+   "problem": "1/x > 2",
+   "seconds": 0.009,
+   "error": "syntax(\"Dividing by x isn\\'t supported yet\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Dividing by x isn\\'t supported yet\")",
+  "expected": "1/x > 2"
+ },
+ {
+  "line": 196,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for x: ax + b = c",
+  "reference": "Eq(a*x + b, c) | x",
+  "result": {
+   "notes": [],
+   "answer": "x = (−b + c)/a",
+   "steps": [
+    "Move the x terms to one side and everything else to the other  |  ax = −b + c",
+    "Divide both sides by a  |  x = (−b + c)/a"
+   ],
+   "problem": "solve for x: ax + b = c",
+   "seconds": 0.008
+  },
+  "expected": "x = (-b + c)/a",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 197,
+  "tier": "5",
+  "kind": "param",
+  "input": "y = mx + b for x",
+  "reference": "Eq(y, m*x + b) | x",
+  "result": {
+   "seconds": 0.008,
+   "problem": "y = mx + b for x",
+   "answer": "x = (y − b)/m",
+   "notes": [],
+   "steps": [
+    "Move the x terms to one side and everything else to the other  |  mx = y − b",
+    "Divide both sides by m  |  x = (y − b)/m"
+   ]
+  },
+  "expected": "x = (-b + y)/m",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 198,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for r: A = πr²",
+  "reference": "Eq(a, pi*r**2) | r",
+  "result": {
+   "seconds": 0.008,
+   "steps": [
+    "Get the r² term by itself  |  πr² = a",
+    "Divide both sides by π  |  r² = a/π",
+    "Take the square root of both sides  |  r = ±√(a/π)"
+   ],
+   "notes": [],
+   "answer": "r = ±√(a/π)",
+   "problem": "solve for r: A = πr²"
+  },
+  "expected": "r = -sqrt(a)/sqrt(pi) or sqrt(a)/sqrt(pi)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 199,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for x: x² − 2ax + a² = 0",
+  "reference": "Eq(x**2 - 2*a*x + a**2, 0) | x",
+  "result": {
+   "seconds": 0.008,
+   "problem": "solve for x: x² − 2ax + a² = 0",
+   "error": "syntax(\"To solve for x here, give numbers for the other letters\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for x here, give numbers for the other letters\")",
+  "expected": "Eq(x**2 - 2*a*x + a**2, 0) | x"
+ },
+ {
+  "line": 200,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for h: V = 1/3πr²h",
+  "reference": "Eq(v, pi*r**2*h/3) | h",
+  "result": {
+   "steps": [
+    "Move the h terms to one side and everything else to the other  |  πr²h/3 = v",
+    "Divide both sides by πr²/3  |  h = v/(πr²/3)"
+   ],
+   "seconds": 0.008,
+   "notes": [],
+   "answer": "h = v/(πr²/3)",
+   "problem": "solve for h: V = 1/3πr²h"
+  },
+  "expected": "h = 3*v/(pi*r**2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 201,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for x: kx − 3 = 2x + k",
+  "reference": "Eq(k*x - 3, 2*x + k) | x",
+  "result": {
+   "seconds": 0.008,
+   "problem": "solve for x: kx − 3 = 2x + k",
+   "answer": "x = (k + 3)/(k − 2)",
+   "notes": [],
+   "steps": [
+    "Move the x terms to one side and everything else to the other  |  kx − 2x = k + 3",
+    "Take out x  |  (k − 2)x = k + 3",
+    "Divide both sides by k − 2  |  x = (k + 3)/(k − 2)"
+   ]
+  },
+  "expected": "x = (k + 3)/(k - 2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 202,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for b: A = 1/2(a + b)h",
+  "reference": "Eq(a, (a + b)*h/2) | b",
+  "result": {
+   "answer": "b = (−ah/2 + a)/(h/2)",
+   "seconds": 0.008,
+   "steps": [
+    "Move the b terms to one side and everything else to the other  |  bh/2 = −ah/2 + a",
+    "Divide both sides by h/2  |  b = (−ah/2 + a)/(h/2)"
+   ],
+   "notes": [],
+   "problem": "solve for b: A = 1/2(a + b)h"
+  },
+  "expected": "b = a*(2 - h)/h",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 203,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for x: x/a + x/b = 1",
+  "reference": "Eq(x/a + x/b, 1) | x",
+  "result": {
+   "answer": "x = ab/(a + b)",
+   "seconds": 0.008,
+   "problem": "solve for x: x/a + x/b = 1",
+   "notes": [],
+   "steps": [
+    "Multiply both sides by the bottoms to clear the fractions  |  xa + xb = ab",
+    "Take out x  |  (a + b)x = ab",
+    "Divide both sides by a + b  |  x = ab/(a + b)"
+   ]
+  },
+  "expected": "x = a*b/(a + b)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 205,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x + 2y − z = 1, 2x + 4y − 2z = 2, x − y + z = 3",
+  "reference": "[Eq(x + 2*y - z, 1), Eq(2*x + 4*y - 2*z, 2), Eq(x - y + z, 3)]",
+  "result": {
+   "steps": [
+    "The equations overlap, so there are endless answers  |  Infinitely many solutions"
+   ],
+   "problem": "x + 2y − z = 1, 2x + 4y − 2z = 2, x − y + z = 3",
+   "answer": "Infinitely many solutions",
+   "notes": [],
+   "seconds": 0.008
+  },
+  "expected": "infinitely many solutions",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 206,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x + y + z = 1, x + y + z = 2, x − y = 0",
+  "reference": "[Eq(x + y + z, 1), Eq(x + y + z, 2), Eq(x - y, 0)]",
+  "result": {
+   "notes": [],
+   "problem": "x + y + z = 1, x + y + z = 2, x − y = 0",
+   "answer": "No solution",
+   "steps": [
+    "The equations contradict each other, so nothing works  |  No solution"
+   ],
+   "seconds": 0.008
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 207,
+  "tier": "5",
+  "kind": "sys",
+  "input": "x² + y² = 1, y = 5",
+  "reference": "[Eq(x**2 + y**2, 1), Eq(y, 5)]",
+  "result": {
+   "steps": [
+    "Put that in place of y in the other equation  |  x² + 5² = 1",
+    "Expand brackets and combine like terms  |  x² + 25 = 1",
+    "Move everything to one side  |  x² + 24 = 0",
+    "Get x² by itself  |  x² = −24",
+    "A square can't be negative  |  No real number works"
+   ],
+   "problem": "x² + y² = 1, y = 5",
+   "answer": "No solution",
+   "seconds": 0.008,
+   "notes": []
+  },
+  "expected": "no solution",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 208,
+  "tier": "5",
+  "kind": "sys",
+  "input": "y = x² + 1, y = 2x",
+  "reference": "[Eq(y, x**2 + 1), Eq(y, 2*x)]",
+  "result": {
+   "notes": [],
+   "answer": "x = 1, y = 2",
+   "steps": [
+    "Put that in place of y in the other equation  |  2x = x² + 1",
+    "Move everything to one side  |  −x² + 2x − 1 = 0",
+    "Multiply both sides by −1  |  x² − 2x + 1 = 0",
+    "It's a perfect square: (x − 1)² multiplies out to x² − 2x + 1  |  (x − 1)² = 0",
+    "Set the bracket to 0  |  x − 1 = 0",
+    "When x = 1: y = 2  |  y = 2"
+   ],
+   "problem": "y = x² + 1, y = 2x",
+   "seconds": 0.008
+  },
+  "expected": "x = 1, y = 2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 209,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "(x − 1)(x + 3)/(x − 2) ≥ 0",
+  "reference": "(x - 1)*(x + 3)/(x - 2) >= 0",
+  "result": {
+   "error": "syntax(\"Dividing by x isn\\'t supported yet\")",
+   "problem": "(x − 1)(x + 3)/(x − 2) ≥ 0",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Dividing by x isn\\'t supported yet\")",
+  "expected": "(x - 1)*(x + 3)/(x - 2) >= 0"
+ },
+ {
+  "line": 210,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "x⁴ − 5x² + 4 < 0",
+  "reference": "x**4 - 5*x**2 + 4 < 0",
+  "result": {
+   "problem": "x⁴ − 5x² + 4 < 0",
+   "steps": [
+    "Move everything to one side  |  x⁴ − 5x² + 4 < 0",
+    "Find where it equals 0  |  x⁴ − 5x² + 4 = 0",
+    "Try x = 1: it makes it 0, so (x − 1) is a factor  |  (x − 1)(x³ + x² − 4x − 4) = 0",
+    "Try x = −1: it makes it 0, so (x + 1) is a factor  |  (x + 1)(x² − 4) = 0",
+    "Factor the x² part  |  (x − 2)(x + 2) = 0",
+    "Test a number in each section: x = −3 gives no; x = −1.5 gives yes; x = 0 gives no; x = 1.5 gives yes; x = 3 gives no  |  x⁴ − 5x² + 4 < 0"
+   ],
+   "seconds": 0.009,
+   "notes": [
+    "Interval: (−2, −1) ∪ (1, 2)"
+   ],
+   "answer": "−2 < x < −1 or 1 < x < 2"
+  },
+  "expected": "Union(Interval.open(-2, -1), Interval.open(1, 2))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 211,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "3 − 2x ≥ 5 − x",
+  "reference": "3 - 2*x >= 5 - x",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  −2x + 3 ≥ −x + 5",
+    "Add x to both sides  |  −x + 3 ≥ 5",
+    "Subtract 3 from both sides  |  −x ≥ 2",
+    "Divide both sides by −1. Dividing by a negative flips the sign  |  x ≤ −2"
+   ],
+   "seconds": 0.01,
+   "notes": [
+    "Interval: (−∞, −2]"
+   ],
+   "answer": "x ≤ −2",
+   "problem": "3 − 2x ≥ 5 − x"
+  },
+  "expected": "Interval(-oo, -2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 212,
+  "tier": "5",
+  "kind": "ineq",
+  "input": "|x + 1| > −2",
+  "reference": "Abs(x + 1) > -2",
+  "result": {
+   "answer": "Every number works",
+   "problem": "|x + 1| > −2",
+   "notes": [
+    "Interval: (−∞, ∞)"
+   ],
+   "seconds": 0.01,
+   "steps": [
+    "Get the absolute value by itself  |  |x + 1| > −2",
+    "An absolute value is never negative, so it's always > −2  |  Every number works"
+   ]
+  },
+  "expected": "Reals",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 213,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for x: ax² + bx + c = 0",
+  "reference": "Eq(a*x**2 + b*x + c, 0) | x",
+  "result": {
+   "seconds": 0.009,
+   "problem": "solve for x: ax² + bx + c = 0",
+   "error": "syntax(\"To solve for x here, give numbers for the other letters\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for x here, give numbers for the other letters\")",
+  "expected": "Eq(a*x**2 + b*x + c, 0) | x"
+ },
+ {
+  "line": 214,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for t: s = 1/2gt²",
+  "reference": "Eq(s, g*t**2/2) | t",
+  "result": {
+   "problem": "solve for t: s = 1/2gt²",
+   "notes": [],
+   "answer": "t = ±√(s/(g/2))",
+   "steps": [
+    "Get the t² term by itself  |  gt²/2 = s",
+    "Divide both sides by g/2  |  t² = s/(g/2)",
+    "Take the square root of both sides  |  t = ±√(s/(g/2))"
+   ],
+   "seconds": 0.008
+  },
+  "expected": "t = -sqrt(2)*sqrt(s/g) or sqrt(2)*sqrt(s/g)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 215,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for y: 3x − 2y = 6",
+  "reference": "Eq(3*x - 2*y, 6) | y",
+  "result": {
+   "seconds": 0.01,
+   "problem": "solve for y: 3x − 2y = 6",
+   "answer": "y = 3x/2 − 3",
+   "notes": [
+    "Slope 3/2, y-intercept −3"
+   ],
+   "steps": [
+    "Move the y terms to one side and everything else to the other  |  2y = 3x − 6",
+    "Divide both sides by 2  |  y = 3x/2 − 3"
+   ]
+  },
+  "expected": "y = 3*x/2 - 3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 216,
+  "tier": "5",
+  "kind": "param",
+  "input": "solve for n: a = p(1 + r)^n",
+  "reference": "Eq(a, p*(1 + r)**n) | n",
+  "result": {
+   "seconds": 0.009,
+   "error": "syntax(\"Powers must be whole numbers up to 12\")",
+   "problem": "solve for n: a = p(1 + r)^n"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Powers must be whole numbers up to 12\")",
+  "expected": "Eq(a, p*(1 + r)**n) | n"
+ },
+ {
+  "line": 219,
+  "tier": "6 matrices",
+  "kind": "val",
+  "input": "det [[1, 2], [3, 4]]",
+  "reference": "Matrix([[1, 2], [3, 4]]).det()",
+  "result": {
+   "seconds": 0.009,
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "det [[1, 2], [3, 4]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2], [3, 4]]).det()"
+ },
+ {
+  "line": 220,
+  "tier": "6 matrices",
+  "kind": "val",
+  "input": "determinant of [[2, 0, 1], [1, 3, 2], [1, 1, 2]]",
+  "reference": "Matrix([[2, 0, 1], [1, 3, 2], [1, 1, 2]]).det()",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “determinant”\")",
+   "problem": "determinant of [[2, 0, 1], [1, 3, 2], [1, 1, 2]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “determinant”\")",
+  "expected": "Matrix([[2, 0, 1], [1, 3, 2], [1, 1, 2]]).det()"
+ },
+ {
+  "line": 221,
+  "tier": "6 matrices",
+  "kind": "val",
+  "input": "det [1, 2; 3, 4]",
+  "reference": "Matrix([[1, 2], [3, 4]]).det()",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.008,
+   "problem": "det [1, 2; 3, 4]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2], [3, 4]]).det()"
+ },
+ {
+  "line": 222,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "inverse of [[1, 2], [3, 4]]",
+  "reference": "Matrix([[1, 2], [3, 4]]).inv()",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “inverse”\")",
+   "problem": "inverse of [[1, 2], [3, 4]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “inverse”\")",
+  "expected": "Matrix([[1, 2], [3, 4]]).inv()"
+ },
+ {
+  "line": 223,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "inverse of [[2, 1, 1], [1, 3, 2], [1, 0, 0]]",
+  "reference": "Matrix([[2, 1, 1], [1, 3, 2], [1, 0, 0]]).inv()",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “inverse”\")",
+   "problem": "inverse of [[2, 1, 1], [1, 3, 2], [1, 0, 0]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “inverse”\")",
+  "expected": "Matrix([[2, 1, 1], [1, 3, 2], [1, 0, 0]]).inv()"
+ },
+ {
+  "line": 224,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "[[1, 2], [3, 4]] × [[5, 6], [7, 8]]",
+  "reference": "Matrix([[1, 2], [3, 4]]) * Matrix([[5, 6], [7, 8]])",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.008,
+   "problem": "[[1, 2], [3, 4]] × [[5, 6], [7, 8]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2], [3, 4]]) * Matrix([[5, 6], [7, 8]])"
+ },
+ {
+  "line": 225,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "[[1, 2], [3, 4]] + [[5, 6], [7, 8]]",
+  "reference": "Matrix([[1, 2], [3, 4]]) + Matrix([[5, 6], [7, 8]])",
+  "result": {
+   "seconds": 0.008,
+   "problem": "[[1, 2], [3, 4]] + [[5, 6], [7, 8]]",
+   "error": "syntax(\"Unexpected “,”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2], [3, 4]]) + Matrix([[5, 6], [7, 8]])"
+ },
+ {
+  "line": 226,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "[[1, 2], [3, 4]] − [[5, 6], [7, 8]]",
+  "reference": "Matrix([[1, 2], [3, 4]]) - Matrix([[5, 6], [7, 8]])",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "[[1, 2], [3, 4]] − [[5, 6], [7, 8]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2], [3, 4]]) - Matrix([[5, 6], [7, 8]])"
+ },
+ {
+  "line": 227,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "3[[1, −2], [0, 4]]",
+  "reference": "3 * Matrix([[1, -2], [0, 4]])",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "3[[1, −2], [0, 4]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "3 * Matrix([[1, -2], [0, 4]])"
+ },
+ {
+  "line": 228,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "transpose of [[1, 2, 3], [4, 5, 6]]",
+  "reference": "Matrix([[1, 2, 3], [4, 5, 6]]).T",
+  "result": {
+   "error": "syntax(\"I don\\'t know “transpose”\")",
+   "problem": "transpose of [[1, 2, 3], [4, 5, 6]]",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “transpose”\")",
+  "expected": "Matrix([[1, 2, 3], [4, 5, 6]]).T"
+ },
+ {
+  "line": 229,
+  "tier": "6 matrices",
+  "kind": "mat",
+  "input": "[[1, 2, 3], [4, 5, 6]] × [[1, 0], [0, 1], [1, 1]]",
+  "reference": "Matrix([[1, 2, 3], [4, 5, 6]]) * Matrix([[1, 0], [0, 1], [1, 1]])",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.008,
+   "problem": "[[1, 2, 3], [4, 5, 6]] × [[1, 0], [0, 1], [1, 1]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "Matrix([[1, 2, 3], [4, 5, 6]]) * Matrix([[1, 0], [0, 1], [1, 1]])"
+ },
+ {
+  "line": 230,
+  "tier": "6 matrices",
+  "kind": "text",
+  "input": "inverse of [[1, 2], [2, 4]]",
+  "reference": "no inverse",
+  "result": {
+   "problem": "inverse of [[1, 2], [2, 4]]",
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “inverse”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “inverse”\")",
+  "expected": "no inverse"
+ },
+ {
+  "line": 232,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "(2 + 3i)(1 − i)",
+  "reference": "(2 + 3*I)*(1 - I)",
+  "result": {
+   "problem": "(2 + 3i)(1 − i)",
+   "answer": "−3i² + i + 2",
+   "steps": [
+    "Expand brackets and combine like terms  |  −3i² + i + 2"
+   ],
+   "seconds": 0.008,
+   "notes": []
+  },
+  "expected": "(1 - I)*(2 + 3*I)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 233,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "(3 + 4i) + (1 − 2i)",
+  "reference": "(3 + 4*I) + (1 - 2*I)",
+  "result": {
+   "seconds": 0.008,
+   "problem": "(3 + 4i) + (1 − 2i)",
+   "notes": [],
+   "answer": "2i + 4",
+   "steps": [
+    "Expand brackets and combine like terms  |  2i + 4"
+   ]
+  },
+  "expected": "4 + 2*I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 234,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "(1 + i)/(1 − i)",
+  "reference": "(1 + I)/(1 - I)",
+  "result": {
+   "notes": [
+    "i ≠ 1"
+   ],
+   "problem": "(1 + i)/(1 − i)",
+   "seconds": 0.008,
+   "steps": [
+    "Factor the top and the bottom: nothing cancels  |  (i + 1)/(−(i − 1))"
+   ],
+   "answer": "(−(i + 1))/(i − 1)"
+  },
+  "expected": "(1 + I)**2/2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 235,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "i^7",
+  "reference": "I**7",
+  "result": {
+   "seconds": 0.008,
+   "notes": [],
+   "steps": [],
+   "answer": "i⁷",
+   "problem": "i^7"
+  },
+  "expected": "-I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 236,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "|3 + 4i|",
+  "reference": "Abs(3 + 4*I)",
+  "result": {
+   "error": "syntax(\"Write it as an equation, like log(x) = 2\")",
+   "problem": "|3 + 4i|",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write it as an equation, like log(x) = 2\")",
+  "expected": "Abs(3 + 4*I)"
+ },
+ {
+  "line": 237,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "conjugate of 2 − 5i",
+  "reference": "conjugate(2 - 5*I)",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “conjugate”\")",
+   "problem": "conjugate of 2 − 5i"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “conjugate”\")",
+  "expected": "conjugate(2 - 5*I)"
+ },
+ {
+  "line": 238,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "√(−16)",
+  "reference": "sqrt(-16)",
+  "result": {
+   "steps": [
+    "√−1 = i, so take out i  |  i√16",
+    "Take the square root of each part: √16 = 4  |  4i"
+   ],
+   "seconds": 0.008,
+   "answer": "4i",
+   "notes": [
+    "i = √−1, an imaginary number"
+   ],
+   "problem": "√(−16)"
+  },
+  "expected": "4*I",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 239,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "(2 − i)²",
+  "reference": "(2 - I)**2",
+  "result": {
+   "notes": [],
+   "seconds": 0.008,
+   "answer": "i² − 4i + 4",
+   "steps": [
+    "Expand brackets and combine like terms  |  i² − 4i + 4"
+   ],
+   "problem": "(2 − i)²"
+  },
+  "expected": "(2 - I)**2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 240,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "(4 + 2i)/(3 − i)",
+  "reference": "(4 + 2*I)/(3 - I)",
+  "result": {
+   "notes": [
+    "i ≠ 3"
+   ],
+   "problem": "(4 + 2i)/(3 − i)",
+   "seconds": 0.008,
+   "answer": "(−2(i + 2))/(i − 3)",
+   "steps": [
+    "Factor the top and the bottom: nothing cancels  |  (2(i + 2))/(−(i − 3))"
+   ]
+  },
+  "expected": "(3 + I)*(4 + 2*I)/10",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 241,
+  "tier": "6 complex",
+  "kind": "val",
+  "input": "(1 + 2i)(3 − 4i) − 2i",
+  "reference": "(1 + 2*I)*(3 - 4*I) - 2*I",
+  "result": {
+   "notes": [],
+   "problem": "(1 + 2i)(3 − 4i) − 2i",
+   "steps": [
+    "Expand brackets and combine like terms  |  −8i² + 3"
+   ],
+   "seconds": 0.008,
+   "answer": "−8i² + 3"
+  },
+  "expected": "-2*I + (1 + 2*I)*(3 - 4*I)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 243,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "(x³ − 1)/(x − 1)",
+  "reference": "x**2 + x + 1",
+  "result": {
+   "steps": [
+    "Factor the top and the bottom  |  ((x − 1)(x² + x + 1))/(x − 1)",
+    "Cancel the common factor x − 1  |  x² + x + 1"
+   ],
+   "notes": [
+    "x ≠ 1"
+   ],
+   "problem": "(x³ − 1)/(x − 1)",
+   "answer": "x² + x + 1",
+   "seconds": 0.008
+  },
+  "expected": "x**2 + x + 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 244,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "(2x³ + 3x² − x + 5) ÷ (x + 2)",
+  "reference": "(2*x**3 + 3*x**2 - x + 5)/(x + 2) | divided",
+  "result": {
+   "notes": [
+    "x ≠ −2"
+   ],
+   "seconds": 0.008,
+   "problem": "(2x³ + 3x² − x + 5) ÷ (x + 2)",
+   "steps": [
+    "Factor the top and the bottom: nothing cancels  |  (2x³ + 3x² − x + 5)/(x + 2)"
+   ],
+   "answer": "(2x³ + 3x² − x + 5)/(x + 2)"
+  },
+  "expected": "(2*x**3 + 3*x**2 - x + 5)/(x + 2)",
+  "outcome": "wrong",
+  "detail": "the leftover fraction isn't proper"
+ },
+ {
+  "line": 245,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "divide x⁴ − 1 by x² + 1",
+  "reference": "x**2 - 1",
+  "result": {
+   "seconds": 0.008,
+   "problem": "divide x⁴ − 1 by x² + 1",
+   "error": "syntax(\"I don\\'t know “divide”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “divide”\")",
+  "expected": "x**2 - 1"
+ },
+ {
+  "line": 246,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "(x³ + 2x − 7) ÷ (x − 2)",
+  "reference": "(x**3 + 2*x - 7)/(x - 2) | divided",
+  "result": {
+   "answer": "(x³ + 2x − 7)/(x − 2)",
+   "problem": "(x³ + 2x − 7) ÷ (x − 2)",
+   "steps": [
+    "Factor the top and the bottom: nothing cancels  |  (x³ + 2x − 7)/(x − 2)"
+   ],
+   "seconds": 0.008,
+   "notes": [
+    "x ≠ 2"
+   ]
+  },
+  "expected": "(x**3 + 2*x - 7)/(x - 2)",
+  "outcome": "wrong",
+  "detail": "the leftover fraction isn't proper"
+ },
+ {
+  "line": 247,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "(6x² + 7x − 3)/(2x + 3)",
+  "reference": "3*x - 1",
+  "result": {
+   "problem": "(6x² + 7x − 3)/(2x + 3)",
+   "notes": [
+    "x ≠ −3/2"
+   ],
+   "answer": "3x − 1",
+   "seconds": 0.009,
+   "steps": [
+    "Factor the top and the bottom  |  ((3x − 1)(2x + 3))/(2x + 3)",
+    "Cancel the common factor 1/2(2x + 3)  |  3x − 1"
+   ]
+  },
+  "expected": "3*x - 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 248,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "factor x⁴ − 16",
+  "reference": "x**4 - 16 | factored",
+  "result": {
+   "problem": "factor x⁴ − 16",
+   "steps": [
+    "Try values of x that make it 0. Each one, r, gives a factor (x − r)  |  (x − 2)(x + 2)(x² + 4)"
+   ],
+   "notes": [
+    "Multiplied out: x⁴ − 16"
+   ],
+   "seconds": 0.008,
+   "answer": "(x − 2)(x + 2)(x² + 4)"
+  },
+  "expected": "x**4 - 16",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 249,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "factor 6x² + x − 2",
+  "reference": "6*x**2 + x - 2 | factored",
+  "result": {
+   "notes": [
+    "Multiplied out: 6x² + x − 2"
+   ],
+   "problem": "factor 6x² + x − 2",
+   "answer": "(2x − 1)(3x + 2)",
+   "seconds": 0.009,
+   "steps": [
+    "Look for two numbers that multiply to a·c = −12 and add to 1: 4 and −3. Split the middle term  |  6x² + 4x − 3x − 2",
+    "Group in pairs and take out what each pair shares  |  2x(3x + 2) − (3x + 2)",
+    "Take out the shared bracket  |  (2x − 1)(3x + 2)"
+   ]
+  },
+  "expected": "6*x**2 + x - 2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 250,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "factor x³ + x² − 4x − 4",
+  "reference": "x**3 + x**2 - 4*x - 4 | factored",
+  "result": {
+   "answer": "(x + 1)(x − 2)(x + 2)",
+   "seconds": 0.01,
+   "problem": "factor x³ + x² − 4x − 4",
+   "steps": [
+    "Try values of x that make it 0. Each one, r, gives a factor (x − r)  |  (x + 1)(x − 2)(x + 2)"
+   ],
+   "notes": [
+    "Multiplied out: x³ + x² − 4x − 4"
+   ]
+  },
+  "expected": "x**3 + x**2 - 4*x - 4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 251,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "factor 2x³ − 16",
+  "reference": "2*x**3 - 16 | factored",
+  "result": {
+   "seconds": 0.01,
+   "answer": "2(x − 2)(x² + 2x + 4)",
+   "notes": [
+    "Multiplied out: 2x³ − 16"
+   ],
+   "steps": [
+    "Take out the common factor 2  |  2(x³ − 8)",
+    "Difference of two cubes: a³ − b³ = (a − b)(a² + ab + b²), with a = x and b = 2  |  2(x³ − 2³)",
+    "Use the pattern  |  2(x − 2)(x² + 2x + 4)"
+   ],
+   "problem": "factor 2x³ − 16"
+  },
+  "expected": "2*x**3 - 16",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 252,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "factor x⁴ − 5x² + 4",
+  "reference": "x**4 - 5*x**2 + 4 | factored",
+  "result": {
+   "problem": "factor x⁴ − 5x² + 4",
+   "notes": [
+    "Multiplied out: x⁴ − 5x² + 4"
+   ],
+   "seconds": 0.01,
+   "steps": [
+    "Try values of x that make it 0. Each one, r, gives a factor (x − r)  |  (x − 1)(x + 1)(x − 2)(x + 2)"
+   ],
+   "answer": "(x − 1)(x + 1)(x − 2)(x + 2)"
+  },
+  "expected": "x**4 - 5*x**2 + 4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 253,
+  "tier": "6 division",
+  "kind": "expr",
+  "input": "factor 12x²y − 18xy²",
+  "reference": "12*x**2*y - 18*x*y**2 | factored",
+  "result": {
+   "steps": [
+    "Take out the common factor 6xy  |  6xy(2x − 3y)"
+   ],
+   "seconds": 0.01,
+   "notes": [
+    "Multiplied out: 12x²y − 18xy²"
+   ],
+   "problem": "factor 12x²y − 18xy²",
+   "answer": "6xy(2x − 3y)"
+  },
+  "expected": "12*x**2*y - 18*x*y**2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 255,
+  "tier": "6 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions 1/(x² − 1)",
+  "reference": "1/(x**2 - 1) | apart",
+  "result": {
+   "problem": "partial fractions 1/(x² − 1)",
+   "seconds": 0.009,
+   "error": "syntax(\"I don\\'t know “partial”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “partial”\")",
+  "expected": "1/(x**2 - 1) | apart"
+ },
+ {
+  "line": 256,
+  "tier": "6 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (3x + 5)/((x + 1)(x + 2))",
+  "reference": "(3*x + 5)/((x + 1)*(x + 2)) | apart",
+  "result": {
+   "problem": "partial fractions (3x + 5)/((x + 1)(x + 2))",
+   "error": "syntax(\"I don\\'t know “partial”\")",
+   "seconds": 0.009
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “partial”\")",
+  "expected": "(3*x + 5)/((x + 1)*(x + 2)) | apart"
+ },
+ {
+  "line": 257,
+  "tier": "6 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (5x − 4)/(x² − x − 2)",
+  "reference": "(5*x - 4)/(x**2 - x - 2) | apart",
+  "result": {
+   "seconds": 0.009,
+   "error": "syntax(\"I don\\'t know “partial”\")",
+   "problem": "partial fractions (5x − 4)/(x² − x − 2)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “partial”\")",
+  "expected": "(5*x - 4)/(x**2 - x - 2) | apart"
+ },
+ {
+  "line": 258,
+  "tier": "6 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (x + 3)/(x² + 2x + 1)",
+  "reference": "(x + 3)/(x**2 + 2*x + 1) | apart",
+  "result": {
+   "error": "syntax(\"I don\\'t know “partial”\")",
+   "problem": "partial fractions (x + 3)/(x² + 2x + 1)",
+   "seconds": 0.009
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “partial”\")",
+  "expected": "(x + 3)/(x**2 + 2*x + 1) | apart"
+ },
+ {
+  "line": 259,
+  "tier": "6 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (2x² + 3)/(x³ + x)",
+  "reference": "(2*x**2 + 3)/(x**3 + x) | apart",
+  "result": {
+   "problem": "partial fractions (2x² + 3)/(x³ + x)",
+   "error": "syntax(\"I don\\'t know “partial”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “partial”\")",
+  "expected": "(2*x**2 + 3)/(x**3 + x) | apart"
+ },
+ {
+  "line": 260,
+  "tier": "6 partial fractions",
+  "kind": "expr",
+  "input": "partial fractions (x² + 2)/(x² − 1)",
+  "reference": "(x**2 + 2)/(x**2 - 1) | apart",
+  "result": {
+   "problem": "partial fractions (x² + 2)/(x² − 1)",
+   "seconds": 0.009,
+   "error": "syntax(\"I don\\'t know “partial”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “partial”\")",
+  "expected": "(x**2 + 2)/(x**2 - 1) | apart"
+ },
+ {
+  "line": 262,
+  "tier": "6 sequences",
+  "kind": "expr",
+  "input": "nth term of 3, 7, 11, 15",
+  "reference": "4*n - 1",
+  "result": {
+   "seconds": 0.008,
+   "problem": "nth term of 3, 7, 11, 15",
+   "error": "syntax(\"Unexpected “,”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "4*n - 1"
+ },
+ {
+  "line": 263,
+  "tier": "6 sequences",
+  "kind": "expr",
+  "input": "nth term of 2, 6, 18, 54",
+  "reference": "2*3**(n - 1)",
+  "result": {
+   "problem": "nth term of 2, 6, 18, 54",
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "2*3**(n - 1)"
+ },
+ {
+  "line": 264,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "20th term of 3, 7, 11, 15",
+  "reference": "79",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "20th term of 3, 7, 11, 15",
+   "seconds": 0.009
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "79"
+ },
+ {
+  "line": 265,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "sum of the first 10 terms of 3, 7, 11, 15",
+  "reference": "summation(4*n - 1, (n, 1, 10))",
+  "result": {
+   "error": "syntax(\"I don\\'t know “first”\")",
+   "seconds": 0.008,
+   "problem": "sum of the first 10 terms of 3, 7, 11, 15"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “first”\")",
+  "expected": "summation(4*n - 1, (n, 1, 10))"
+ },
+ {
+  "line": 266,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "sum of the first 8 terms of 2, 6, 18, 54",
+  "reference": "summation(2*3**(n - 1), (n, 1, 8))",
+  "result": {
+   "error": "syntax(\"I don\\'t know “first”\")",
+   "seconds": 0.008,
+   "problem": "sum of the first 8 terms of 2, 6, 18, 54"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “first”\")",
+  "expected": "summation(2*3**(n - 1), (n, 1, 8))"
+ },
+ {
+  "line": 267,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "sum of 1/2, 1/4, 1/8, ...",
+  "reference": "summation(Rational(1, 2)**n, (n, 1, oo))",
+  "result": {
+   "problem": "sum of 1/2, 1/4, 1/8, ...",
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "summation(Rational(1, 2)**n, (n, 1, oo))"
+ },
+ {
+  "line": 268,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "sum of 2k + 1 for k = 1 to 10",
+  "reference": "summation(2*k + 1, (k, 1, 10))",
+  "result": {
+   "seconds": 0.008,
+   "problem": "sum of 2k + 1 for k = 1 to 10",
+   "error": "syntax(\"Check the problem\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "summation(2*k + 1, (k, 1, 10))"
+ },
+ {
+  "line": 269,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "sum of k² for k = 1 to 5",
+  "reference": "summation(k**2, (k, 1, 5))",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"Check the problem\")",
+   "problem": "sum of k² for k = 1 to 5"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "summation(k**2, (k, 1, 5))"
+ },
+ {
+  "line": 270,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "12th term of arithmetic sequence a₁ = 5, d = 3",
+  "reference": "5 + 11*3",
+  "result": {
+   "error": "syntax(\"I don\\'t know “arithmetic”\")",
+   "problem": "12th term of arithmetic sequence a₁ = 5, d = 3",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “arithmetic”\")",
+  "expected": "5 + 11*3"
+ },
+ {
+  "line": 271,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "6th term of geometric sequence a₁ = 3, r = 2",
+  "reference": "3*2**5",
+  "result": {
+   "seconds": 0.009,
+   "error": "syntax(\"I don\\'t know “geometric”\")",
+   "problem": "6th term of geometric sequence a₁ = 3, r = 2"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “geometric”\")",
+  "expected": "3*2**5"
+ },
+ {
+  "line": 272,
+  "tier": "6 sequences",
+  "kind": "val",
+  "input": "sum of 6, 4, 8/3, ...",
+  "reference": "summation(6*Rational(2, 3)**(n - 1), (n, 1, oo))",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "sum of 6, 4, 8/3, ...",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "summation(6*Rational(2, 3)**(n - 1), (n, 1, oo))"
+ },
+ {
+  "line": 274,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "expand log(x²y/z)",
+  "reference": "log(x**2*y/z, 10) | logexpanded",
+  "result": {
+   "problem": "expand log(x²y/z)",
+   "error": "syntax(\"√, logs and |…| of letters work with one letter at a time\")",
+   "seconds": 0.009
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"√, logs and |…| of letters work with one letter at a time\")",
+  "expected": "log(x**2*y/z, 10) | logexpanded"
+ },
+ {
+  "line": 275,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "expand ln(x³√y)",
+  "reference": "log(x**3*sqrt(y)) | logexpanded",
+  "result": {
+   "error": "syntax(\"√, logs and |…| of letters work with one letter at a time\")",
+   "problem": "expand ln(x³√y)",
+   "seconds": 0.009
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"√, logs and |…| of letters work with one letter at a time\")",
+  "expected": "log(x**3*sqrt(y)) | logexpanded"
+ },
+ {
+  "line": 276,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "expand log₂(8x)",
+  "reference": "log(8*x, 2) | logexpanded",
+  "result": {
+   "seconds": 0.009,
+   "error": "syntax(\"Write it as an equation, like log(x) = 2\")",
+   "problem": "expand log₂(8x)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write it as an equation, like log(x) = 2\")",
+  "expected": "log(8*x, 2) | logexpanded"
+ },
+ {
+  "line": 277,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "condense 2log(x) + log(y) − log(z)",
+  "reference": "log(x**2*y/z, 10) | logcondensed",
+  "result": {
+   "seconds": 0.008,
+   "problem": "condense 2log(x) + log(y) − log(z)",
+   "error": "syntax(\"I don\\'t know “condense”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “condense”\")",
+  "expected": "log(x**2*y/z, 10) | logcondensed"
+ },
+ {
+  "line": 278,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "condense ln(a) − 3ln(b)",
+  "reference": "log(a/b**3) | logcondensed",
+  "result": {
+   "error": "syntax(\"I don\\'t know “condense”\")",
+   "problem": "condense ln(a) − 3ln(b)",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “condense”\")",
+  "expected": "log(a/b**3) | logcondensed"
+ },
+ {
+  "line": 279,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "condense 1/2log(x) + log(y)",
+  "reference": "log(sqrt(x)*y, 10) | logcondensed",
+  "result": {
+   "error": "syntax(\"I don\\'t know “condense”\")",
+   "seconds": 0.008,
+   "problem": "condense 1/2log(x) + log(y)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “condense”\")",
+  "expected": "log(sqrt(x)*y, 10) | logcondensed"
+ },
+ {
+  "line": 280,
+  "tier": "6 log rules",
+  "kind": "val",
+  "input": "log₄(8)",
+  "reference": "log(8, 4)",
+  "result": {
+   "problem": "log₄(8)",
+   "seconds": 0.009,
+   "answer": "3/2",
+   "notes": [
+    "≈ 1.5",
+    "Mixed number: 1 1/2"
+   ],
+   "steps": [
+    "log₄(8) = 3/2, because 4^3/2 = 8  |  3/2"
+   ]
+  },
+  "expected": "log(2)/log(4) + 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 281,
+  "tier": "6 log rules",
+  "kind": "val",
+  "input": "log(1000)",
+  "reference": "3",
+  "result": {
+   "steps": [
+    "log(1000) = 3, because 10³ = 1000  |  3"
+   ],
+   "problem": "log(1000)",
+   "notes": [],
+   "answer": "3",
+   "seconds": 0.009
+  },
+  "expected": "3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 282,
+  "tier": "6 log rules",
+  "kind": "val",
+  "input": "e^(ln 5)",
+  "reference": "5",
+  "result": {
+   "steps": [
+    "ln(5) ≈ 1.609437912  |  e^1.609437912",
+    "Work out the power: 2.718281828^(1.609437912) = 5  |  5"
+   ],
+   "problem": "e^(ln 5)",
+   "seconds": 0.009,
+   "notes": [],
+   "answer": "5"
+  },
+  "expected": "5",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 283,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "x³ · x⁵",
+  "reference": "x**8",
+  "result": {
+   "notes": [],
+   "seconds": 0.008,
+   "steps": [
+    "Combine like terms  |  x⁸"
+   ],
+   "answer": "x⁸",
+   "problem": "x³ · x⁵"
+  },
+  "expected": "x**8",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 284,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "x⁵/x²",
+  "reference": "x**3",
+  "result": {
+   "answer": "x³",
+   "seconds": 0.008,
+   "notes": [
+    "x ≠ 0"
+   ],
+   "steps": [
+    "Cancel the common factor x²  |  x³"
+   ],
+   "problem": "x⁵/x²"
+  },
+  "expected": "x**3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 285,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "(2x²)³",
+  "reference": "8*x**6",
+  "result": {
+   "seconds": 0.008,
+   "notes": [],
+   "answer": "8x⁶",
+   "problem": "(2x²)³",
+   "steps": [
+    "Expand brackets and combine like terms  |  8x⁶"
+   ]
+  },
+  "expected": "8*x**6",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 286,
+  "tier": "6 log rules",
+  "kind": "expr",
+  "input": "(x⁻²y³)⁻¹",
+  "reference": "x**2/y**3",
+  "result": {
+   "answer": "x²/y³",
+   "steps": [
+    "Put it over one bottom and cancel what the top and bottom share  |  x²/y³"
+   ],
+   "seconds": 0.008,
+   "problem": "(x⁻²y³)⁻¹",
+   "notes": []
+  },
+  "expected": "x**2/y**3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 288,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "x² + y² − 4x + 6y − 3 = 0",
+  "reference": "Eq(x**2 + y**2 - 4*x + 6*y - 3, 0)",
+  "result": {
+   "problem": "x² + y² − 4x + 6y − 3 = 0",
+   "error": "syntax(\"To solve for y here, give numbers for the other letters\")",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for y here, give numbers for the other letters\")",
+  "expected": "Eq(x**2 + y**2 - 4*x + 6*y - 3, 0)"
+ },
+ {
+  "line": 289,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "(x − 1)² + (y + 2)² = 9",
+  "reference": "Eq((x - 1)**2 + (y + 2)**2, 9)",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"To solve for y here, give numbers for the other letters\")",
+   "problem": "(x − 1)² + (y + 2)² = 9"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for y here, give numbers for the other letters\")",
+  "expected": "Eq((x - 1)**2 + (y + 2)**2, 9)"
+ },
+ {
+  "line": 290,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "x²/9 + y²/4 = 1",
+  "reference": "Eq(x**2/9 + y**2/4, 1)",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Get the y² term by itself  |  y²/4 = −x²/9 + 1",
+    "Multiply both sides by 4  |  y² = −4x²/9 + 4",
+    "Take the square root of both sides  |  y = ±√(−4x²/9 + 4)"
+   ],
+   "answer": "y = ±√(−4x²/9 + 4)",
+   "problem": "x²/9 + y²/4 = 1",
+   "seconds": 0.008
+  },
+  "expected": "Eq(x**2/9 + y**2/4, 1)",
+  "outcome": "wrong",
+  "detail": "expected a ellipse"
+ },
+ {
+  "line": 291,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "4x² + 9y² − 16x + 18y − 11 = 0",
+  "reference": "Eq(4*x**2 + 9*y**2 - 16*x + 18*y - 11, 0)",
+  "result": {
+   "seconds": 0.008,
+   "problem": "4x² + 9y² − 16x + 18y − 11 = 0",
+   "error": "syntax(\"To solve for y here, give numbers for the other letters\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for y here, give numbers for the other letters\")",
+  "expected": "Eq(4*x**2 + 9*y**2 - 16*x + 18*y - 11, 0)"
+ },
+ {
+  "line": 292,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "x²/16 − y²/9 = 1",
+  "reference": "Eq(x**2/16 - y**2/9, 1)",
+  "result": {
+   "answer": "y = ±√(9x²/16 − 9)",
+   "steps": [
+    "Get the y² term by itself  |  y²/9 = x²/16 − 1",
+    "Multiply both sides by 9  |  y² = 9x²/16 − 9",
+    "Take the square root of both sides  |  y = ±√(9x²/16 − 9)"
+   ],
+   "seconds": 0.008,
+   "problem": "x²/16 − y²/9 = 1",
+   "notes": []
+  },
+  "expected": "Eq(x**2/16 - y**2/9, 1)",
+  "outcome": "wrong",
+  "detail": "expected a hyperbola"
+ },
+ {
+  "line": 293,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "identify the conic y = x² − 4x + 1",
+  "reference": "Eq(y, x**2 - 4*x + 1)",
+  "result": {
+   "problem": "identify the conic y = x² − 4x + 1",
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “identify”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “identify”\")",
+  "expected": "Eq(y, x**2 - 4*x + 1)"
+ },
+ {
+  "line": 294,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "x = y² + 2y",
+  "reference": "Eq(x, y**2 + 2*y)",
+  "result": {
+   "seconds": 0.008,
+   "problem": "x = y² + 2y",
+   "error": "syntax(\"To solve for y here, give numbers for the other letters\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for y here, give numbers for the other letters\")",
+  "expected": "Eq(x, y**2 + 2*y)"
+ },
+ {
+  "line": 295,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "9x² − 4y² − 36 = 0",
+  "reference": "Eq(9*x**2 - 4*y**2 - 36, 0)",
+  "result": {
+   "answer": "y = ±√(9x²/4 − 9)",
+   "notes": [],
+   "steps": [
+    "Get the y² term by itself  |  4y² = 9x² − 36",
+    "Divide both sides by 4  |  y² = 9x²/4 − 9",
+    "Take the square root of both sides  |  y = ±√(9x²/4 − 9)"
+   ],
+   "problem": "9x² − 4y² − 36 = 0",
+   "seconds": 0.008
+  },
+  "expected": "Eq(9*x**2 - 4*y**2 - 36, 0)",
+  "outcome": "wrong",
+  "detail": "expected a hyperbola"
+ },
+ {
+  "line": 296,
+  "tier": "6 conics",
+  "kind": "conic",
+  "input": "center and radius of x² + y² + 8x − 2y + 8 = 0",
+  "reference": "Eq(x**2 + y**2 + 8*x - 2*y + 8, 0)",
+  "result": {
+   "problem": "center and radius of x² + y² + 8x − 2y + 8 = 0",
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “center”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “center”\")",
+  "expected": "Eq(x**2 + y**2 + 8*x - 2*y + 8, 0)"
+ },
+ {
+  "line": 298,
+  "tier": "6 functions",
+  "kind": "expr",
+  "input": "f(x) = 2x + 1, g(x) = x², f(g(x))",
+  "reference": "2*x**2 + 1",
+  "result": {
+   "seconds": 0.008,
+   "answer": "f(g(x)) = 2x² + 1",
+   "notes": [],
+   "steps": [
+    "Put g(x) into f: replace x with x²  |  f(g(x)) = 2x² + 1"
+   ],
+   "problem": "f(x) = 2x + 1, g(x) = x², f(g(x))"
+  },
+  "expected": "2*x**2 + 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 299,
+  "tier": "6 functions",
+  "kind": "expr",
+  "input": "f(x) = √(x + 1), g(x) = x² − 1, g(f(x))",
+  "reference": "x",
+  "result": {
+   "notes": [],
+   "seconds": 0.008,
+   "problem": "f(x) = √(x + 1), g(x) = x² − 1, g(f(x))",
+   "answer": "g(f(x)) = x",
+   "steps": [
+    "Put f(x) into g: replace x with √(x + 1)  |  g(f(x)) = (√(x + 1))² − 1",
+    "Simplify  |  g(f(x)) = x"
+   ]
+  },
+  "expected": "x",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 300,
+  "tier": "6 functions",
+  "kind": "expr",
+  "input": "inverse of f(x) = (2x − 1)/(x + 3)",
+  "reference": "(3*x + 1)/(2 - x)",
+  "result": {
+   "seconds": 0.008,
+   "notes": [],
+   "problem": "inverse of f(x) = (2x − 1)/(x + 3)",
+   "steps": [
+    "Write y for f(x)  |  y = (2x − 1)/(x + 3)",
+    "Swap x and y  |  x = (2y − 1)/(y + 3)",
+    "Multiply both sides by the bottoms to clear the fractions  |  xy + 3x = 2y − 1",
+    "Move the y terms to one side and everything else to the other  |  xy − 2y = −3x − 1",
+    "Take out y  |  (x − 2)y = −3x − 1",
+    "Divide both sides by x − 2  |  y = (−3x − 1)/(x − 2)",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = (−3x − 1)/(x − 2)"
+   ],
+   "answer": "f⁻¹(x) = (−3x − 1)/(x − 2)"
+  },
+  "expected": "(3*x + 1)/(2 - x)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 301,
+  "tier": "6 functions",
+  "kind": "expr",
+  "input": "inverse of f(x) = e^(x − 1)",
+  "reference": "log(x) + 1",
+  "result": {
+   "answer": "f⁻¹(x) = ln(x) + 1",
+   "problem": "inverse of f(x) = e^(x − 1)",
+   "steps": [
+    "Write y for f(x)  |  y = e^(x − 1)",
+    "Swap x and y  |  x = e^(y − 1)",
+    "Take ln of both sides  |  y − 1 = ln(x)",
+    "Add 1 to both sides  |  y = ln(x) + 1",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = ln(x) + 1"
+   ],
+   "seconds": 0.008,
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ]
+  },
+  "expected": "log(x) + 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 302,
+  "tier": "6 functions",
+  "kind": "expr",
+  "input": "inverse of f(x) = log₂(x + 3)",
+  "reference": "2**x - 3",
+  "result": {
+   "seconds": 0.008,
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ],
+   "problem": "inverse of f(x) = log₂(x + 3)",
+   "steps": [
+    "Write y for f(x)  |  y = log₂(x + 3)",
+    "Swap x and y  |  x = log₂(y + 3)",
+    "Rewrite as a power of 2  |  y + 3 = 2^x",
+    "Subtract 3 from both sides  |  y = 2^x − 3",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = 2^x − 3"
+   ],
+   "answer": "f⁻¹(x) = 2^x − 3"
+  },
+  "expected": "2**x - 3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 303,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "domain of √(x − 3)",
+  "reference": "continuous_domain(sqrt(x - 3), x, S.Reals) | x",
+  "result": {
+   "error": "syntax(\"I don\\'t know “domain”\")",
+   "seconds": 0.008,
+   "problem": "domain of √(x − 3)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “domain”\")",
+  "expected": "continuous_domain(sqrt(x - 3), x, S.Reals) | x"
+ },
+ {
+  "line": 304,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "domain of 1/(x² − 4)",
+  "reference": "continuous_domain(1/(x**2 - 4), x, S.Reals) | x",
+  "result": {
+   "error": "syntax(\"I don\\'t know “domain”\")",
+   "problem": "domain of 1/(x² − 4)",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “domain”\")",
+  "expected": "continuous_domain(1/(x**2 - 4), x, S.Reals) | x"
+ },
+ {
+  "line": 305,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "domain of ln(2x + 6)",
+  "reference": "continuous_domain(log(2*x + 6), x, S.Reals) | x",
+  "result": {
+   "problem": "domain of ln(2x + 6)",
+   "error": "syntax(\"I don\\'t know “domain”\")",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “domain”\")",
+  "expected": "continuous_domain(log(2*x + 6), x, S.Reals) | x"
+ },
+ {
+  "line": 306,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "domain of √(9 − x²)",
+  "reference": "continuous_domain(sqrt(9 - x**2), x, S.Reals) | x",
+  "result": {
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “domain”\")",
+   "problem": "domain of √(9 − x²)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “domain”\")",
+  "expected": "continuous_domain(sqrt(9 - x**2), x, S.Reals) | x"
+ },
+ {
+  "line": 307,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "domain of f(x) = √(x + 4)/(x − 1)",
+  "reference": "continuous_domain(sqrt(x + 4)/(x - 1), x, S.Reals) | x",
+  "result": {
+   "seconds": 0.008,
+   "problem": "domain of f(x) = √(x + 4)/(x − 1)",
+   "error": "syntax(\"√ of x isn\\'t supported yet\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"√ of x isn\\'t supported yet\")",
+  "expected": "continuous_domain(sqrt(x + 4)/(x - 1), x, S.Reals) | x"
+ },
+ {
+  "line": 308,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "range of x² − 4x + 1",
+  "reference": "function_range(x**2 - 4*x + 1, x, S.Reals) | y",
+  "result": {
+   "seconds": 0.008,
+   "problem": "range of x² − 4x + 1",
+   "error": "syntax(\"I don\\'t know “range”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “range”\")",
+  "expected": "function_range(x**2 - 4*x + 1, x, S.Reals) | y"
+ },
+ {
+  "line": 309,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "range of √(x − 2) + 1",
+  "reference": "function_range(sqrt(x - 2) + 1, x, Interval(2, oo)) | y",
+  "result": {
+   "problem": "range of √(x − 2) + 1",
+   "seconds": 0.008,
+   "error": "syntax(\"I don\\'t know “range”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “range”\")",
+  "expected": "function_range(sqrt(x - 2) + 1, x, Interval(2, oo)) | y"
+ },
+ {
+  "line": 310,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "range of −2x² + 8x",
+  "reference": "function_range(-2*x**2 + 8*x, x, S.Reals) | y",
+  "result": {
+   "error": "syntax(\"I don\\'t know “range”\")",
+   "problem": "range of −2x² + 8x",
+   "seconds": 0.008
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “range”\")",
+  "expected": "function_range(-2*x**2 + 8*x, x, S.Reals) | y"
+ },
+ {
+  "line": 311,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "range of 2^x + 3",
+  "reference": "function_range(2**x + 3, x, S.Reals) | y",
+  "result": {
+   "error": "syntax(\"I don\\'t know “range”\")",
+   "seconds": 0.008,
+   "problem": "range of 2^x + 3"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “range”\")",
+  "expected": "function_range(2**x + 3, x, S.Reals) | y"
+ },
+ {
+  "line": 312,
+  "tier": "6 functions",
+  "kind": "set",
+  "input": "range of 1/x",
+  "reference": "Union(Interval.open(-oo, 0), Interval.open(0, oo)) | y",
+  "result": {
+   "seconds": 0.009,
+   "error": "syntax(\"I don\\'t know “range”\")",
+   "problem": "range of 1/x"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “range”\")",
+  "expected": "Union(Interval.open(-oo, 0), Interval.open(0, oo)) | y"
+ }
+]

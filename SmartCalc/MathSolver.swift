@@ -814,10 +814,13 @@ enum MathSolver {
         return rootsSolution(problem: problem, steps: steps, variable: v, roots: [low, high])
     }
 
-    private static func rootsSolution(problem: MathRow, steps: StepList, variable v: String, roots: [Num]) -> MathSolution {
+    private static func rootsSolution(problem: MathRow, steps: StepList, variable v: String, roots: [Num],
+                                      radicals: [Radical] = []) -> MathSolution {
+        let radicalValues = radicals.flatMap { [$0.low, $0.high] }
         var unique: [Num] = []
         for root in roots.sorted(by: { $0.double < $1.double })
-        where !unique.contains(where: { abs($0.double - root.double) < 1e-12 }) {
+        where !unique.contains(where: { abs($0.double - root.double) < 1e-12 })
+            && !radicalValues.contains(where: { abs($0 - root.double) < 1e-9 * max(1, abs($0)) }) {
             unique.append(root)
         }
         var answer = MathRow()
@@ -825,12 +828,19 @@ enum MathSolver {
             if index > 0 { answer = answer + MathRow.text(" or ") }
             answer = answer + MathExpr.equationRow(.variable(v), .number(root))
         }
-        let approximations = unique.compactMap { root -> String? in
+        for r in radicals {
+            if !answer.items.isEmpty { answer = answer + MathRow.text(" or ") }
+            answer = answer + MathRow.text("\(v) = ") + radicalRow(r)
+        }
+        var approximations = unique.compactMap { root -> String? in
             guard root.isExactNonInteger else { return nil }
             return "\(v) ≈ \(NumberFormat.approximate(root.double))"
         }
+        approximations += radicals.map {
+            "\(v) ≈ \(NumberFormat.approximate($0.low)) or \(v) ≈ \(NumberFormat.approximate($0.high))"
+        }
         return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
-                            notes: approximations, value: unique.first?.double, number: unique.first)
+                            notes: approximations, value: unique.first?.double ?? radicals.first?.low, number: unique.first)
     }
 
     private static func noSolution(_ text: String, problem: MathRow, steps: StepList) -> MathSolution {
@@ -954,18 +964,86 @@ extension MathSolver {
             p = p.negated
             steps.add("Multiply both sides by −1", MathExpr.equationRow(p.expression(v), zero))
         }
-        let roots = findRoots(p, variable: v, steps: &steps)
+        var radicals: [Radical] = []
+        let roots = findRoots(p, variable: v, steps: &steps, radicals: &radicals)
         guard !roots.isEmpty else {
             steps.add("No real number makes it 0", MathRow.text("No real solution"))
             return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text("No real solution"),
                                 answerText: "No real solution")
         }
-        return rootsSolution(problem: problem, steps: steps, variable: v, roots: roots)
+        return rootsSolution(problem: problem, steps: steps, variable: v, roots: roots, radicals: radicals)
+    }
+
+    private static func findRoots(_ p: Poly, variable v: String, steps: inout StepList) -> [Num] {
+        var radicals: [Radical] = []
+        return findRoots(p, variable: v, steps: &steps, radicals: &radicals)
+    }
+
+    /// ax² + bx + c with fraction coefficients as whole numbers in simplest radical form, when b² − 4ac isn't a square.
+    private static func integerRadical(_ q: Poly) -> Radical? {
+        guard q.degree == 2, var w = wholeNumbers([q.c[0], q.c[1], q.c[2]]) else { return nil }
+        if w[2] < 0 { w = w.map { -$0 } }
+        return radicalRoots(a: w[2], b: w[1], c: w[0])
+    }
+
+    /// ±√u in simplest radical form: √(2/3) = √6/3. Nil when u is a perfect square or not positive.
+    private static func squareRootRadical(_ u: Rational) -> Radical? {
+        guard u.numerator > 0, let n = Rational.checkedMultiply(u.numerator, u.denominator),
+              let root = simplifiedRoot(n), root.inside > 1 else { return nil }
+        let g = Rational.gcd(root.outside, u.denominator)
+        return Radical(whole: 0, coefficient: root.outside / g, radicand: root.inside, denominator: u.denominator / g,
+                       discriminant: n, outside: root.outside, divisor: 1)
+    }
+
+    /// x⁴ + bx² + c = 0: a quadratic in u = x². Nil when the u answers aren't fractions (then it's solved numerically).
+    private static func biquadraticRoots(_ p: Poly, variable v: String, steps: inout StepList,
+                                         radicals: inout [Radical]) -> [Num]? {
+        guard p.degree == 4, p.c[1].isZero, p.c[3].isZero else { return nil }
+        let a = p.c[4], b = p.c[2], c = p.c[0]
+        let d = b.times(b).minus(Num.integer(4).times(a).times(c))
+        let u = MathExpr.variable("u")
+        let zero = MathExpr.number(.zero)
+        let inU = Poly(c, b, a)
+        steps.add("Only even powers of \(v): let u = \(v)², so it's a quadratic in u", MathExpr.equationRow(inU.expression("u"), zero))
+        if d.isNegative {
+            steps.add("The quadratic in u has no real answers, so neither does \(v)", MathRow.text("No real solution"))
+            return []
+        }
+        guard let rootOfD = try? d.squareRoot(), case .exact = rootOfD,
+              let twoA = Optional(Num.integer(2).times(a)),
+              let u1 = try? b.negated.minus(rootOfD).divided(by: twoA),
+              let u2 = try? b.negated.plus(rootOfD).divided(by: twoA) else { return nil }
+        let values = u1 == u2 ? [u1] : [u1, u2]
+        steps.add("Solve for u", values.map { MathExpr.equationRow(u, .number($0)) }.reduce(MathRow()) { row, next in
+            row.items.isEmpty ? next : row + MathRow.text(" or ") + next })
+        var roots: [Num] = []
+        for value in values {
+            guard let r = value.rational else { return nil }
+            let square = MathExpr.power(.variable(v), .number(.integer(2)))
+            if r.isNegative {
+                steps.add("\(v)² can't be negative, so \(v)² = \(value.plainText) gives nothing", MathExpr.equationRow(square, .number(value)))
+            } else if r.numerator == 0 {
+                roots.append(.zero)
+                steps.add("\(v)² = 0 gives \(v) = 0", MathExpr.equationRow(.variable(v), zero))
+            } else if let exact = r.squareRoot {
+                roots += [.exact(exact.negated), .exact(exact)]
+                steps.add("Take the square root of \(v)² = \(value.plainText)",
+                          MathRow.text("\(v) = ±") + MathExpr.number(.exact(exact)).row)
+            } else if let radical = squareRootRadical(r) {
+                radicals.append(radical)
+                roots += [.approx(radical.low), .approx(radical.high)]
+                steps.add("Take the square root of \(v)² = \(value.plainText)", MathRow.text("\(v) = ") + radicalRow(radical))
+            } else {
+                return nil
+            }
+        }
+        return roots
     }
 
     /// The real roots of p, exact where possible: factor out x, then try fraction roots
     /// (the rational root test), then the quadratic formula, then narrow in numerically.
-    private static func findRoots(_ p: Poly, variable v: String, steps: inout StepList) -> [Num] {
+    /// Roots like ±√2 also go in `radicals`, so the answer can show them exactly.
+    private static func findRoots(_ p: Poly, variable v: String, steps: inout StepList, radicals: inout [Radical]) -> [Num] {
         let zero = MathExpr.number(.zero)
         let unknown = MathExpr.variable(v)
         var roots: [Num] = []
@@ -1022,8 +1100,17 @@ extension MathSolver {
                 roots.append(contentsOf: found)
                 steps.add("Solve the \(v)² part with the quadratic formula",
                           MathExpr.equationRow(unknown, .fraction(.plusMinus(.number(b.negated), .root(.number(discriminant))), .number(twoA))))
+                if case .approx = rootOfD, let radical = integerRadical(rest) {
+                    radicals.append(radical)
+                    let simplest = MathRow.text("\(v) = ") + radicalRow(radical)
+                    if steps.steps.last?.math != simplest { steps.add("Simplify", simplest) }
+                }
             }
         default:
+            if let found = biquadraticRoots(rest, variable: v, steps: &steps, radicals: &radicals) {
+                roots.append(contentsOf: found)
+                break
+            }
             let numeric = numericRoots(rest).map { Num.approx($0) }
             roots.append(contentsOf: numeric)
             steps.add("No whole-number or fraction answers are left, so narrow in on the rest numerically",
@@ -2572,6 +2659,9 @@ extension MathSolver {
             }
         })
         if kinds == ["log"], let solved = try logEquation(left, right, variable: v, problem: problem) { return solved }
+        if kinds == ["power"], let solved = try exponentialSubstitution(left, right, parts: parts, variable: v, problem: problem) {
+            return solved
+        }
         if kinds == ["power"], let solved = try exponentialEquation(left, right, variable: v, problem: problem) { return solved }
         if kinds == ["root"], let solved = try radicalEquation(left, right, variable: v, problem: problem) { return solved }
         if kinds == ["abs"], let solved = try absoluteBothSides(left, right, variable: v, problem: problem) { return solved }
@@ -2606,21 +2696,78 @@ extension MathSolver {
             equations += try undo(part, equals: k, variable: v, steps: &steps)
         }
         var candidates: [Num] = []
+        var exact: [(Double, MathExpr)] = []
         var lastSub: MathSolution? = nil
         for (index, equation) in equations.enumerated() {
-            let sub = try solveEquation(equation.0, equation.1)
-            lastSub = sub
             if equations.count > 1 {
                 steps.add(index == 0 ? "First equation" : index == 1 ? "Second equation" : "Next equation",
                           MathExpr.equationRow(equation.0, equation.1))
             }
+            // 2x = ln(7) → x = ln(7)/2, keeping the exact form.
+            if let solved = linearExact(equation.0, equation.1, variable: v) {
+                let row = MathExpr.equationRow(.variable(v), solved.expr)
+                if row != MathExpr.equationRow(equation.0, equation.1) { steps.add("Solve for \(v)", row) }
+                steps.add("Work it out", MathRow.text("\(v) ≈ ") + MathExpr.number(.approx(solved.value.double)).row)
+                candidates.append(solved.value)
+                exact.append((solved.value.double, solved.expr))
+                lastSub = nil
+                continue
+            }
+            var right = equation.1
+            if right.variables.isEmpty, let value = try? evaluate(right), value.rational == nil { right = .number(value) }
+            let sub = try solveEquation(equation.0, right)
+            lastSub = sub
             for step in sub.steps where !step.explanation.hasPrefix("Check") {
                 steps.add(step.explanation, step.math)
             }
             candidates += rootValues(sub, variable: v) ?? []
+            exact += exactForms(sub, variable: v)
         }
         return finishSpecial(original: original, variable: v, problem: problem, steps: steps, candidates: candidates,
-                             whole: equations.count == 1 ? lastSub : nil)
+                             whole: equations.count == 1 ? lastSub : nil, exact: exact)
+    }
+
+    /// ax + b = (a number like ln 7 or e³) → x = (ln 7 − b)/a, written exactly.
+    private static func linearExact(_ left: MathExpr, _ right: MathExpr, variable v: String) -> (expr: MathExpr, value: Num)? {
+        guard right.variables.isEmpty, let k = try? evaluate(right), k.rational == nil,
+              let p = try? polynomial(left, variable: v), p.degree == 1,
+              let a = p.c[1].rational, let b = p.c[0].rational else { return nil }
+        var e = right
+        if b.numerator != 0 {
+            e = b.isNegative ? .add(right, .number(.exact(b.negated))) : .subtract(right, .number(.exact(b)))
+        }
+        if a != Rational(1) {
+            if a == Rational(-1) {
+                e = .negate(groupIfNeeded(e))
+            } else if let flip = a.reciprocal, flip.isInteger {
+                e = .multiply(.number(.exact(flip)), groupIfNeeded(e), implicit: true)
+            } else {
+                e = .fraction(e, .number(.exact(a)))
+            }
+        }
+        guard let value = try? evaluate(e) else { return nil }
+        return (e, value)
+    }
+
+    /// The exact values in an answer like "x = ±√7" or "x = (3 ± √17)/2", for keeping them exact later.
+    private static func exactForms(_ solution: MathSolution, variable v: String) -> [(Double, MathExpr)] {
+        var found: [(Double, MathExpr)] = []
+        for part in solution.answerText.components(separatedBy: " or ") {
+            let piece = part.trimmingCharacters(in: .whitespaces)
+            guard piece.hasPrefix("\(v) = ") else { continue }
+            let valueText = String(piece.dropFirst(v.count + 3))
+            guard !valueText.contains("."), !valueText.contains("≈") else { continue }
+            let options = valueText.contains("±")
+                ? [valueText.replacingOccurrences(of: "±", with: "−"), valueText.replacingOccurrences(of: "±", with: "+")]
+                : [valueText]
+            for option in options {
+                var text = option.trimmingCharacters(in: .whitespaces)
+                if text.hasPrefix("+") { text.removeFirst() }
+                guard let e = try? MathParser.parse(text), let value = try? evaluate(e) else { continue }
+                found.append((value.double, e))
+            }
+        }
+        return found
     }
 
     /// Undoes |…|, log, ln, b^… or √ so the inside equals a number. Adds the step that does it.
@@ -2650,6 +2797,8 @@ extension MathSolver {
                 ? "Rewrite as a power of e: ln(a) = c means a = eᶜ"
                 : "Rewrite as a power of \(base.plainText): log(a) = c means a = \(base.plainText)ᶜ"
             steps.add(explanation, MathExpr.equationRow(inside, .power(baseExpr, .number(k))))
+            // e³ stays e³ rather than 20.08553692.
+            guard value.rational != nil else { return [(inside, .power(baseExpr, .number(k)))] }
             if MathExpr.number(value).row != MathExpr.power(baseExpr, .number(k)).row {
                 steps.add("Work out the power", MathExpr.equationRow(inside, .number(value)))
             }
@@ -2692,10 +2841,8 @@ extension MathSolver {
                 logged = .fraction(.function("ln", .number(k)), .function("ln", baseExpr))
                 explanation = "Take ln of both sides and divide by ln(\(b.plainText))"
             }
-            let value = Num.approx(log(k.double) / log(b.double))
             steps.add(explanation, MathExpr.equationRow(exponent, logged))
-            steps.add("Work it out", exponent.row + MathRow.text(" ≈ ") + MathExpr.number(value).row)
-            return [(exponent, .number(value))]
+            return [(exponent, logged)]
         case .function(let name, let inside) where MathExpr.rootIndex(name) != nil:
             let n = MathExpr.rootIndex(name) ?? 3
             if n % 2 == 0 && k.isNegative {
@@ -2721,7 +2868,7 @@ extension MathSolver {
     /// Keeps the answers that work in the original equation and says which ones don't.
     private static func finishSpecial(original: (MathExpr, MathExpr), variable v: String, problem: MathRow,
                                       steps: StepList, candidates: [Num], excluded: [Num] = [],
-                                      whole: MathSolution? = nil) -> MathSolution {
+                                      whole: MathSolution? = nil, exact: [(Double, MathExpr)] = []) -> MathSolution {
         var steps = steps
         var good: [Num] = []
         var seen: [Num] = []
@@ -2746,7 +2893,25 @@ extension MathSolver {
             return MathSolution(problem: problem, steps: steps.steps, answer: whole.answer, answerText: whole.answerText,
                                 notes: whole.notes, value: whole.value, number: whole.number)
         }
-        // Rounded answers say ≈: ln(x) = 2 → x ≈ 7.389056099.
+        // Answers with an exact form keep it: x = ln(7)/2, x = ±√7, with the decimals as notes.
+        if good.contains(where: { $0.rational == nil }) {
+            let sorted = good.sorted { $0.double < $1.double }
+            let forms = sorted.map { root -> MathExpr? in
+                if root.rational != nil { return .number(root) }
+                return exact.first(where: { abs($0.0 - root.double) <= 1e-9 * max(1, abs(root.double)) })?.1
+            }
+            if forms.allSatisfy({ $0 != nil }) {
+                var answer = MathRow()
+                for form in forms.compactMap({ $0 }) {
+                    if !answer.items.isEmpty { answer = answer + MathRow.text(" or ") }
+                    answer = answer + MathExpr.equationRow(.variable(v), form)
+                }
+                let notes = sorted.filter { $0.rational == nil }.map { "\(v) ≈ \(NumberFormat.approximate($0.double))" }
+                return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                                    notes: notes, value: sorted[0].double)
+            }
+        }
+        // Rounded answers say ≈: x + ln(x) = 3 → x ≈ 2.2079.
         if good.contains(where: { $0.rational == nil }) {
             let sorted = good.sorted { $0.double < $1.double }
             let text = sorted.map { "\(v) \($0.rational == nil ? "≈" : "=") \($0.plainText)" }.joined(separator: " or ")
@@ -2917,8 +3082,86 @@ extension MathSolver {
         let c = rp.c[0].double * lnR - lp.c[0].double * lnL
         guard abs(a) > 1e-12 else { return noSolution("No solution", problem: problem, steps: steps) }
         let x = Num.approx(c / a)
+        // Exactly: x = (q·ln R − p·ln L)/(m·ln L − n·ln R), like ln(3)/(ln(3) − ln(2)).
+        var top: [(Num, MathExpr)] = [(rp.c[0], r.baseExpr), (lp.c[0].negated, l.baseExpr)].filter { !$0.0.isZero }
+        var bottom: [(Num, MathExpr)] = [(lp.c[1], l.baseExpr), (rp.c[1].negated, r.baseExpr)].filter { !$0.0.isZero }
+        if !top.isEmpty, top.allSatisfy({ $0.0.isNegative }) {
+            top = top.map { ($0.0.negated, $0.1) }
+            bottom = bottom.map { ($0.0.negated, $0.1) }
+        }
+        if let b = lnCombination(bottom) {
+            let exactX: MathExpr = top.isEmpty ? .number(.zero) : .fraction(lnCombination(top) ?? .number(.zero), b)
+            steps.add("Solve for \(v)", MathExpr.equationRow(.variable(v), exactX))
+            steps.add("Work it out", MathRow.text("\(v) ≈ ") + MathExpr.number(x).row)
+            return finishSpecial(original: (left, right), variable: v, problem: problem, steps: steps, candidates: [x],
+                                 exact: [(x.double, exactX)])
+        }
         steps.add("Solve for \(v)", MathRow.text("\(v) ≈ ") + MathExpr.number(x).row)
         return finishSpecial(original: (left, right), variable: v, problem: problem, steps: steps, candidates: [x])
+    }
+
+    /// k₁·ln(a) + k₂·ln(b), positive terms first; ln(e) is 1.
+    private static func lnCombination(_ pairs: [(Num, MathExpr)]) -> MathExpr? {
+        var result: MathExpr? = nil
+        for (k, base) in pairs.filter({ !$0.0.isNegative }) + pairs.filter({ $0.0.isNegative }) {
+            let size = k.isNegative ? k.negated : k
+            let term: MathExpr = base == .constant("e") ? .number(size)
+                : size.isOne ? .function("ln", base) : .multiply(.number(size), .function("ln", base), implicit: true)
+            if let sum = result {
+                result = k.isNegative ? .subtract(sum, term) : .add(sum, term)
+            } else {
+                result = k.isNegative ? .negate(term) : term
+            }
+        }
+        return result
+    }
+
+    /// e^(2x) − 3eˣ + 2 = 0, 4ˣ − 2^(x + 1) − 8 = 0: every power is a power of u = bˣ, so solve for u, then undo it.
+    private static func exponentialSubstitution(_ left: MathExpr, _ right: MathExpr, parts: [MathExpr], variable v: String,
+                                                problem: MathRow) throws -> MathSolution? {
+        var distinct: [MathExpr] = []
+        for part in parts where !distinct.contains(part) { distinct.append(part) }
+        guard distinct.count > 1 else { return nil }
+        var commonBase: MathExpr? = nil
+        var replacements: [(MathExpr, MathExpr)] = []
+        let u = standIn(avoiding: left.variables.union(right.variables))
+        for part in distinct {
+            guard case .power(let baseExpr, let exponent) = part, baseExpr.variables.isEmpty,
+                  let p = try? polynomial(exponent, variable: v), p.degree == 1,
+                  let slope = p.c[1].rational, slope.isInteger, slope.numerator > 0,
+                  let shift = p.c[0].rational, shift.isInteger else { return nil }
+            var root: MathExpr
+            var power = 1
+            if stripped(baseExpr) == .constant("e") {
+                guard shift.numerator == 0 else { return nil }
+                root = .constant("e")
+            } else {
+                guard let b = (try? evaluate(baseExpr))?.integer, b > 1 else { return nil }
+                let pp = perfectPowerBase(b)
+                root = .number(.integer(pp.base))
+                power = pp.power
+            }
+            // 4ˣ and 2ˣ share the base 2 (4 is 2²); 3ˣ and 2ˣ don't share one.
+            if let common = commonBase, common != root { return nil }
+            commonBase = root
+            guard let n = Rational.checkedMultiply(power, slope.numerator), n <= 12,
+                  let shiftPower = Rational.checkedMultiply(power, shift.numerator) else { return nil }
+            var replacement: MathExpr = n == 1 ? .variable(u) : .power(.variable(u), .number(.integer(n)))
+            if shiftPower != 0, case .number(let rb) = root, let factor = rb.rational?.power(shiftPower) {
+                replacement = .multiply(.number(.exact(factor)), replacement, implicit: true)
+            }
+            replacements.append((part, replacement))
+        }
+        guard let base = commonBase else { return nil }
+        var newLeft = left
+        var newRight = right
+        for (part, replacement) in replacements {
+            newLeft = replacing(newLeft, part: part, with: replacement)
+            newRight = replacing(newRight, part: part, with: replacement)
+        }
+        guard !newLeft.variables.contains(v), !newRight.variables.contains(v) else { return nil }
+        return try isolateAndUndo(.power(base, .variable(v)), letter: u, newLeft, newRight, variable: v, problem: problem,
+                                  original: (left, right))
     }
 
     /// √(2x + 1) = x − 1: get the root by itself, square both sides, solve, and check
@@ -2942,6 +3185,26 @@ extension MathSolver {
             newLeft = roots[0].inside
             newRight = roots[1].inside
             steps.add("Square both sides", MathExpr.equationRow(newLeft, newRight))
+        } else if roots.count == 2, rest.degree == 0 {
+            // k₁√A + k₂√B + c = 0 → k₁√A = −k₂√B − c → k₁²A = k₂²B + 2k₂c√B + c²: one square root is left.
+            let (k1, a) = roots[0]
+            let (k2, b) = roots[1]
+            let c = rest.c[0]
+            let pa = try polynomial(a, variable: v), pb = try polynomial(b, variable: v)
+            let moved = MathExpr.equationRow(.multiply(.number(k1), .root(a), implicit: true),
+                                             plusNumber(.multiply(.number(k2.negated), .root(b), implicit: true), c.negated))
+            steps.add("Get one square root by itself", moved)
+            let leftPoly = pa.scaled(by: k1.times(k1)).minus(pb.scaled(by: k2.times(k2))).minus(Poly(c.times(c)))
+            let factor = Num.integer(2).times(k2).times(c)
+            newLeft = leftPoly.expression(v)
+            newRight = .multiply(.number(factor), .root(b), implicit: true)
+            steps.add("Square both sides and tidy up: one square root is left", MathExpr.equationRow(newLeft, newRight))
+            if factor.isZero { return nil }
+            guard let inner = try radicalEquation(newLeft, newRight, variable: v, problem: MathExpr.equationRow(newLeft, newRight))
+            else { return nil }
+            for step in inner.steps where !step.explanation.hasPrefix("Check") { steps.add(step.explanation, step.math) }
+            return finishSpecial(original: (left, right), variable: v, problem: problem, steps: steps,
+                                 candidates: rootValues(inner, variable: v) ?? [], whole: inner, exact: exactForms(inner, variable: v))
         } else if roots.count == 1 {
             let root = roots[0]
             let other = try rest.negated.scaled(by: Num.one.divided(by: root.k))
