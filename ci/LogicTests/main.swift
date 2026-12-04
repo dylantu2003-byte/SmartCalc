@@ -978,6 +978,18 @@ for problem in ["343^(−4/3)", "(9n⁴)^(1/2)", "(64n¹²)^(−1/6)", "36^(3/2)
     }
 }
 
+// MARK: Probe practice
+for problem in ["f(x) = x^(2/3) + 1, g(x) = 8x³, f(g(x))", "inverse of f(x) = x^(2/3) + 1", "9^(3/2)", "27^(2/3) + 1"] {
+    do {
+        let worked = try MathSolver.solve(problem)
+        print("PROBE == \(problem)")
+        for step in worked.steps { print("PROBE    \(step.explanation)   |   \(step.math.plainText)") }
+        print("PROBE    ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } catch {
+        print("PROBE == \(problem)   ERROR \(error)")
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
