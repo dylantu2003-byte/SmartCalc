@@ -606,7 +606,13 @@ enum MathSolver {
         let names = left.variables.union(right.variables)
         if names.count > 1 {
             // A formula: 2x + 3y = 6, y = mx + b for x, A = πr² for r.
-            return try literalEquation(left, right, target: target)
+            do {
+                return try literalEquation(left, right, target: target)
+            } catch {
+                // a = p(1 + r)ⁿ for n: the letter is in one place, so undo what's around it.
+                if let t = target, let undone = literalByUndoing(left, right, target: t) { return undone }
+                throw error
+            }
         }
         let problem = MathExpr.equationRow(left, right)
         guard let v = names.first else {
@@ -1631,6 +1637,9 @@ extension MathSolver {
         guard names.count <= 1 else { throw CalcError.syntax("Use just one letter, like x") }
         let v = names.first ?? "x"
         let problem = left.row + MathRow.text(" \(relation.rawValue) ") + right.row
+        if hasLetterBelow(left, variable: v) || hasLetterBelow(right, variable: v) {
+            return try rationalInequality(left, right, relation: relation, variable: v, problem: problem)
+        }
         let leftPoly = try polynomial(left, variable: v)
         let rightPoly = try polynomial(right, variable: v)
         var steps = StepList()
@@ -1772,6 +1781,109 @@ extension MathSolver {
             start = nil
         }
         return finish(answers.isEmpty ? "No solution" : answers.joined(separator: " or "))
+    }
+
+    /// (x − 1)/(x + 2) ≤ 0: one fraction on one side, then a sign chart. Where the bottom is 0 is never allowed.
+    private static func rationalInequality(_ left: MathExpr, _ right: MathExpr, relation: Relation, variable v: String,
+                                           problem: MathRow) throws -> MathSolution {
+        var steps = StepList()
+        let f = try polyFraction(.subtract(left, right), variable: v)
+        let top = f.top
+        let bottom = f.bottom
+        let combined = MathExpr.fraction(top.expression(v), bottom.expression(v))
+        steps.add("Move everything to one side and write it as one fraction",
+                  combined.row + MathRow.text(" \(relation.rawValue) 0"))
+        var topSteps = StepList()
+        var bottomSteps = StepList()
+        let zeros = top.degree >= 1 ? findRoots(top, variable: v, steps: &topSteps) : []
+        let poles = bottom.degree >= 1 ? findRoots(bottom, variable: v, steps: &bottomSteps) : []
+        func list(_ values: [Num]) -> String {
+            values.sorted { $0.double < $1.double }.map { "\(v) = \($0.plainText)" }.joined(separator: ", ")
+        }
+        if !zeros.isEmpty { steps.add("The top is 0 at \(list(zeros))", MathExpr.equationRow(top.expression(v), .number(.zero))) }
+        if !poles.isEmpty {
+            steps.add("The bottom is 0 at \(list(poles)), which is never allowed",
+                      MathExpr.equationRow(bottom.expression(v), .number(.zero)))
+        }
+        var points: [(value: Num, pole: Bool)] = []
+        for (value, pole) in poles.map({ ($0, true) }) + zeros.map({ ($0, false) })
+        where !points.contains(where: { abs($0.value.double - value.double) < 1e-9 }) {
+            points.append((value, pole))
+        }
+        points.sort { $0.value.double < $1.value.double }
+        func sign(_ x: Double) -> Double? {
+            let b = bottom.value(at: .approx(x)).double
+            guard abs(b) > 1e-12 else { return nil }
+            return top.value(at: .approx(x)).double / b
+        }
+        var pieces: [(ok: Bool, isRoot: Bool, index: Int)] = []
+        var summary: [String] = []
+        for i in 0...points.count {
+            let low = i == 0 ? nil : points[i - 1].value.double
+            let high = i == points.count ? nil : points[i].value.double
+            let test: Double
+            switch (low, high) {
+            case (nil, nil): test = 0
+            case (nil, let h?): test = h - 1
+            case (let l?, nil): test = l + 1
+            case (let l?, let h?): test = (l + h) / 2
+            }
+            let ok = sign(test).map { relation.holds($0) } ?? false
+            pieces.append((ok, false, i))
+            summary.append("\(v) = \(NumberFormat.approximate(test)) gives \(ok ? "yes" : "no")")
+            if i < points.count { pieces.append((!points[i].pole && relation.includesEqual, true, i)) }
+        }
+        steps.add("Test a number in each section: " + summary.joined(separator: "; "),
+                  combined.row + MathRow.text(" \(relation.rawValue) 0"))
+        let text = joinedSections(pieces, points.map(\.value), variable: v)
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(text), answerText: text,
+                            notes: intervalNotes(text, variable: v))
+    }
+
+    /// Joins the sections that work into ranges: x < −2 or 1 ≤ x < 3.
+    private static func joinedSections(_ pieces: [(ok: Bool, isRoot: Bool, index: Int)], _ points: [Num], variable v: String) -> String {
+        var answers: [String] = []
+        var start: Int? = nil
+        for (position, piece) in pieces.enumerated() {
+            if piece.ok && start == nil { start = position }
+            let endsHere = piece.ok && (position == pieces.count - 1 || !pieces[position + 1].ok)
+            guard endsHere, let first = start else { continue }
+            let firstPiece = pieces[first]
+            var lowText: String? = nil
+            var lowInclusive = false
+            if firstPiece.isRoot {
+                lowText = points[firstPiece.index].plainText
+                lowInclusive = true
+            } else if firstPiece.index > 0 {
+                lowText = points[firstPiece.index - 1].plainText
+            }
+            var highText: String? = nil
+            var highInclusive = false
+            if piece.isRoot {
+                highText = points[piece.index].plainText
+                highInclusive = true
+            } else if piece.index < points.count {
+                highText = points[piece.index].plainText
+            }
+            switch (lowText, highText) {
+            case (nil, nil):
+                answers.append("Every number works")
+            case (nil, let h?):
+                answers.append("\(v) \(highInclusive ? "≤" : "<") \(h)")
+            case (let l?, nil):
+                answers.append("\(v) \(lowInclusive ? "≥" : ">") \(l)")
+            case (let l?, let h?):
+                answers.append(l == h && first == position ? "\(v) = \(l)"
+                               : "\(l) \(lowInclusive ? "≤" : "<") \(v) \(highInclusive ? "≤" : "<") \(h)")
+            }
+            start = nil
+        }
+        // Every number except where the bottom is 0: x < 2 or x > 2 reads better as x ≠ 2.
+        if answers.count >= 2, pieces.allSatisfy({ $0.ok || $0.isRoot }) {
+            let missing = pieces.filter { !$0.ok }.map { points[$0.index].plainText }
+            return missing.map { "\(v) ≠ \($0)" }.joined(separator: " and ")
+        }
+        return answers.isEmpty ? "No solution" : answers.joined(separator: " or ")
     }
 
     // MARK: Trig equations (degrees)
@@ -2665,6 +2777,7 @@ extension MathSolver {
         if kinds == ["power"], let solved = try exponentialEquation(left, right, variable: v, problem: problem) { return solved }
         if kinds == ["root"], let solved = try radicalEquation(left, right, variable: v, problem: problem) { return solved }
         if kinds == ["abs"], let solved = try absoluteBothSides(left, right, variable: v, problem: problem) { return solved }
+        if kinds == ["abs"], let solved = try absoluteCases(left, right, parts: parts, variable: v, problem: problem) { return solved }
         if kinds.contains("sin") || kinds.contains("cos") || kinds.contains("tan") {
             throw CalcError.syntax("Use sin, cos or tan of just a letter, like sin(x) = 0.5")
         }
@@ -2925,6 +3038,35 @@ extension MathSolver {
         guard let a = try? evaluate(equation.0, x: x), let b = try? evaluate(equation.1, x: x) else { return false }
         let scale = max(1, abs(a.double), abs(b.double))
         return abs(a.double - b.double) <= 1e-7 * scale
+    }
+
+    /// |x| = 2x − 3: when the inside is 0 or more, |x| is x; when it's negative, |x| is −x. Solve both, then check.
+    private static func absoluteCases(_ left: MathExpr, _ right: MathExpr, parts: [MathExpr], variable v: String,
+                                      problem: MathRow) throws -> MathSolution? {
+        guard let first = parts.first, parts.allSatisfy({ $0 == first }), case .function("abs", let inside) = first
+        else { return nil }
+        var steps = StepList()
+        var candidates: [Num] = []
+        var exact: [(Double, MathExpr)] = []
+        let cases: [(String, MathExpr)] = [
+            ("If \(inside.row.plainText) ≥ 0, \(first.row.plainText) is \(inside.row.plainText)", groupIfNeeded(inside)),
+            ("If \(inside.row.plainText) < 0, \(first.row.plainText) is −(\(inside.row.plainText))", .negate(.group(inside))),
+        ]
+        for (explanation, replacement) in cases {
+            let l = replacing(left, part: first, with: replacement)
+            let r = replacing(right, part: first, with: replacement)
+            steps.add(explanation, MathExpr.equationRow(l, r))
+            guard let sub = try? solveEquation(l, r) else { continue }
+            for step in sub.steps where !step.explanation.hasPrefix("Check") { steps.add(step.explanation, step.math) }
+            let wantPositive = replacement == groupIfNeeded(inside)
+            for value in rootValues(sub, variable: v) ?? [] {
+                guard let insideValue = try? evaluate(inside, x: value) else { continue }
+                if (insideValue.double >= -1e-12) == wantPositive { candidates.append(value) }
+            }
+            exact += exactForms(sub, variable: v)
+        }
+        return finishSpecial(original: (left, right), variable: v, problem: problem, steps: steps, candidates: candidates,
+                             exact: exact)
     }
 
     /// |x − 1| = |2x + 3|: the insides are equal or opposite.
@@ -3962,6 +4104,44 @@ extension MathSolver {
             }
             let answer = MathExpr.equationRow(unknown, answerExpr)
             return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText, notes: notes)
+        }
+
+        // at² + bt + c = 0 with letters in a, b and c: the quadratic formula.
+        if degree == 2, !all.coefficient(of: t, power: 1).isZero {
+            var a = all.coefficient(of: t, power: 2)
+            var b = all.coefficient(of: t, power: 1)
+            var c = all.coefficient(of: t, power: 0)
+            var signed = all
+            if firstCoefficient(a, order: order)?.isNegative == true {
+                a = a.negated
+                b = b.negated
+                c = c.negated
+                signed = signed.negated
+            }
+            let zero = MathExpr.number(.zero)
+            let standard = MathExpr.equationRow(written(signed), zero)
+            if standard != problem { steps.add("Move everything to one side", standard) }
+            let discriminant = try b.times(b).minus(try a.times(c).scaled(by: .integer(4)))
+            let twoA = a.scaled(by: .integer(2))
+            steps.add("It's a quadratic in \(t): use the formula with a = \(written(a).row.plainText), b = \(written(b).row.plainText), c = \(written(c).row.plainText)",
+                      MathExpr.equationRow(unknown, .fraction(.plusMinus(written(b.negated), .root(written(discriminant))), written(twoA))))
+            let answerExpr: MathExpr
+            if discriminant.isZero {
+                if let k = twoA.constantValue {
+                    answerExpr = written(b.negated.scaled(by: try Num.one.divided(by: k)))
+                } else if let exact = dividedExactly(b.negated, by: twoA) {
+                    answerExpr = written(exact)
+                } else {
+                    answerExpr = .fraction(written(b.negated), written(twoA))
+                }
+                steps.add("b² − 4ac = 0, so there's one answer", MathExpr.equationRow(unknown, answerExpr))
+                let answer = MathExpr.equationRow(unknown, answerExpr)
+                return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
+            }
+            answerExpr = .fraction(.plusMinus(written(b.negated), .root(written(discriminant))), written(twoA))
+            steps.add("Work out b² − 4ac = \(written(discriminant).row.plainText)", MathExpr.equationRow(unknown, answerExpr))
+            let answer = MathExpr.equationRow(unknown, answerExpr)
+            return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
         }
 
         // a·t² = rest with no plain t: t = ±√(rest/a).
@@ -5922,8 +6102,13 @@ extension MathSolver {
                         explanation = "Raise both sides to the power \(flipped.plainText), the flip of \(r.plainText)"
                     }
                     current = base
+                } else if !base.variables.isEmpty {
+                    // (1 + r)ⁿ = a/p → n = ln(a/p)/ln(1 + r)
+                    value = .fraction(.function("ln", value), .function("ln", stripped(base)))
+                    explanation = "Take ln of both sides and divide by ln(\(stripped(base).row.plainText))"
+                    current = exponent
                 } else {
-                    guard base.variables.isEmpty, let b = try? evaluate(base), b.double > 0, !b.isOne else { return nil }
+                    guard let b = try? evaluate(base), b.double > 0, !b.isOne else { return nil }
                     if base == .constant("e") {
                         value = .function("ln", value)
                         explanation = "Take ln of both sides"
@@ -5962,6 +6147,17 @@ extension MathSolver {
             work.add(explanation, current.row + MathRow.text(plusMinus ? " = ±" : " = ") + value.row)
         }
         return nil
+    }
+
+    /// A formula with the letter in one place, like a = p(1 + r)ⁿ for n: undo each operation around it.
+    fileprivate static func literalByUndoing(_ left: MathExpr, _ right: MathExpr, target t: String) -> MathSolution? {
+        let problem = MathExpr.equationRow(left, right)
+        let leftHas = left.variables.contains(t)
+        guard leftHas != right.variables.contains(t) else { return nil }
+        var steps = StepList()
+        guard let found = isolated(t, in: leftHas ? left : right, equals: leftHas ? right : left, steps: &steps) else { return nil }
+        let answer = MathExpr.variable(t).row + MathRow.text(found.plusMinus ? " = ±" : " = ") + found.value.row
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
     }
 
     private static func hasConstant(_ e: MathExpr) -> Bool {
