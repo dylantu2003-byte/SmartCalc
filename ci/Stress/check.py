@@ -18,13 +18,18 @@ from sympy import (Abs, And, E, Eq, FiniteSet, I, Interval, Matrix, Mul, Pow, Ra
                    cbrt, conjugate, exp, factor_list, log, oo, pi, real_root, root,
                    solve, solveset, sqrt, summation, sympify, Add, Complement, Intersection, EmptySet, nsimplify)
 from sympy.calculus.util import continuous_domain, function_range
+from sympy.sets.conditionset import ConditionSet
 from sympy.parsing.sympy_parser import (convert_xor, implicit_multiplication_application, parse_expr,
                                         standard_transformations)
 
 TIMEOUT = 10
 SYMBOLS = {name: Symbol(name) for name in "abcdhkmnrtvxyz"}
 x, y = SYMBOLS["x"], SYMBOLS["y"]
-REF_NAMESPACE = dict(SYMBOLS, Eq=Eq, Rational=Rational, sqrt=sqrt, cbrt=cbrt, Abs=Abs, exp=exp, log=log, pi=pi, I=I,
+def unevaluated_eq(left, right):
+    return Eq(left, right, evaluate=False)
+
+
+REF_NAMESPACE = dict(SYMBOLS, Eq=unevaluated_eq, Rational=Rational, sqrt=sqrt, cbrt=cbrt, Abs=Abs, exp=exp, log=log, pi=pi, I=I,
                      And=And, Matrix=Matrix, conjugate=conjugate, summation=summation, oo=oo, S=S,
                      continuous_domain=continuous_domain, function_range=function_range, Interval=Interval,
                      Union=Union, E=E)
@@ -51,7 +56,7 @@ def log10(value):
 def sympy_text(s):
     """SmartCalc's math text → text SymPy can parse: 2√3 → 2sqrt(3), x² → x**(2), log₂(x) → logb(2,x)."""
     s = (s.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
-         .replace("π", "pi").replace("∞", "oo").replace("√_⟦", "√"))
+         .replace("π", " pi ").replace("∞", "oo").replace("√_⟦", "√"))
     out = ""
     i = 0
     while i < len(s):
@@ -77,7 +82,7 @@ def sympy_text(s):
             if not operand:
                 raise Unreadable("empty root")
             inner = sympy_text(operand)
-            out += f"sqrt({inner})" if n == 2 else (f"real_root({inner},{n})" if n % 2 else f"root({inner},{n})")
+            out += f" sqrt({inner})" if n == 2 else (f" real_root({inner},{n})" if n % 2 else f" root({inner},{n})")
             continue
         out += s[i]
         i += 1
@@ -88,7 +93,7 @@ def sympy_text(s):
     s = re.sub(r"\bln\s+([0-9a-z]+)", r"LN(\1)", s)
     s = re.sub(r"\blog\s*\(", "log10(", s)
     s = re.sub(r"\blog\s+([0-9a-z]+)", r"log10(\1)", s)
-    return s.replace("LOGB(", "logb(").replace("LN(", "log(")
+    return s.replace("LOGB(", " logb(").replace("LN(", " log(").replace("log10(", " log10(")
 
 
 def read_math(text, complex_unit=False):
@@ -166,8 +171,27 @@ def solution_values(answer, var_names):
     return "set", values
 
 
+def checked_candidates(eq, var):
+    """When solveset gives up (log equations), solve() and keep the answers that really work."""
+    kept = []
+    for c in solve(eq, var):
+        v = numeric(c)
+        if abs(v.imag) > 1e-9:
+            continue
+        try:
+            left, right = numeric(eq.lhs.subs(var, c)), numeric(eq.rhs.subs(var, c))
+        except (TypeError, ValueError, ZeroDivisionError):
+            continue
+        if abs(left.imag) < 1e-9 and abs(right.imag) < 1e-9 and close(left, right):
+            kept.append(c)
+    return kept
+
+
 def reference_solutions(eq, var):
     found = solveset(eq, var, S.Reals)
+    if found.has(ConditionSet):
+        kept = checked_candidates(eq, var)
+        return ("set", kept) if kept else ("empty", [])
     if found == S.Reals:
         return "all", []
     if found is S.EmptySet:
@@ -396,6 +420,8 @@ def grade(case, result):
         ref_text, extra = [t.strip() for t in ref_text.rsplit(" | ", 1)]
         form = var = extra
     reference = eval(ref_text, {"__builtins__": {}}, REF_NAMESPACE) if kind != "text" else None
+    if isinstance(reference, (int, float)):
+        reference = sympify(reference)
     case["expected"] = str(reference) if reference is not None else ref_text
 
     if kind in ("eq", "eqc"):
@@ -428,7 +454,10 @@ def grade(case, result):
 
     if kind == "ineq":
         v = sorted(reference.free_symbols, key=str)[0]
-        expected = solveset(reference, v, S.Reals)
+        parts = reference.args if isinstance(reference, And) else [reference]
+        expected = S.Reals
+        for part in parts:
+            expected = Intersection(expected, solveset(part, v, S.Reals))
         case["expected"] = str(expected)
         return ("pass", "") if same_set(answer_set(answer, str(v)), expected) else ("wrong", "")
 
