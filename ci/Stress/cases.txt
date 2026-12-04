@@ -1,0 +1,267 @@
+# Stress test cases for SmartCalc's solver, checked against SymPy by check.py.
+# Each line: tier ;; kind ;; what's typed into SmartCalc ;; the SymPy reference
+#
+# Kinds
+#   eq      one equation, real answers         reference: Eq(left, right)
+#   eqc     a quadratic with complex answers    reference: Eq(left, right); the "Complex answers" note is checked too
+#   ineq    an inequality                       reference: a SymPy inequality
+#   sys     a system of equations               reference: [Eq(...), Eq(...)]
+#   param   solve for one letter                reference: Eq(...) | letter
+#   val     a value                             reference: a SymPy number (I is the imaginary unit)
+#   expr    an expression                       reference: a SymPy expression [| form], form = factored, apart, divided, logexpanded, logcondensed
+#   mat     a matrix                            reference: Matrix(...)
+#   set     a domain or range                   reference: a SymPy set | letter used in the answer
+#   conic   a conic section                     reference: Eq(left, right) in x and y
+#   text    an answer with set wording          reference: a regular expression
+
+# Tier 1: linear equations
+1 ;; eq ;; 2x + 3 = 11 ;; Eq(2*x + 3, 11)
+1 ;; eq ;; 5x − 7 = 3x + 9 ;; Eq(5*x - 7, 3*x + 9)
+1 ;; eq ;; 3(x − 2) = 2x + 5 ;; Eq(3*(x - 2), 2*x + 5)
+1 ;; eq ;; x/4 + 2 = 5 ;; Eq(x/4 + 2, 5)
+1 ;; eq ;; 2/3x − 1 = 5 ;; Eq(Rational(2, 3)*x - 1, 5)
+1 ;; eq ;; 0.5x + 1.25 = 3 ;; Eq(Rational(1, 2)*x + Rational(5, 4), 3)
+1 ;; eq ;; 4(2x + 1) − 3(x − 5) = 0 ;; Eq(4*(2*x + 1) - 3*(x - 5), 0)
+1 ;; eq ;; −3x + 4 = −2x − 8 ;; Eq(-3*x + 4, -2*x - 8)
+1 ;; eq ;; (x + 1)/3 = (x − 2)/4 ;; Eq((x + 1)/3, (x - 2)/4)
+1 ;; eq ;; 7 − (2x − 3) = 4x ;; Eq(7 - (2*x - 3), 4*x)
+1 ;; eq ;; 2(x + 3) = 2x + 6 ;; Eq(2*(x + 3), 2*x + 6)
+1 ;; eq ;; 3x + 1 = 3x − 4 ;; Eq(3*x + 1, 3*x - 4)
+1 ;; eq ;; 6x = 0 ;; Eq(6*x, 0)
+1 ;; eq ;; 1.2x − 0.4 = 2 ;; Eq(Rational(6, 5)*x - Rational(2, 5), 2)
+1 ;; eq ;; x/2 − x/3 = 1 ;; Eq(x/2 - x/3, 1)
+1 ;; eq ;; 5 = 2 − x ;; Eq(5, 2 - x)
+1 ;; eq ;; 3x/5 − 2 = x/10 + 3 ;; Eq(3*x/5 - 2, x/10 + 3)
+1 ;; eq ;; 2x + 3x − 4 = 6x + 1 ;; Eq(2*x + 3*x - 4, 6*x + 1)
+1 ;; eq ;; 9 − 4x = 9 − 4x ;; Eq(9 - 4*x, 9 - 4*x)
+1 ;; eq ;; 1/2(4x − 6) = 3x + 1 ;; Eq(Rational(1, 2)*(4*x - 6), 3*x + 1)
+1 ;; eq ;; 3(x + 1/3) = 10 ;; Eq(3*(x + Rational(1, 3)), 10)
+1 ;; eq ;; 12x = 8 ;; Eq(12*x, 8)
+1 ;; eq ;; −x = 7 ;; Eq(-x, 7)
+1 ;; eq ;; 4 − 2(x − 1) = 3(2 − x) + x ;; Eq(4 - 2*(x - 1), 3*(2 - x) + x)
+1 ;; eq ;; 0.25(x − 8) = x + 1 ;; Eq(Rational(1, 4)*(x - 8), x + 1)
+
+# Tier 2: quadratics, with irrational and complex roots
+2 ;; eq ;; x² − 5x + 6 = 0 ;; Eq(x**2 - 5*x + 6, 0)
+2 ;; eq ;; x² = 49 ;; Eq(x**2, 49)
+2 ;; eq ;; 2x² + 3x − 2 = 0 ;; Eq(2*x**2 + 3*x - 2, 0)
+2 ;; eq ;; x² − 2x − 2 = 0 ;; Eq(x**2 - 2*x - 2, 0)
+2 ;; eqc ;; x² + 4x + 13 = 0 ;; Eq(x**2 + 4*x + 13, 0)
+2 ;; eqc ;; x² + 1 = 0 ;; Eq(x**2 + 1, 0)
+2 ;; eq ;; x² − 6x + 9 = 0 ;; Eq(x**2 - 6*x + 9, 0)
+2 ;; eq ;; 3x² − 12 = 0 ;; Eq(3*x**2 - 12, 0)
+2 ;; eq ;; x² + 5x = 0 ;; Eq(x**2 + 5*x, 0)
+2 ;; eq ;; 4x² − 4x + 1 = 0 ;; Eq(4*x**2 - 4*x + 1, 0)
+2 ;; eqc ;; x² − 3x + 5 = 0 ;; Eq(x**2 - 3*x + 5, 0)
+2 ;; eq ;; 2x² − 4x − 3 = 0 ;; Eq(2*x**2 - 4*x - 3, 0)
+2 ;; eq ;; x(x − 4) = 12 ;; Eq(x*(x - 4), 12)
+2 ;; eq ;; (x + 3)² = 16 ;; Eq((x + 3)**2, 16)
+2 ;; eq ;; (2x − 1)² = 5 ;; Eq((2*x - 1)**2, 5)
+2 ;; eq ;; x² = 3x ;; Eq(x**2, 3*x)
+2 ;; eqc ;; 5x² + 2x + 1 = 0 ;; Eq(5*x**2 + 2*x + 1, 0)
+2 ;; eq ;; x² + x − 1 = 0 ;; Eq(x**2 + x - 1, 0)
+2 ;; eq ;; 6x² − x − 15 = 0 ;; Eq(6*x**2 - x - 15, 0)
+2 ;; eq ;; −x² + 4x − 1 = 0 ;; Eq(-x**2 + 4*x - 1, 0)
+2 ;; eq ;; x² − 8 = 0 ;; Eq(x**2 - 8, 0)
+2 ;; eqc ;; 9x² + 6x + 2 = 0 ;; Eq(9*x**2 + 6*x + 2, 0)
+2 ;; eq ;; 0.5x² − x − 4 = 0 ;; Eq(Rational(1, 2)*x**2 - x - 4, 0)
+2 ;; eq ;; x²/4 − 1 = 0 ;; Eq(x**2/4 - 1, 0)
+2 ;; eq ;; (x − 1)(x + 2) = 4 ;; Eq((x - 1)*(x + 2), 4)
+2 ;; eqc ;; 3x² + 7x + 5 = 0 ;; Eq(3*x**2 + 7*x + 5, 0)
+2 ;; eq ;; x² + 2x = 2 ;; Eq(x**2 + 2*x, 2)
+
+# Tier 3: polynomials of degree 3 and up, and rational equations
+3 ;; eq ;; x³ − 6x² + 11x − 6 = 0 ;; Eq(x**3 - 6*x**2 + 11*x - 6, 0)
+3 ;; eq ;; x³ − 8 = 0 ;; Eq(x**3 - 8, 0)
+3 ;; eq ;; x⁴ − 5x² + 4 = 0 ;; Eq(x**4 - 5*x**2 + 4, 0)
+3 ;; eq ;; x³ + x² − 4x − 4 = 0 ;; Eq(x**3 + x**2 - 4*x - 4, 0)
+3 ;; eq ;; 2x³ − 3x² − 2x = 0 ;; Eq(2*x**3 - 3*x**2 - 2*x, 0)
+3 ;; eq ;; x⁴ − 16 = 0 ;; Eq(x**4 - 16, 0)
+3 ;; eq ;; x³ − 3x + 2 = 0 ;; Eq(x**3 - 3*x + 2, 0)
+3 ;; eq ;; x³ − 2 = 0 ;; Eq(x**3 - 2, 0)
+3 ;; eq ;; x⁴ − 10x² + 9 = 0 ;; Eq(x**4 - 10*x**2 + 9, 0)
+3 ;; eq ;; x³ − 7x − 6 = 0 ;; Eq(x**3 - 7*x - 6, 0)
+3 ;; eq ;; x⁵ − x = 0 ;; Eq(x**5 - x, 0)
+3 ;; eq ;; x³ − 3x² + 3x − 1 = 0 ;; Eq(x**3 - 3*x**2 + 3*x - 1, 0)
+3 ;; eq ;; x⁴ − 3x² − 4 = 0 ;; Eq(x**4 - 3*x**2 - 4, 0)
+3 ;; eq ;; x³ + 2x² + x = 0 ;; Eq(x**3 + 2*x**2 + x, 0)
+3 ;; eq ;; x³ − x² − 2x + 2 = 0 ;; Eq(x**3 - x**2 - 2*x + 2, 0)
+3 ;; eq ;; x⁴ + x² − 6 = 0 ;; Eq(x**4 + x**2 - 6, 0)
+3 ;; eq ;; x³ − 2x − 5 = 0 ;; Eq(x**3 - 2*x - 5, 0)
+3 ;; eq ;; 1/x + 1/(x + 1) = 5/6 ;; Eq(1/x + 1/(x + 1), Rational(5, 6))
+3 ;; eq ;; (x + 1)/(x − 2) = 3 ;; Eq((x + 1)/(x - 2), 3)
+3 ;; eq ;; x/(x − 3) = 3/(x − 3) ;; Eq(x/(x - 3), 3/(x - 3))
+3 ;; eq ;; 2/(x + 1) + 1 = 3/(x + 1) ;; Eq(2/(x + 1) + 1, 3/(x + 1))
+3 ;; eq ;; 1/(x − 1) = 2/(x² − 1) ;; Eq(1/(x - 1), 2/(x**2 - 1))
+3 ;; eq ;; (x² − 4)/(x − 2) = 5 ;; Eq((x**2 - 4)/(x - 2), 5)
+3 ;; eq ;; 3/x − 2 = 1/(2x) ;; Eq(3/x - 2, 1/(2*x))
+3 ;; eq ;; x + 6/x = 5 ;; Eq(x + 6/x, 5)
+3 ;; eq ;; 2x/(x + 2) − 1 = 4/(x + 2) ;; Eq(2*x/(x + 2) - 1, 4/(x + 2))
+3 ;; eq ;; 4/(x² − 9) = 1/(x − 3) ;; Eq(4/(x**2 - 9), 1/(x - 3))
+3 ;; eq ;; x⁴ − 4x³ + 4x² = 0 ;; Eq(x**4 - 4*x**3 + 4*x**2, 0)
+
+# Tier 4: radical, absolute value, exponential and logarithmic equations
+4 ;; eq ;; √(x + 3) = 5 ;; Eq(sqrt(x + 3), 5)
+4 ;; eq ;; √(2x − 1) = x − 2 ;; Eq(sqrt(2*x - 1), x - 2)
+4 ;; eq ;; √x + 2 = x ;; Eq(sqrt(x) + 2, x)
+4 ;; eq ;; ∛(x − 1) = 2 ;; Eq(cbrt(x - 1), 2)
+4 ;; eq ;; √(x + 7) − √x = 1 ;; Eq(sqrt(x + 7) - sqrt(x), 1)
+4 ;; eq ;; √(3x + 1) = −2 ;; Eq(sqrt(3*x + 1), -2)
+4 ;; eq ;; √(x² + 9) = 5 ;; Eq(sqrt(x**2 + 9), 5)
+4 ;; eq ;; |x − 3| = 7 ;; Eq(Abs(x - 3), 7)
+4 ;; eq ;; |2x + 1| = 5 ;; Eq(Abs(2*x + 1), 5)
+4 ;; eq ;; |x + 4| = −1 ;; Eq(Abs(x + 4), -1)
+4 ;; eq ;; |3x − 2| = |x + 6| ;; Eq(Abs(3*x - 2), Abs(x + 6))
+4 ;; eq ;; 2|x − 1| + 3 = 9 ;; Eq(2*Abs(x - 1) + 3, 9)
+4 ;; eq ;; |x| = 2x − 3 ;; Eq(Abs(x), 2*x - 3)
+4 ;; eq ;; 2^x = 32 ;; Eq(2**x, 32)
+4 ;; eq ;; 3^(x + 1) = 81 ;; Eq(3**(x + 1), 81)
+4 ;; eq ;; 5^x = 12 ;; Eq(5**x, 12)
+4 ;; eq ;; e^(2x) = 7 ;; Eq(exp(2*x), 7)
+4 ;; eq ;; 4^x = 2^(x + 3) ;; Eq(4**x, 2**(x + 3))
+4 ;; eq ;; 2^(2x) − 6·2^x + 8 = 0 ;; Eq(2**(2*x) - 6*2**x + 8, 0)
+4 ;; eq ;; 10^(x − 1) = 1000 ;; Eq(10**(x - 1), 1000)
+4 ;; eq ;; 3·2^x = 48 ;; Eq(3*2**x, 48)
+4 ;; eq ;; e^x = −2 ;; Eq(exp(x), -2)
+4 ;; eq ;; log(x) = 2 ;; Eq(log(x, 10), 2)
+4 ;; eq ;; log₂(x) = 5 ;; Eq(log(x, 2), 5)
+4 ;; eq ;; ln(x) = 3 ;; Eq(log(x), 3)
+4 ;; eq ;; log₃(x + 1) = 2 ;; Eq(log(x + 1, 3), 2)
+4 ;; eq ;; log(x) + log(x − 3) = 1 ;; Eq(log(x, 10) + log(x - 3, 10), 1)
+4 ;; eq ;; log₂(x) + log₂(x − 2) = 3 ;; Eq(log(x, 2) + log(x - 2, 2), 3)
+4 ;; eq ;; 2ln(x) = ln(9) ;; Eq(2*log(x), log(9))
+4 ;; eq ;; log₅(2x − 1) = log₅(x + 4) ;; Eq(log(2*x - 1, 5), log(x + 4, 5))
+4 ;; eq ;; log(x²) = 2 ;; Eq(log(x**2, 10), 2)
+
+# Tier 5: systems, inequalities, and equations with letters in them
+5 ;; sys ;; x + y = 10, x − y = 2 ;; [Eq(x + y, 10), Eq(x - y, 2)]
+5 ;; sys ;; 2x + 3y = 7, 4x − y = 7 ;; [Eq(2*x + 3*y, 7), Eq(4*x - y, 7)]
+5 ;; sys ;; x + y = 2, 2x + 2y = 4 ;; [Eq(x + y, 2), Eq(2*x + 2*y, 4)]
+5 ;; sys ;; x + y = 2, x + y = 5 ;; [Eq(x + y, 2), Eq(x + y, 5)]
+5 ;; sys ;; x + y + z = 6, x − y + z = 2, 2x + y − z = 1 ;; [Eq(x + y + z, 6), Eq(x - y + z, 2), Eq(2*x + y - z, 1)]
+5 ;; sys ;; 3x − 2y = 4, 6x − 4y = 8 ;; [Eq(3*x - 2*y, 4), Eq(6*x - 4*y, 8)]
+5 ;; sys ;; 1/2x + y = 3, x − y = 3 ;; [Eq(x/2 + y, 3), Eq(x - y, 3)]
+5 ;; sys ;; y = x², y = x + 2 ;; [Eq(y, x**2), Eq(y, x + 2)]
+5 ;; sys ;; x² + y² = 25, x + y = 7 ;; [Eq(x**2 + y**2, 25), Eq(x + y, 7)]
+5 ;; sys ;; xy = 6, x + y = 5 ;; [Eq(x*y, 6), Eq(x + y, 5)]
+5 ;; sys ;; y = x² − 4, y = 2x − 1 ;; [Eq(y, x**2 - 4), Eq(y, 2*x - 1)]
+5 ;; sys ;; x² + y² = 10, y = 3x ;; [Eq(x**2 + y**2, 10), Eq(y, 3*x)]
+5 ;; ineq ;; 2x + 3 < 11 ;; 2*x + 3 < 11
+5 ;; ineq ;; −3x + 1 ≥ 7 ;; -3*x + 1 >= 7
+5 ;; ineq ;; x² − 4 ≥ 0 ;; x**2 - 4 >= 0
+5 ;; ineq ;; x² − x − 6 < 0 ;; x**2 - x - 6 < 0
+5 ;; ineq ;; x³ − x > 0 ;; x**3 - x > 0
+5 ;; ineq ;; |x − 2| < 3 ;; Abs(x - 2) < 3
+5 ;; ineq ;; |2x + 1| ≥ 5 ;; Abs(2*x + 1) >= 5
+5 ;; ineq ;; (x − 1)/(x + 2) ≤ 0 ;; (x - 1)/(x + 2) <= 0
+5 ;; ineq ;; x² + 1 > 0 ;; x**2 + 1 > 0
+5 ;; ineq ;; x² + 1 < 0 ;; x**2 + 1 < 0
+5 ;; ineq ;; −4 ≤ 3x + 2 < 8 ;; And(-4 <= 3*x + 2, 3*x + 2 < 8)
+5 ;; ineq ;; x² ≤ 2x + 8 ;; x**2 <= 2*x + 8
+5 ;; ineq ;; 2(x − 1) ≤ 2x + 5 ;; 2*(x - 1) <= 2*x + 5
+5 ;; ineq ;; (x − 3)² ≤ 0 ;; (x - 3)**2 <= 0
+5 ;; ineq ;; 1/x > 2 ;; 1/x > 2
+5 ;; param ;; solve for x: ax + b = c ;; Eq(a*x + b, c) | x
+5 ;; param ;; y = mx + b for x ;; Eq(y, m*x + b) | x
+5 ;; param ;; solve for r: A = πr² ;; Eq(a, pi*r**2) | r
+5 ;; param ;; solve for x: x² − 2ax + a² = 0 ;; Eq(x**2 - 2*a*x + a**2, 0) | x
+5 ;; param ;; solve for h: V = 1/3πr²h ;; Eq(v, pi*r**2*h/3) | h
+5 ;; param ;; solve for x: kx − 3 = 2x + k ;; Eq(k*x - 3, 2*x + k) | x
+5 ;; param ;; solve for b: A = 1/2(a + b)h ;; Eq(a, (a + b)*h/2) | b
+5 ;; param ;; solve for x: x/a + x/b = 1 ;; Eq(x/a + x/b, 1) | x
+
+# Tier 6: advanced topics
+6 matrices ;; val ;; det [[1, 2], [3, 4]] ;; Matrix([[1, 2], [3, 4]]).det()
+6 matrices ;; val ;; determinant of [[2, 0, 1], [1, 3, 2], [1, 1, 2]] ;; Matrix([[2, 0, 1], [1, 3, 2], [1, 1, 2]]).det()
+6 matrices ;; val ;; det [1, 2; 3, 4] ;; Matrix([[1, 2], [3, 4]]).det()
+6 matrices ;; mat ;; inverse of [[1, 2], [3, 4]] ;; Matrix([[1, 2], [3, 4]]).inv()
+6 matrices ;; mat ;; inverse of [[2, 1, 1], [1, 3, 2], [1, 0, 0]] ;; Matrix([[2, 1, 1], [1, 3, 2], [1, 0, 0]]).inv()
+6 matrices ;; mat ;; [[1, 2], [3, 4]] × [[5, 6], [7, 8]] ;; Matrix([[1, 2], [3, 4]]) * Matrix([[5, 6], [7, 8]])
+6 matrices ;; mat ;; [[1, 2], [3, 4]] + [[5, 6], [7, 8]] ;; Matrix([[1, 2], [3, 4]]) + Matrix([[5, 6], [7, 8]])
+6 matrices ;; mat ;; [[1, 2], [3, 4]] − [[5, 6], [7, 8]] ;; Matrix([[1, 2], [3, 4]]) - Matrix([[5, 6], [7, 8]])
+6 matrices ;; mat ;; 3[[1, −2], [0, 4]] ;; 3 * Matrix([[1, -2], [0, 4]])
+6 matrices ;; mat ;; transpose of [[1, 2, 3], [4, 5, 6]] ;; Matrix([[1, 2, 3], [4, 5, 6]]).T
+6 matrices ;; mat ;; [[1, 2, 3], [4, 5, 6]] × [[1, 0], [0, 1], [1, 1]] ;; Matrix([[1, 2, 3], [4, 5, 6]]) * Matrix([[1, 0], [0, 1], [1, 1]])
+6 matrices ;; text ;; inverse of [[1, 2], [2, 4]] ;; no inverse
+
+6 complex ;; val ;; (2 + 3i)(1 − i) ;; (2 + 3*I)*(1 - I)
+6 complex ;; val ;; (3 + 4i) + (1 − 2i) ;; (3 + 4*I) + (1 - 2*I)
+6 complex ;; val ;; (1 + i)/(1 − i) ;; (1 + I)/(1 - I)
+6 complex ;; val ;; i^7 ;; I**7
+6 complex ;; val ;; |3 + 4i| ;; Abs(3 + 4*I)
+6 complex ;; val ;; conjugate of 2 − 5i ;; conjugate(2 - 5*I)
+6 complex ;; val ;; √(−16) ;; sqrt(-16)
+6 complex ;; val ;; (2 − i)² ;; (2 - I)**2
+6 complex ;; val ;; (4 + 2i)/(3 − i) ;; (4 + 2*I)/(3 - I)
+6 complex ;; val ;; (1 + 2i)(3 − 4i) − 2i ;; (1 + 2*I)*(3 - 4*I) - 2*I
+
+6 division ;; expr ;; (x³ − 1)/(x − 1) ;; x**2 + x + 1
+6 division ;; expr ;; (2x³ + 3x² − x + 5) ÷ (x + 2) ;; (2*x**3 + 3*x**2 - x + 5)/(x + 2) | divided
+6 division ;; expr ;; divide x⁴ − 1 by x² + 1 ;; x**2 - 1
+6 division ;; expr ;; (x³ + 2x − 7) ÷ (x − 2) ;; (x**3 + 2*x - 7)/(x - 2) | divided
+6 division ;; expr ;; (6x² + 7x − 3)/(2x + 3) ;; 3*x - 1
+6 division ;; expr ;; factor x⁴ − 16 ;; x**4 - 16 | factored
+6 division ;; expr ;; factor 6x² + x − 2 ;; 6*x**2 + x - 2 | factored
+6 division ;; expr ;; factor x³ + x² − 4x − 4 ;; x**3 + x**2 - 4*x - 4 | factored
+6 division ;; expr ;; factor 2x³ − 16 ;; 2*x**3 - 16 | factored
+6 division ;; expr ;; factor x⁴ − 5x² + 4 ;; x**4 - 5*x**2 + 4 | factored
+6 division ;; expr ;; factor 12x²y − 18xy² ;; 12*x**2*y - 18*x*y**2 | factored
+
+6 partial fractions ;; expr ;; partial fractions 1/(x² − 1) ;; 1/(x**2 - 1) | apart
+6 partial fractions ;; expr ;; partial fractions (3x + 5)/((x + 1)(x + 2)) ;; (3*x + 5)/((x + 1)*(x + 2)) | apart
+6 partial fractions ;; expr ;; partial fractions (5x − 4)/(x² − x − 2) ;; (5*x - 4)/(x**2 - x - 2) | apart
+6 partial fractions ;; expr ;; partial fractions (x + 3)/(x² + 2x + 1) ;; (x + 3)/(x**2 + 2*x + 1) | apart
+6 partial fractions ;; expr ;; partial fractions (2x² + 3)/(x³ + x) ;; (2*x**2 + 3)/(x**3 + x) | apart
+6 partial fractions ;; expr ;; partial fractions (x² + 2)/(x² − 1) ;; (x**2 + 2)/(x**2 - 1) | apart
+
+6 sequences ;; expr ;; nth term of 3, 7, 11, 15 ;; 4*n - 1
+6 sequences ;; expr ;; nth term of 2, 6, 18, 54 ;; 2*3**(n - 1)
+6 sequences ;; val ;; 20th term of 3, 7, 11, 15 ;; 79
+6 sequences ;; val ;; sum of the first 10 terms of 3, 7, 11, 15 ;; summation(4*n - 1, (n, 1, 10))
+6 sequences ;; val ;; sum of the first 8 terms of 2, 6, 18, 54 ;; summation(2*3**(n - 1), (n, 1, 8))
+6 sequences ;; val ;; sum of 1/2, 1/4, 1/8, ... ;; summation(Rational(1, 2)**n, (n, 1, oo))
+6 sequences ;; val ;; sum of 2k + 1 for k = 1 to 10 ;; summation(2*k + 1, (k, 1, 10))
+6 sequences ;; val ;; sum of k² for k = 1 to 5 ;; summation(k**2, (k, 1, 5))
+6 sequences ;; val ;; 12th term of arithmetic sequence a₁ = 5, d = 3 ;; 5 + 11*3
+6 sequences ;; val ;; 6th term of geometric sequence a₁ = 3, r = 2 ;; 3*2**5
+6 sequences ;; val ;; sum of 6, 4, 8/3, ... ;; summation(6*Rational(2, 3)**(n - 1), (n, 1, oo))
+
+6 log rules ;; expr ;; expand log(x²y/z) ;; log(x**2*y/z, 10) | logexpanded
+6 log rules ;; expr ;; expand ln(x³√y) ;; log(x**3*sqrt(y)) | logexpanded
+6 log rules ;; expr ;; expand log₂(8x) ;; log(8*x, 2) | logexpanded
+6 log rules ;; expr ;; condense 2log(x) + log(y) − log(z) ;; log(x**2*y/z, 10) | logcondensed
+6 log rules ;; expr ;; condense ln(a) − 3ln(b) ;; log(a/b**3) | logcondensed
+6 log rules ;; expr ;; condense 1/2log(x) + log(y) ;; log(sqrt(x)*y, 10) | logcondensed
+6 log rules ;; val ;; log₄(8) ;; log(8, 4)
+6 log rules ;; val ;; log(1000) ;; 3
+6 log rules ;; val ;; e^(ln 5) ;; 5
+6 log rules ;; expr ;; x³ · x⁵ ;; x**8
+6 log rules ;; expr ;; x⁵/x² ;; x**3
+6 log rules ;; expr ;; (2x²)³ ;; 8*x**6
+6 log rules ;; expr ;; (x⁻²y³)⁻¹ ;; x**2/y**3
+
+6 conics ;; conic ;; x² + y² − 4x + 6y − 3 = 0 ;; Eq(x**2 + y**2 - 4*x + 6*y - 3, 0)
+6 conics ;; conic ;; (x − 1)² + (y + 2)² = 9 ;; Eq((x - 1)**2 + (y + 2)**2, 9)
+6 conics ;; conic ;; x²/9 + y²/4 = 1 ;; Eq(x**2/9 + y**2/4, 1)
+6 conics ;; conic ;; 4x² + 9y² − 16x + 18y − 11 = 0 ;; Eq(4*x**2 + 9*y**2 - 16*x + 18*y - 11, 0)
+6 conics ;; conic ;; x²/16 − y²/9 = 1 ;; Eq(x**2/16 - y**2/9, 1)
+6 conics ;; conic ;; identify the conic y = x² − 4x + 1 ;; Eq(y, x**2 - 4*x + 1)
+6 conics ;; conic ;; x = y² + 2y ;; Eq(x, y**2 + 2*y)
+6 conics ;; conic ;; 9x² − 4y² − 36 = 0 ;; Eq(9*x**2 - 4*y**2 - 36, 0)
+6 conics ;; conic ;; center and radius of x² + y² + 8x − 2y + 8 = 0 ;; Eq(x**2 + y**2 + 8*x - 2*y + 8, 0)
+
+6 functions ;; expr ;; f(x) = 2x + 1, g(x) = x², f(g(x)) ;; 2*x**2 + 1
+6 functions ;; expr ;; f(x) = √(x + 1), g(x) = x² − 1, g(f(x)) ;; x
+6 functions ;; expr ;; inverse of f(x) = (2x − 1)/(x + 3) ;; (3*x + 1)/(2 - x)
+6 functions ;; expr ;; inverse of f(x) = e^(x − 1) ;; log(x) + 1
+6 functions ;; expr ;; inverse of f(x) = log₂(x + 3) ;; 2**x - 3
+6 functions ;; set ;; domain of √(x − 3) ;; continuous_domain(sqrt(x - 3), x, S.Reals) | x
+6 functions ;; set ;; domain of 1/(x² − 4) ;; continuous_domain(1/(x**2 - 4), x, S.Reals) | x
+6 functions ;; set ;; domain of ln(2x + 6) ;; continuous_domain(log(2*x + 6), x, S.Reals) | x
+6 functions ;; set ;; domain of √(9 − x²) ;; continuous_domain(sqrt(9 - x**2), x, S.Reals) | x
+6 functions ;; set ;; domain of f(x) = √(x + 4)/(x − 1) ;; continuous_domain(sqrt(x + 4)/(x - 1), x, S.Reals) | x
+6 functions ;; set ;; range of x² − 4x + 1 ;; function_range(x**2 - 4*x + 1, x, S.Reals) | y
+6 functions ;; set ;; range of √(x − 2) + 1 ;; function_range(sqrt(x - 2) + 1, x, Interval(2, oo)) | y
+6 functions ;; set ;; range of −2x² + 8x ;; function_range(-2*x**2 + 8*x, x, S.Reals) | y
+6 functions ;; set ;; range of 2^x + 3 ;; function_range(2**x + 3, x, S.Reals) | y
+6 functions ;; set ;; range of 1/x ;; Union(Interval.open(-oo, 0), Interval.open(0, oo)) | y

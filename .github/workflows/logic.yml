@@ -41,3 +41,43 @@ jobs:
           name: logic-linux
           path: build/*.log
           if-no-files-found: warn
+
+  stress:
+    name: Stress test the solver against SymPy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install SymPy
+        run: python3 -m pip install --quiet sympy
+
+      - name: Compile the stress runner
+        run: |
+          set -o pipefail
+          mkdir -p build/stress
+          swiftc -O \
+            ci/Stress/main.swift \
+            SmartCalc/MathEngine.swift \
+            SmartCalc/SmartParser.swift \
+            SmartCalc/ExactMath.swift \
+            SmartCalc/MathExpr.swift \
+            SmartCalc/MathSolver.swift \
+            SmartCalc/CalculatorModel.swift \
+            -o build/stress-runner 2>&1 | tee build/stress/compile.log
+
+      - name: Run the stress test
+        run: |
+          baseline=""
+          if [ -f ci/Stress/baseline.json ]; then baseline=ci/Stress/baseline.json; fi
+          python3 ci/Stress/check.py build/stress-runner ci/Stress/cases.txt build/stress $baseline | tee build/stress/run.log
+          cat build/stress/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stress-report
+          path: build/stress/
+          if-no-files-found: warn
