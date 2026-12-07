@@ -50,7 +50,7 @@
 | **Total** | **396** | **61% (240)** | **100% (396)** |
 
 - After the changes there are no crashes or timeouts, and all 396 answers come with worked steps.
-- The 688 logic tests pass. That includes all 626 from the earlier rounds, so nothing regressed.
+- The 686 logic tests pass. That includes all 626 from the earlier rounds, so nothing regressed.
 - Tier 7 was added after the first round. Its "before" column is the solver as it was then (`3e35c79`), which passed 18 of 68.
 - Tier 8 was added after tier 7. Its "before" column is the solver at `838229a`, which passed 35 of 55.
 
