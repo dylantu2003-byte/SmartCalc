@@ -1057,6 +1057,65 @@ for problem in ["determinant of [[2, 0, 1], [1, 3, 2], [1, 1, 2]]", "inverse of 
     }
 }
 
+// MARK: Harder topics: rank, rref, eigenvalues, polar form, complex roots, harder sequences, turned conics, tan domains, rational ranges
+for (problem, expected) in [("rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]]", "rank = 2"),
+                            ("rref of [[1, 2], [3, 4]]", "[[1, 0], [0, 1]]"),
+                            ("eigenvalues of [[4, 1], [2, 3]]", "λ = 2 or λ = 5"),
+                            ("eigenvalues of [[0, −1], [1, 0]]", "λ = −i or λ = i"),
+                            ("eigenvectors of [[2, 1], [1, 2]]", "λ = 1: [−1, 1]; λ = 3: [1, 1]"),
+                            ("[[1, 1], [0, 1]]^20", "[[1, 20], [0, 1]]"),
+                            ("polar form of 1 + i", "√2(cos 45° + i sin 45°)"),
+                            ("argument of −1 + i", "θ = 135°"),
+                            ("√(3 + 4i)", "2 + i"),
+                            ("cube roots of 8i", "z = √3 + i or z = −√3 + i or z = −2i"),
+                            ("square roots of −5 + 12i", "z = 2 + 3i or z = −2 − 3i"),
+                            ("nth term of 1, 8, 27, 64, 125", "aₙ = n³"),
+                            ("next term of 1, 1, 2, 3, 5, 8", "13"),
+                            ("sum of the first n terms of 3, 7, 11, 15", "Sₙ = 2n² + n"),
+                            ("is 99 a term of 3, 7, 11, 15, ...", "Yes, a₂₅ = 99"),
+                            ("a₁ = 2, aₙ = 3aₙ₋₁ + 1, find a₅", "a₅ = 202"),
+                            ("sum of (1/3)^k for k = 1 to infinity", "S = 1/2"),
+                            ("xy = 4", "Hyperbola (axes turned 45°): center (0, 0), a = 2√2, b = 2√2"),
+                            ("x² + xy + y² = 3", "Ellipse (axes turned 45°): center (0, 0), a = √6, b = √2"),
+                            ("domain of tan(2x)", "Domain: x ≠ 45° + 90°k, for any whole number k"),
+                            ("range of x/(x² + 1)", "Range: −1/2 ≤ y ≤ 1/2"),
+                            ("range of (x² − 4)/(x − 2)", "Range: y ≠ 4"),
+                            ("range of 3sin(x) + 1", "Range: −2 ≤ y ≤ 4"),
+                            ("range of e^(−x²)", "Range: 0 < y ≤ 1")] {
+    let got = try? MathSolver.solve(problem)
+    check("harder \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("harder \(problem) has steps", got?.steps.isEmpty == false, "no steps")
+}
+let keypadCircle = EditRow(items: [.symbol("x"), .power(EditRow(items: [.symbol("2")])), .symbol("+"), .symbol("y"),
+                                   .power(EditRow(items: [.symbol("2")])), .symbol("="), .symbol("2"), .symbol("5")])
+let keypadConic = try? MathSolver.solve(editor: keypadCircle)
+check("keypad conic x² + y² = 25", keypadConic?.answerText == "Circle: center (0, 0), radius 5", "got \(String(describing: keypadConic?.answerText))")
+for problem in ["rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]]", "rref of [[2, 4, −2], [1, 3, 0], [3, 7, −2]]",
+                "eigenvalues of [[2, 0, 0], [0, 3, 4], [0, 4, 9]]", "eigenvectors of [[4, 1], [2, 3]]",
+                "eigenvalues of [[1, 2], [3, 4]]", "[[1, 1], [1, 0]]^10", "polar form of −√3 + i", "argument of 3 + 4i",
+                "cube roots of 8i", "fourth roots of −16", "solve z³ = −8", "√(−8 − 6i)",
+                "nth term of 1, 8, 27, 64, 125", "next term of 1, 1, 2, 3, 5, 8", "sum of the first n terms of 2, 6, 18, 54",
+                "sum of the first n terms of 1, 4, 9, 16, 25", "is 100 a term of 3, 7, 11, 15, ...",
+                "arithmetic sequence with a₃ = 7 and a₁₀ = 28, find a₂₀", "geometric sequence with a₂ = 6 and a₅ = 162, find the 8th term",
+                "a₁ = 1, a₂ = 1, aₙ = aₙ₋₁ + aₙ₋₂, find a₁₀", "a₁ = 5, aₙ = 2aₙ₋₁ − 3, first 6 terms",
+                "sum of 3(1/2)^n for n = 0 to infinity", "sum of 2^k for k = 1 to infinity",
+                "partial fractions 1/((x² + 1)(x² + x + 1))", "xy = 4", "x² + xy + y² = 3", "x² − 2xy + y² − 8x − 8y = 0",
+                "5x² + 4xy + 2y² − 24x − 12y + 18 = 0", "domain of tan(2x)", "domain of 1/sin(x)", "domain of tan(x − 30)",
+                "range of x/(x² + 1)", "range of (x² − 4)/(x − 2)", "range of (x + 1)/(x − 3)", "range of 3sin(x) + 1",
+                "range of e^(−x²)"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } else {
+        do {
+            _ = try MathSolver.solve(problem)
+        } catch {
+            print("== \(problem)   FAILED \(error)")
+        }
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
