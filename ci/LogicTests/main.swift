@@ -1102,7 +1102,8 @@ for problem in ["rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]]", "rref of [[2, 4, �
                 "partial fractions 1/((x² + 1)(x² + x + 1))", "xy = 4", "x² + xy + y² = 3", "x² − 2xy + y² − 8x − 8y = 0",
                 "5x² + 4xy + 2y² − 24x − 12y + 18 = 0", "domain of tan(2x)", "domain of 1/sin(x)", "domain of tan(x − 30)",
                 "range of x/(x² + 1)", "range of (x² − 4)/(x − 2)", "range of (x + 1)/(x − 3)", "range of 3sin(x) + 1",
-                "range of e^(−x²)"] {
+                "range of e^(−x²)", "nth term of 1, 3, 7, 15, 31", "range of x³/(x² + 1)", "cube roots of −8",
+                "eigenvalues of [[1, 2, 0], [2, 1, 0], [0, 0, 3]]", "characteristic polynomial of [[1, 2], [3, 4]]"] {
     if let worked = try? MathSolver.solve(problem) {
         print("== \(problem)")
         for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }

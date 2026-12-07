@@ -2,7 +2,7 @@
 
 ## How it was tested
 
-- **273 problems** in `ci/Stress/cases.txt`, in six tiers from easy to hard. Tier 6 covers the new topics.
+- **341 problems** in `ci/Stress/cases.txt`, in seven tiers from easy to hard. Tier 6 covers the new topics, and tier 7 covers harder problems in the same topics.
 - Every answer is checked against **SymPy**.
 - Each failure is logged with the input, the expected answer, SmartCalc's answer and one of these types, from most to least severe:
 
@@ -37,10 +37,17 @@
 | 6. Log and exponent rules | 13 | 54% | **100%** |
 | 6. Conic sections | 9 | 0% | **100%** |
 | 6. Functions (composition, inverse, domain, range) | 15 | 33% | **100%** |
-| **Total** | **273** | **68% (187)** | **100% (273)** |
+| 7. Matrices: rank, rref, eigenvalues, eigenvectors, big and negative powers | 14 | 7% | **100%** |
+| 7. Complex: polar form, argument, roots, √(a + bi) | 12 | 17% | **100%** |
+| 7. Partial fractions with quartic bottoms | 6 | 67% | **100%** |
+| 7. Sequences: cubic, Fibonacci-style, Sₙ formula, two given terms, recursive, Σ to ∞ | 13 | 15% | **100%** |
+| 7. Conics with an xy term | 8 | 38% | **100%** |
+| 7. Functions: tan domains, rational and sin/cos ranges | 15 | 40% | **100%** |
+| **Total** | **341** | **60% (205)** | **100% (341)** |
 
-- After the changes there are no crashes or timeouts, and all 273 answers come with worked steps.
-- The 577 logic tests pass. That includes the 489 that passed before, so nothing regressed.
+- After the changes there are no crashes or timeouts, and all 341 answers come with worked steps.
+- The 626 logic tests pass. That includes all 577 from the first round, so nothing regressed.
+- Tier 7 was added after the first round. Its "before" column is the solver as it was then (`3e35c79`), which passed 18 of 68.
 
 ## What was fixed, most severe first
 
@@ -75,6 +82,24 @@ Each topic shows its working step by step.
 
 Composition and inverses already worked; their stress cases passed before these changes.
 
+### Harder problems (tier 7)
+These used to fail or weren't supported. Each one shows its working.
+
+| Topic | What it does now | Example |
+|---|---|---|
+| Rank and rref | Gauss–Jordan elimination, one step per column with the row moves written out ("R2 − 2R1, swap R2 and R3") | rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]] = 2 |
+| Eigenvalues | 2 × 2 to 4 × 4. Builds det(A − λI) = 0, then factors it or uses the quadratic formula. Answers are exact, including radicals and complex pairs, and checked against the trace and determinant. Also gives the characteristic polynomial. | [[2, 1], [1, 3]] gives λ = (5 ± √5)/2 |
+| Eigenvectors | Row reduces A − λI, sets the free variable to 1 and scales to whole numbers. 2 × 2 matrices with radical eigenvalues get exact vectors. | [[4, 1], [2, 3]]: λ = 2: [−1, 2]; λ = 5: [1, 1] |
+| Matrix powers | Up to A⁶⁴ by repeated squaring (A², A⁴, A⁸, …); negative powers through the inverse; `^(−2)` with brackets | [[1, 1], [0, 1]]²⁰ = [[1, 20], [0, 1]] |
+| Polar form and argument | r from √(a² + b²) and θ from the quadrant, with radians and e^(iθ) form in the notes | −2 + 2i√3 = 4(cos 120° + i sin 120°) |
+| Complex roots | Square roots solved exactly from p² − q² = a and 2pq = b. Other roots use De Moivre, exact when the angles are multiples of 30° or 45°. | cube roots of 8i: √3 + i, −√3 + i, −2i |
+| Partial fractions | Any quartic bottom that splits into two whole-number x² factors | 5/(x⁴ + x³ + 2x² + x + 1) splits over (x² + 1)(x² + x + 1) |
+| Sequences | Cubic and higher rules from repeated differences; aₙ = p·aₙ₋₁ + q·aₙ₋₂ patterns (Fibonacci); Sₙ as a formula in n; d or r from two given terms; recursive rules like aₙ = 3aₙ₋₁ + 1; geometric Σ to ∞; "is N a term?" | 2, 10, 30, 68, 130 gives aₙ = n³ + n |
+| Conics with an xy term | B² − 4AC names the type. Finds the center and the turning angle, then the axes from the turned equation. Also handles degenerate cases and gives asymptotes. | 5x² + 4xy + 2y² − 24x − 12y + 18 = 0 is an ellipse turned 26.57°, center (2, 1), a = 2√3, b = √2 |
+| Domains with tan | tan(u), 1/sin(u) and 1/cos(u) with u = ax + b, in degrees | tan(2x): x ≠ 45° + 90°k |
+| Ranges | p(x)/q(x) up to x² over x² by the discriminant in y, including holes; shifted or scaled sin and cos; e^(−x²) now gives 0 < y ≤ 1 instead of e⁰ | (2x² + 3)/(x² + 1): 2 < y ≤ 3 |
+| Watch keypad | An equation typed with both x and y now goes to the conic solver | x² + y² = 25 gives a circle with center (0, 0) and radius 5 |
+
 ### Checker fixes (not counted as solver changes)
 - The checker now reads "2log(x)" as base 10.
 - It skips points like (±√5, 0) instead of erroring.
@@ -84,17 +109,20 @@ Composition and inverses already worked; their stress cases passed before these 
 
 ## What still fails
 
-None of the 273 test problems fail. These are known limits beyond the suite:
+None of the 341 test problems fail. These are known limits beyond the suite:
 
 | Limit | Why |
 |---|---|
-| Matrix and word problems (det, partial fractions, domain, conics, …) can't be built on the watch keypad. Use the Solve screen (dictation or Scribble) or the iPhone app. | The keypad has no brackets or word keys. The keypad does reach complex arithmetic and ÷ long division. |
-| Eigenvalues, rank and row-echelon form aren't supported; matrix powers stop at 10. | Not in scope. Powers are capped to keep the watch's 32-bit math safe. |
-| Partial fractions need the bottom to split into linear and x² factors (or ax⁴ + bx² + c). | Irreducible cubics need exact roots the solver can't write. |
-| Complex roots of complex numbers, and polar form, aren't supported. | Not in scope; √ of a negative number works. |
-| Sequences must be arithmetic, geometric or quadratic, with at least 3 terms. | Other patterns are ambiguous from a few terms. |
-| Conics with an xy term (rotated) aren't supported. | That needs a rotation of axes. |
-| Domains involving tan, and ranges of general rational functions like x/(x² + 1), aren't supported. | These need calculus or a discriminant argument the solver doesn't do yet; it says so instead of guessing. |
+| Matrix and word problems (det, eigenvalues, partial fractions, domain, …) can't be built on the watch keypad. Use the Solve screen (dictation or Scribble) or the iPhone app. | The keypad has no brackets or word keys. It does reach complex arithmetic, ÷ long division and conics typed as equations. |
+| Eigenvalues stop at 4 × 4. Cubic and quartic roots that aren't fractions come out as decimals. Complex eigenvalues get no eigenvectors. | Exact cubic roots (Cardano) are too long to read on a watch. |
+| Matrix powers stop at 64. | This keeps the watch's 32-bit math from overflowing. |
+| Partial fractions need the bottom to split into whole-number linear and x² factors. | Irreducible cubics need exact roots the solver can't write. |
+| Complex roots are exact only when the angle is a multiple of 30° or 45° and the size has an exact root. Otherwise they are decimals. | Other angles have no short exact cos and sin. |
+| "solve z³ = −8" gives only the real root z = −2. "cube roots of −8" gives all three. | An equation is solved over the real numbers unless it has i in it. |
+| Sequences need at least 5 terms for cubic or two-term-recurrence patterns, and 3 for the others. Recurrences found from a list are written with the two terms before, so 1, 3, 7, 15, 31 (aₙ = 2aₙ₋₁ + 1) shows as aₙ = 3aₙ₋₁ − 2aₙ₋₂. Give the rule itself to get the shorter form. | Fewer terms fit many different patterns. |
+| Infinite sums must be geometric. | Other series need convergence tests. |
+| Turned parabolas give the vertex, the axis and the direction, but not the focus or directrix. Angles that aren't whole degrees are rounded to 2 places. | Not in scope yet. |
+| Domains with tan, 1/sin or 1/cos need a linear inside and no other restrictions in the same function. Ranges need calculus beyond x² over x² (e.g. x³/(x² + 1), x·eˣ). | The solver says it can't do these instead of guessing. |
 
 ## Rerunning
 
