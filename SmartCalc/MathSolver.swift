@@ -8404,7 +8404,13 @@ extension MathSolver {
             working = substitute(p.expression("n"), variable: "n", with: .integer(k)).row.plainText
         case .recurrence(let p, let q, _):
             explanation = "Keep using \(recurrenceText(p, q)) up to n = \(k)"
-            working = k >= 3 ? recurrenceWorking(p, q, try termValue(rule, k - 1), try termValue(rule, k - 2)) : value.plainText
+            if k >= 3 {
+                let previous = try termValue(rule, k - 1)
+                let before = try termValue(rule, k - 2)
+                working = recurrenceWorking(p, q, previous, before)
+            } else {
+                working = value.plainText
+            }
         }
         steps.add(explanation, label.row + MathRow.text(" = \(working) = ") + MathExpr.number(value).row)
         let answer = label.row + MathRow.text(" = ") + MathExpr.number(value).row
@@ -9848,17 +9854,20 @@ extension MathSolver {
                 equations.append(joinedTerms(terms).row.plainText + " = 0")
             }
             var vectors: [String] = []
+            var scaled = false
             for f in free {
                 var v = [Num](repeating: .zero, count: n)
                 v[f] = .one
                 for (row, column) in reduced.pivots.enumerated() { v[column] = reduced.matrix.rows[row][f].negated }
                 let whole = wholeNumbers(v).map { $0.map { Num.integer($0) } } ?? v
+                if whole != v { scaled = true }
                 vectors.append("[" + whole.map(\.plainText).joined(separator: ", ") + "]")
             }
             let freeNames = free.map { names[$0] }.joined(separator: " and ")
             steps.add("For λ = \(value.plainText), row reduce A − λI to solve (A − λI)v = 0", MathRow.text(reduced.matrix.text))
             let lead = equations.isEmpty ? "" : equations.joined(separator: ", ") + ". "
-            steps.add(lead + "\(freeNames) can be anything: set \(free.count == 1 ? "it" : "each in turn") to 1",
+            steps.add(lead + "\(freeNames) can be anything: set \(free.count == 1 ? "it" : "each in turn") to 1"
+                      + (scaled ? ", then scale to whole numbers" : ""),
                       MathRow.text("v = " + vectors.joined(separator: ", ")))
             pieces.append("λ = \(value.plainText): " + vectors.joined(separator: ", "))
         }
@@ -10428,8 +10437,10 @@ extension MathSolver {
             list.add("\(aj) is \(gap) \(steps) after \(ai), so \(aj) − \(ai) = \(gap)d",
                      MathRow.text("\(w.plainText) − \(factorText(u)) = \(gap)d, so d = \(d.plainText)"))
             if i != 1 {
-                list.add("Go back to the first term: a₁ = \(ai) − \(i - 1)d",
-                         MathRow.text("a₁ = \(u.plainText) − \(i - 1) × \(factorText(d)) = \(first.plainText)"))
+                let back = i == 2 ? "d" : "\(i - 1)d"
+                let working = i == 2 ? factorText(d) : "\(i - 1) × \(factorText(d))"
+                list.add("Go back to the first term: a₁ = \(ai) − \(back)",
+                         MathRow.text("a₁ = \(u.plainText) − \(working) = \(first.plainText)"))
             }
             return (.arithmetic(first: first, difference: d), list)
         }
@@ -10448,7 +10459,7 @@ extension MathSolver {
         list.add("\(aj) is \(gap) \(steps) after \(ai), so \(aj) ÷ \(ai) = r\(power)",
                  MathRow.text("r\(power) = \(w.plainText) ÷ \(factorText(u)) = \(Num.exact(ratio).plainText), so r = \(r.plainText)\(other)"))
         if i != 1 {
-            let back = superscriptText(String(i - 1)) ?? "^\(i - 1)"
+            let back = i == 2 ? "" : (superscriptText(String(i - 1)) ?? "^\(i - 1)")
             list.add("Go back to the first term: a₁ = \(ai) ÷ r\(back)",
                      MathRow.text("a₁ = \(u.plainText) ÷ \(factorText(r))\(back) = \(first.plainText)"))
         }
@@ -10491,8 +10502,10 @@ extension MathSolver {
             filled = substitute(filled, variable: "n", with: .integer(index))
             let value = try evaluate(filled)
             terms.append(value)
-            if index <= 8 || index == target {
+            if index <= 10 || index == target {
                 steps.add("n = \(index)", MathRow.text("\(subscriptLabel("a", String(index)).text) = \(filled.row.plainText) = \(value.plainText)"))
+            } else if index == 11 {
+                steps.add("Keep going the same way up to n = \(target)", MathRow.text("…"))
             }
         }
         let problem = MathRow.text(s)
@@ -10586,7 +10599,13 @@ extension MathSolver {
                   MathRow.text("B² − 4AC = \(factorText(b))² − 4 × \(factorText(a)) × \(factorText(c)) = \(disc.plainText)"))
         let thetaDegrees = atan2(b.double, a.minus(c).double) / 2 * 180 / .pi
         let angle = angleText(thetaDegrees)
-        let turn = a == c ? "A = C, so 2θ = \(b.isNegative ? "−90°" : "90°")" : "tan 2θ = B/(A − C) = \(try b.divided(by: a.minus(c)).plainText)"
+        let turn: String
+        if a == c {
+            turn = "A = C, so 2θ = " + (b.isNegative ? "−90°" : "90°")
+        } else {
+            let ratio = try b.divided(by: a.minus(c))
+            turn = "tan 2θ = B/(A − C) = " + ratio.plainText
+        }
         if disc.isZero {
             return try rotatedParabola(a: a, b: b, c: c, d: d, e: e, f: f, angle: angle, turn: turn, problem: problem, steps: steps)
         }
@@ -10602,7 +10621,11 @@ extension MathSolver {
                   MathRow.text(linearXY(Num.integer(2).times(a), b, d) + " = 0 and " + linearXY(b, Num.integer(2).times(c), e) + " = 0, so the center is " + point))
         steps.add("Turn the axes by θ, where \(turn)", MathRow.text("θ = \(angle)"))
         let rightSide = moved.negated
-        func coefficient(_ n: Num) -> String { n.isOne ? "" : numberText(n) }
+        func coefficient(_ n: Num) -> String {
+            if n.isOne { return "" }
+            let t = numberText(n)
+            return t.contains("/") || t.contains("√") || t.contains(".") ? "(\(t))" : t
+        }
         let smallSize = small.isNegative ? small.negated : small
         steps.add("Move the center to (0, 0): the number becomes F + (Dh + Ek)/2 = \(numberText(moved)). Turning makes the x′² and y′² numbers ((A + C) ± √((A − C)² + B²))/2",
                   MathRow.text("\(coefficient(big))x′² \(small.isNegative ? "−" : "+") \(coefficient(smallSize))y′² = \(numberText(rightSide))"))
@@ -10639,7 +10662,8 @@ extension MathSolver {
         var lines: [String] = []
         if c.isZero {
             lines.append("x = \(h.plainText)")
-            let slope = a.isZero ? Num.zero : try a.negated.divided(by: b)
+            var slope = Num.zero
+            if !a.isZero { slope = try a.negated.divided(by: b) }
             lines.append(slopeLine(slope.plainText, h, k))
         } else {
             for root in labeledRoots(Poly(a, b, c), variable: "m") { lines.append(slopeLine(root.label, h, k)) }
@@ -10754,6 +10778,12 @@ extension MathSolver {
                 let k = part.c[0]
                 let body = Poly.term(k.isNegative ? k.negated : k, power: power, variable: v).row.plainText
                 pieces.append((pieces.isEmpty ? (k.isNegative ? "−" : "") : (k.isNegative ? " − " : " + ")) + body)
+            } else if part.c.filter({ !$0.isZero }).count == 1 || power == 0 {
+                let unknown = power == 2 ? "\(v)²" : (power == 1 ? v : "")
+                let body = part.expression("y").row.plainText + unknown
+                let negative = body.hasPrefix("−")
+                let size = negative ? String(body.dropFirst()) : body
+                pieces.append((pieces.isEmpty ? (negative ? "−" : "") : (negative ? " − " : " + ")) + size)
             } else {
                 let unknown = power == 2 ? "\(v)²" : (power == 1 ? v : "")
                 pieces.append((pieces.isEmpty ? "" : " + ") + "(" + part.expression("y").row.plainText + ")" + unknown)
@@ -10787,9 +10817,11 @@ extension MathSolver {
         }
         if onlyWithHoles && holes.isEmpty { return nil }
         guard top.degree <= 2, bottom.degree <= 2 else { return nil }
-        let simpler: MathExpr = bottom.degree == 0
-            ? top.scaled(by: try Num.one.divided(by: bottom.c[0])).expression(v)
-            : .fraction(top.expression(v), bottom.expression(v))
+        var simpler = MathExpr.fraction(top.expression(v), bottom.expression(v))
+        if bottom.degree == 0 {
+            let scale = try Num.one.divided(by: bottom.c[0])
+            simpler = top.scaled(by: scale).expression(v)
+        }
         if !holes.isEmpty {
             let excluded = holes.map { "\(v) = \($0.plainText)" }.joined(separator: " and ")
             steps.add("(\(common.expression(v).row.plainText)) cancels, but \(excluded) still isn't allowed", MathExpr.equationRow(original, simpler))
@@ -10800,7 +10832,8 @@ extension MathSolver {
         let partB = Poly(p[1].negated, q[1])
         let partC = Poly(p[0].negated, q[0])
         let disc = try partB.times(partB).minus(try partA.times(partC).scaled(by: .integer(4)))
-        steps.add("Set y = \(simpler.row.plainText) and multiply by the bottom. A number y is an output when this has a real \(v)",
+        steps.add("Set y = \(simpler.row.plainText)" + (bottom.degree == 0 ? " and rearrange" : " and multiply by the bottom")
+                  + ". A number y is an output when this has a real \(v)",
                   MathRow.text(quadraticInText(partA, partB, partC, variable: v) + " = 0"))
         if !partA.isZero {
             steps.add("When the \(v)² part isn't 0, that needs b² − 4ac ≥ 0", MathRow.text(disc.expression("y").row.plainText + " ≥ 0"))
