@@ -149,6 +149,8 @@ enum MathSolver {
 
     /// Solves typed, written or dictated text.
     static func solve(_ text: String) throws -> MathSolution {
+        // "What is the range of this quadratic? f(x) = x² − 4" → "range of f(x) = x² − 4".
+        let text = quizWording(text)
         // "y = mx + b for x", "solve for r: A = πr²", "find x if …": the letter to solve for.
         let lowered = text.lowercased()
         let target = groups(#"\s+for\s+([a-z])\s*[.?]?\s*$"#, lowered)?.first
@@ -177,6 +179,7 @@ enum MathSolver {
         if trimmed.hasPrefix("±"), !trimmed.contains("=") {
             return withPlusOrMinus(try solvePrepared(String(trimmed.dropFirst()), target: target))
         }
+        if let rounded = try roundingRequest(prepared, target: target) { return rounded }
         // "7^(1/2) in radical form", "(√10)³ in exponential form".
         if let written = try powerFormRequest(prepared) { return written }
         if let calculusSolution = try calculus(prepared) { return calculusSolution }
@@ -4536,6 +4539,8 @@ extension MathSolver {
     /// Problems that say what they want: the line through two points, the midpoint, f(4),
     /// "2x + 3 when x = 4", the vertex, completing the square, the zeros, the slope of a line.
     fileprivate static func request(_ text: String) throws -> MathSolution? {
+        // Quiz questions: smallest root, x-intercepts as points, axis of symmetry from a vertex, y-intercept of a curve.
+        if let found = try quizRequest(text) { return found }
         // {(1, 2), (3, 4)}: the inverse, domain or range. f(x) and g(x): inverses and f(g(x)).
         if let found = try relationRequest(text) { return found }
         if let found = try functionsRequest(text) { return found }
@@ -4931,6 +4936,13 @@ extension MathSolver {
         let keyword = #"^(.+?)\s*(?:\bwhen\b|\bif\b|\bwhere\b|\bat\b|\bwith\b|\bfor\b|\bgiven(?:\s+that)?\b|\bsubstituting\b|\bsubstitute\b|\bputting\b|\bletting\b|\blet\b)\s*([a-z]\s*=.+)$"#
         let comma = #"^([^=]+?)\s*[,;]\s*([a-z]\s*=[^=]+(?:[,;]\s*[a-z]\s*=[^=]+)*)$"#
         guard let g = groups(keyword, text) ?? groups(comma, text) else { return nil }
+        // "r = ∛(V/π), find r when V = 500": the question in the middle names the letter to find.
+        var head = g[0]
+        var asked: String? = nil
+        if let q = groups(#"^(.+?)\s*[,;.]?\s*(?:and\s+)?(?:find|what\s+is|what's|calculate|work\s+out|evaluate|solve\s+for|get)\s+(?:the\s+value\s+of\s+)?([a-z])\s*$"#, head) {
+            head = q[0]
+            asked = q[1].lowercased()
+        }
         var assignments: [(letter: String, value: MathExpr)] = []
         for piece in replacingMatches(of: #"\s*(?:,|;|\band\b)\s*"#, in: g[1], with: "\u{1}").split(separator: "\u{1}") {
             let parts = piece.split(separator: "=", omittingEmptySubsequences: false)
@@ -4939,7 +4951,7 @@ extension MathSolver {
                   let value = try? MathParser.parse(parts[1]) else { return nil }
             assignments.append((String(letter).lowercased(), value))
         }
-        let sides = g[0].split(separator: "=", omittingEmptySubsequences: false).map(String.init)
+        let sides = head.split(separator: "=", omittingEmptySubsequences: false).map(String.init)
         guard !assignments.isEmpty, sides.count <= 2, let first = try? MathParser.parse(sides[0]) else { return nil }
         var second: MathExpr? = nil
         if sides.count == 2 {
@@ -4967,10 +4979,27 @@ extension MathSolver {
         let result: MathSolution
         if let second {
             problem = MathExpr.equationRow(first, second) + MathRow.text(" when \(given)")
+            if case .variable(let letter) = first, !second.variables.contains(letter),
+               !assignments.contains(where: { $0.letter == letter }), (try? filled(second))?.variables.isEmpty == true {
+                // A formula already solved for its letter: put the numbers in and work it out.
+                let e = try filled(second)
+                let front = MathRow.text("\(letter) = ")
+                steps.add("Put in \(given)", front + e.row)
+                let worked = try solveExpression(e)
+                for step in worked.steps { steps.add(step.explanation, front + step.math) }
+                let answer = front + worked.answer
+                var notes = worked.notes
+                if worked.number?.rational == nil, let d = worked.value,
+                   !notes.contains(where: { $0.hasPrefix("Nearest hundredth") }) {
+                    notes.append("Nearest hundredth: " + hundredthText(d))
+                }
+                return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                                    notes: notes, value: worked.value, number: worked.number)
+            }
             let l = try filled(first)
             let r = try filled(second)
             steps.add("Put in \(given)", MathExpr.equationRow(l, r))
-            result = try solveEquation(l, r)
+            result = try solveEquation(l, r, solvingFor: asked)
         } else {
             problem = first.row + MathRow.text(" when \(given)")
             let e = try filled(first)
@@ -5875,7 +5904,7 @@ extension MathSolver {
 
     /// Every f(x) = …, g(x) = … and h(x) = … in the problem, and the rest of the text without them.
     private static func functionDefinitions(_ text: String) -> (definitions: [FunctionDefinition], rest: String) {
-        let pattern = #"\b([fgh])\s*\(\s*([a-z])\s*\)\s*=\s*([^,;=]+?)\s*(?=[,;]|\.\s|\band\b|\bfind\b|\bwhen\b|\bif\b|\bat\b|\bare\b|$)"#
+        let pattern = #"\b([fgh])\s*\(\s*([a-z])\s*\)\s*=\s*([^,;=?]+?)\s*(?=[,;?]|\.\s|\band\b|\bfind\b|\bwhen\b|\bif\b|\bat\b|\bare\b|\binverses?\b|\bshow\b|\bverify\b|\bprove\b|$)"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return ([], text) }
         var definitions: [FunctionDefinition] = []
         var rest = ""
@@ -5927,6 +5956,11 @@ extension MathSolver {
                 let d = definitions[0]
                 return try inverseFunction(name: d.name, letter: d.letter, body: d.body)
             }
+            return try inverseCheck(definitions[0], definitions[1])
+        }
+        // "show (f∘g)(x) = x and (g∘f)(x) = x", "verify f(g(x)) = x": that's checking they're inverses.
+        let undoes = #"\(\s*[fgh]\s*(?:∘|°|o)\s*[fgh]\s*\)\s*\(\s*[a-z]\s*\)\s*=\s*[a-z]\b|\b[fgh]\s*\(\s*[fgh]\s*\(\s*[a-z]\s*\)\s*\)\s*=\s*[a-z]\b"#
+        if definitions.count >= 2, has(undoes, rest) || has(#"\b(?:show|verify|prove|check|confirm)\b.*(?:∘|°|\b[fgh]\s*\(\s*[fgh]\s*\()"#, rest) {
             return try inverseCheck(definitions[0], definitions[1])
         }
         if let found = try combination(rest, byName) { return found }
@@ -6408,7 +6442,71 @@ extension MathSolver {
             let shown = g[2] == "-" ? "−" : g[2] == "*" || g[2] == "·" ? "×" : g[2] == "÷" ? "/" : g[2]
             return try combined(f, g[2], h, argumentText: g[1], label: "\(f.name)(\(g[1])) \(shown) \(h.name)(\(g[1]))")
         }
+        let call = #"(?:\d+(?:\.\d+)?\s*)?[fgh]\s*\(\s*[^()]+?\s*\)"#
+        if let written = groups(#"((?:[−-]\s*)?"# + call + #"(?:\s*[+−\-]\s*"# + call + #")*)"#, rest)?.first,
+           has(#"\d\s*[fgh]\s*\(|[+−\-]\s*\d*\s*[fgh]\s*\("#, written) {
+            return try linearCombination(written, byName)
+        }
         return nil
+    }
+
+    /// 3f(x) − 4g(x): put each function in, then multiply out. With a number, 3f(2) − 4g(2), work each one out first.
+    private static func linearCombination(_ written: String, _ byName: [String: FunctionDefinition]) throws -> MathSolution? {
+        guard let regex = try? NSRegularExpression(pattern: #"([fgh])\s*\(\s*([^()]+?)\s*\)"#, options: [.caseInsensitive]) else { return nil }
+        let ns = written as NSString
+        let matches = regex.matches(in: written, range: NSRange(location: 0, length: ns.length))
+        var argumentText: String? = nil
+        var used: [FunctionDefinition] = []
+        for match in matches {
+            let name = ns.substring(with: match.range(at: 1)).lowercased()
+            let arg = ns.substring(with: match.range(at: 2))
+            guard let d = byName[name], argumentText == nil || argumentText == arg else { return nil }
+            argumentText = arg
+            if !used.contains(where: { $0.name == name }) { used.append(d) }
+        }
+        guard let argumentText, !matches.isEmpty else { return nil }
+        let argument = try MathParser.parse(argumentText)
+        let shownArgument = argument.row.plainText
+        let numeric = argument.variables.isEmpty
+        var pieces: [String: String] = [:]
+        var worked: [String] = []
+        for d in used {
+            if numeric {
+                let a = try evaluate(argument)
+                guard let value = try calculate(substitute(d.body, variable: d.letter, with: a)).number else { return nil }
+                pieces[d.name] = value.plainText
+                worked.append("\(d.name)(\(shownArgument)) = \(value.plainText)")
+            } else {
+                pieces[d.name] = plugIn(d.body, letter: d.letter, with: argument).row.plainText
+                worked.append("\(d.name)(\(shownArgument)) = \(pieces[d.name] ?? "")")
+            }
+        }
+        var text = written
+        for match in matches.reversed() {
+            let name = ns.substring(with: match.range(at: 1)).lowercased()
+            guard let piece = pieces[name], let range = Range(match.range, in: text) else { return nil }
+            text.replaceSubrange(range, with: "(" + piece + ")")
+        }
+        var label = replacingMatches(of: #"\s*([+−\-])\s*"#, in: written.replacingOccurrences(of: "-", with: "−"), with: " $1 ")
+        label = replacingMatches(of: #"\s+"#, in: label, with: " ").trimmingCharacters(in: .whitespaces)
+        if label.hasPrefix("− ") { label = "−" + label.dropFirst(2) }
+        let joined = try MathParser.parse(text)
+        let front = MathRow.text(label + " = ")
+        let problem = definitionsRow(used) + MathRow.text(",  " + label)
+        var steps = StepList()
+        if numeric {
+            steps.add("Work out " + worked.joined(separator: " and "), front + joined.row)
+            let result = try calculate(joined)
+            for step in result.steps { steps.add(step.explanation, front + step.math) }
+            let answer = front + result.answer
+            return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                                notes: result.notes, value: result.value, number: result.number)
+        }
+        steps.add("Put in " + worked.joined(separator: " and "), front + joined.row)
+        let result = tidiedExpression(joined) ?? joined
+        if result.row != joined.row { steps.add("Multiply out and collect like terms", front + result.row) }
+        let answer = front + result.row
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
     }
 }
 
@@ -10876,5 +10974,266 @@ extension MathSolver {
         let found = sectionsText(distinct, variable: "y", allowed: reachable)
         steps.add("Check the edges and the special values of y", MathRow.text(found.text))
         return found
+    }
+}
+
+// MARK: - Quiz wording: "the range of this quadratic", smallest root, intercepts as points, rounding
+
+extension MathSolver {
+
+    /// Quiz and worksheet wording made plain:
+    /// "Find the vertex of the following quadratic. f(x) = x² − x − 6" → "vertex of f(x) = x² − x − 6",
+    /// "What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5" → "maximum of −16x² + 96x + 5".
+    static func quizWording(_ text: String) -> String {
+        let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let rewritten = extremeWordProblem(s) { return rewritten }
+        let lead = #"^\s*(?:please\s+)?(?:name|state|give|identify|find|determine|write\s+down|what\s+is|what's|whats|what\s+are)\s+(?:the\s+)?"#
+        let feature = #"(?:vertex|turning\s+point|axis\s+of\s+symmetry|[xy]\s*-?\s*intercepts?|intercepts|zeros?|zeroes|roots?|solutions?|(?:smallest|largest|greatest|least|biggest|lowest|highest)\s+(?:real\s+)?(?:roots?|zeros?|zeroes|solutions?|x\s*-?\s*intercepts?)|maximum|minimum|max|min|domain|range)\b"#
+        guard has(lead + feature, s) || has(#"^\s*(?:the\s+)?"# + feature, s) else { return text }
+        let plain = replacingMatches(of: lead, in: s, with: "")
+        // "of the following quadratic:", "for this quadratic?", "of a parabola", "of the graph of".
+        return replacingMatches(of: #"\s+(?:of|for)\s+(?:this|these|the\s+following|following|the\s+given|the|a|an|each)\s+(?:quadratic|function|parabola|equation|polynomial|graph|curve)s?(?:\s+(?:function|equation))?(?:\s+of)?\s*[:.?]?\s*"#,
+                                in: plain, with: " of ")
+    }
+
+    /// A word problem with the function last: "… What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5".
+    private static func extremeWordProblem(_ s: String) -> String? {
+        guard let g = groups(#"^(.*?)(?:\b[a-z]\s*\(\s*[a-z]\s*\)|\b[hy])\s*=\s*([^=?]+?)\s*[.?]?\s*$"#, s) else { return nil }
+        let sentences = g[0].components(separatedBy: CharacterSet(charactersIn: ".?!:"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard let question = sentences.last else { return nil }
+        let excluded = #"\b(?:roots?|zeros?|zeroes|intercepts?|domain|range|vertex|axis|solutions?|solve|inverse|slope|derivative|integral|average|rate)\b"#
+        guard !has(excluded, question) else { return nil }
+        let body = g[1].trimmingCharacters(in: .whitespaces)
+        // "When does it reach its highest point?" asks for the time too: the vertex gives both.
+        let timing = has(#"\b(?:when|what\s+time|how\s+long|how\s+many\s+seconds|after\s+how)\b"#, question)
+        if has(#"\b(?:maximum|max|highest|greatest|largest|biggest|peak|tallest|how\s+high)\b"#, question) {
+            return (timing ? "vertex of " : "maximum of ") + body
+        }
+        if has(#"\b(?:minimum|min|lowest|least|smallest)\b"#, question) {
+            return (timing ? "vertex of " : "minimum of ") + body
+        }
+        return nil
+    }
+
+    /// Axis of symmetry from the vertex, smallest or largest root, x-intercepts as points, the y-intercept of a curve.
+    fileprivate static func quizRequest(_ text: String) throws -> MathSolution? {
+        if let g = groups(#"^(?:the\s+)?axis\s+of\s+symmetry\b.*?\bvertex\b\s*(?:of|at|=)?\s*\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)"#, text),
+           let h = plainNumber(g[0]), let k = plainNumber(g[1]) {
+            let answer = MathExpr.equationRow(.variable("x"), .number(h))
+            var steps = StepList()
+            steps.add("The axis of symmetry is the up-and-down line through the vertex, so x is the vertex's x-value", answer)
+            return MathSolution(problem: MathRow.text("Axis of symmetry, vertex ") + pointRow(h, k), steps: steps.steps,
+                                answer: answer, answerText: answer.plainText, notes: ["Vertex: " + pointRow(h, k).plainText],
+                                value: h.double, number: h)
+        }
+        if let g = groups(#"^(?:the\s+)?(smallest|least|lowest|largest|greatest|biggest|highest)\s+(?:real\s+)?(?:roots?|zeros?|zeroes|solutions?|x\s*-?\s*intercepts?)\s+(?:of\s+)?(.+)$"#, text) {
+            return try extremeRoot(g[1], smallest: ["smallest", "least", "lowest"].contains(g[0].lowercased()))
+        }
+        if let g = groups(#"^(?:the\s+)?x\s*-?\s*intercepts?\s+(?:of\s+)?(.+)$"#, text) {
+            return try interceptPoints(g[0])
+        }
+        if let g = groups(#"^(?:the\s+)?y\s*-?\s*intercept\s+(?:of\s+)?(.+)$"#, text) {
+            return try curveYIntercept(g[0])
+        }
+        return nil
+    }
+
+    private struct PolynomialEquation {
+        let left: MathExpr
+        let right: MathExpr
+        let p: Poly
+        let v: String
+    }
+
+    /// "f(x) = (x + 4)(x + 8)" or "x² = 4" as p = 0, for a polynomial in one letter. Nil otherwise.
+    private static func polynomialToSolve(_ text: String) -> PolynomialEquation? {
+        let sides = stripFunctionName(text).split(separator: "=", omittingEmptySubsequences: false).map(String.init)
+        guard sides.count <= 2, let left = try? MathParser.parse(sides[0]) else { return nil }
+        var right = MathExpr.number(.zero)
+        if sides.count == 2 {
+            guard let parsed = try? MathParser.parse(sides[1]) else { return nil }
+            right = parsed
+        }
+        let names = left.variables.union(right.variables)
+        guard names.count == 1, let v = names.first,
+              let p = try? polynomial(left, variable: v).minus(polynomial(right, variable: v)), p.degree >= 1 else { return nil }
+        return PolynomialEquation(left: left, right: right, p: p, v: v)
+    }
+
+    /// The real roots of p, smallest first, each written the way the solved answer writes it: −8, 2 + √3, 1/2.
+    private static func writtenRoots(_ p: Poly, answerText: String) -> [(value: Num, written: MathExpr)] {
+        var written: [MathExpr] = []
+        for raw in answerText.components(separatedBy: " or ") {
+            var piece = replacingMatches(of: #"^\s*[a-z]\s*[=≈]\s*"#, in: raw, with: "")
+            piece = replacingMatches(of: #"\s*\([^()]*(?:double|repeated|twice)[^()]*\)\s*$"#, in: piece, with: "")
+            var variants = [piece]
+            if piece.hasPrefix("±") {
+                variants = [String(piece.dropFirst()), "−" + String(piece.dropFirst())]
+            } else if piece.contains("±") {
+                variants = [piece.replacingOccurrences(of: "±", with: "+"), piece.replacingOccurrences(of: "±", with: "−")]
+            }
+            for variant in variants {
+                if let e = try? MathParser.parse(variant), e.variables.isEmpty { written.append(e) }
+            }
+        }
+        var found: [(value: Num, written: MathExpr)] = []
+        for r in realRoots(of: p).sorted(by: { $0.double < $1.double })
+        where !found.contains(where: { abs($0.value.double - r.double) < 1e-9 * max(1, abs(r.double)) }) {
+            let match = written.first { e in
+                guard let value = try? evaluate(e) else { return false }
+                return abs(value.double - r.double) < 1e-7 * max(1, abs(r.double))
+            }
+            found.append((r, match ?? .number(r)))
+        }
+        return found
+    }
+
+    /// "smallest root of f(x) = (x + 4)(x + 8)": solve, then pick from the roots in order.
+    private static func extremeRoot(_ text: String, smallest: Bool) throws -> MathSolution? {
+        guard let found = polynomialToSolve(text) else { return nil }
+        let solved = try solveEquation(found.left, found.right)
+        var steps = StepList()
+        for step in solved.steps { steps.add(step.explanation, step.math) }
+        let word = smallest ? "smallest" : "largest"
+        let problem = MathRow.text((smallest ? "Smallest" : "Largest") + " root of ") + MathExpr.equationRow(found.left, found.right)
+        let roots = writtenRoots(found.p, answerText: solved.answerText)
+        guard let pick = smallest ? roots.first : roots.last else {
+            let none = "No real roots"
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(none), answerText: none,
+                                notes: [solved.answerText])
+        }
+        let answer = MathExpr.equationRow(.variable(found.v), pick.written)
+        if roots.count > 1 {
+            let listed = roots.map { $0.written.row.plainText }.joined(separator: ", ")
+            steps.add("In order the roots are \(listed). The \(word) is \(pick.written.row.plainText)", answer)
+        }
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                            notes: ["All roots: " + solved.answerText], value: pick.value.double, number: pick.value)
+    }
+
+    /// "x-intercepts of f(x) = x² − x − 6" → (−2, 0) and (3, 0).
+    private static func interceptPoints(_ text: String) throws -> MathSolution? {
+        guard !stripFunctionName(text).contains("="), let found = polynomialToSolve(text) else { return nil }
+        let solved = try solveEquation(found.left, found.right)
+        var steps = StepList()
+        steps.add("The x-intercepts are where the graph crosses the x-axis, where y = 0", MathExpr.equationRow(found.left, found.right))
+        for step in solved.steps { steps.add(step.explanation, step.math) }
+        let problem = MathRow.text("x-intercepts of y = ") + found.left.row
+        let roots = writtenRoots(found.p, answerText: solved.answerText)
+        guard !roots.isEmpty else {
+            let none = "No x-intercepts"
+            steps.add("There are no real solutions, so the graph never touches the x-axis", MathRow.text(none))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(none), answerText: none,
+                                notes: [solved.answerText])
+        }
+        var answer = MathRow()
+        for (index, root) in roots.enumerated() {
+            if index > 0 { answer = answer + MathRow.text(index == roots.count - 1 ? " and " : ", ") }
+            answer = answer + MathRow.text("(") + root.written.row + MathRow.text(", 0)")
+        }
+        steps.add(roots.count == 1 ? "Write it as a point (x, 0)" : "Write them as points (x, 0)", answer)
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                            notes: [solved.answerText])
+    }
+
+    /// "y-intercept of f(x) = 4x² − 7x + 13" → (0, 13). Straight lines have their own steps.
+    private static func curveYIntercept(_ text: String) throws -> MathSolution? {
+        let body = stripFunctionName(text)
+        guard !body.contains("="), let e = try? MathParser.parse(body), e.variables.count == 1, let v = e.variables.first else {
+            return nil
+        }
+        if let p = try? polynomial(e, variable: v), p.degree <= 1 { return nil }
+        let name = groups(#"^\s*([a-z])\s*\(\s*[a-z]\s*\)\s*="#, text)?.first?.lowercased() ?? "y"
+        let call = name == "y" ? "y" : "\(name)(0)"
+        let filled = substitute(e, variable: v, with: .zero)
+        let problem = MathRow.text("y-intercept of y = ") + e.row
+        var steps = StepList()
+        steps.add("The y-intercept is where the graph crosses the y-axis, where \(v) = 0", MathRow.text("\(call) = ") + filled.row)
+        guard let worked = try? calculate(filled), let y = worked.number else {
+            let none = "No y-intercept"
+            steps.add("\(call) isn't defined, so the graph never crosses the y-axis", MathRow.text(none))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(none), answerText: none)
+        }
+        for step in worked.steps { steps.add(step.explanation, MathRow.text("\(call) = ") + step.math) }
+        let answer = pointRow(.zero, y)
+        steps.add("Write it as a point (0, y)", answer)
+        return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
+                            notes: ["\(call) = \(y.plainText)"], value: y.double, number: y)
+    }
+
+    /// "∛548 to the nearest hundredth", "√92 rounded to 3 decimal places", "round to the nearest tenth: 2/3".
+    fileprivate static func roundingRequest(_ text: String, target: String?) throws -> MathSolution? {
+        let place = #"(?:(?:rounded|round(?:ed)?(?:\s+it)?|correct|accurate|approximated?|approx)\s+)?to\s+(?:the\s+)?(?:nearest\s+(tenth|hundredth|thousandth|ten[\s-]*thousandth|whole(?:\s+number)?|integer|one|unit)s?|(\d+)\s+(?:decimal\s+places?|d\.?\s*p\.?|places?))"#
+        let lead = #"(?:(?:use\s+a\s+calculator\s+(?:to\s+)?)?(?:approximate|estimate|round|evaluate|calculate)\s+)?"#
+        let parts: [String]
+        if let g = groups(#"^\s*"# + lead + #"(.+?)\s*,?\s*(?:and\s+)?"# + place + #"\s*$"#, text) {
+            parts = [g[0], g[1], g[2]]
+        } else if let g = groups(#"^\s*(?:round|approximate|estimate)\s+"# + place + #"\s*[:,]?\s*(.+)$"#, text) {
+            parts = [g[2], g[0], g[1]]
+        } else {
+            return nil
+        }
+        let expression = parts[0].trimmingCharacters(in: .whitespaces)
+        guard !expression.isEmpty else { return nil }
+        let word = parts[1].lowercased()
+        let places: Int
+        if let n = Int(parts[2]) {
+            places = min(n, 10)
+        } else if word.hasPrefix("ten") && word.contains("thousandth") {
+            places = 4
+        } else if word.hasPrefix("thousandth") {
+            places = 3
+        } else if word.hasPrefix("hundredth") {
+            places = 2
+        } else if word.hasPrefix("tenth") {
+            places = 1
+        } else {
+            places = 0
+        }
+        let names = ["the nearest whole number", "the nearest tenth", "the nearest hundredth", "the nearest thousandth",
+                     "the nearest ten-thousandth"]
+        let shownPlace = parts[2].isEmpty ? names[places] : "\(places) decimal place\(places == 1 ? "" : "s")"
+        func rounded(_ d: Double) -> String {
+            let factor = pow(10.0, Double(places))
+            let r = (d * factor).rounded() / factor
+            let digits = String(format: "%.\(places)f", abs(r))
+            return (r < 0 && (Double(digits) ?? 0) != 0 ? "−" : "") + digits
+        }
+        let worked = try solvePrepared(expression, target: target)
+        var steps = StepList()
+        for step in worked.steps { steps.add(step.explanation, step.math) }
+        let problem = worked.problem + MathRow.text(" to \(shownPlace)")
+        let before = (has(#"\d\.\d"#, worked.answerText) ? "Before rounding: " : "Exact: ") + worked.answerText
+        var value = worked.value
+        if value == nil, let e = try? MathParser.parse(expression), e.variables.isEmpty, let n = try? evaluate(e) {
+            value = n.double
+        }
+        if let d = value, d.isFinite {
+            let shown = rounded(d)
+            steps.add("Round to \(shownPlace)", MathRow.text(Num.approx(d).plainText + " ≈ " + shown))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(shown), answerText: shown,
+                                notes: [before], value: Double(shown.replacingOccurrences(of: "−", with: "-")))
+        }
+        // An equation: round each solution.
+        var pieces: [String] = []
+        for raw in worked.answerText.components(separatedBy: " or ") {
+            guard let g = groups(#"^\s*([a-z])\s*[=≈]\s*(.+?)\s*$"#, raw) else { return worked }
+            let right = g[1]
+            var variants = [right]
+            if right.hasPrefix("±") {
+                variants = [String(right.dropFirst()), "−" + String(right.dropFirst())]
+            } else if right.contains("±") {
+                variants = [right.replacingOccurrences(of: "±", with: "+"), right.replacingOccurrences(of: "±", with: "−")]
+            }
+            for variant in variants {
+                guard let e = try? MathParser.parse(variant), e.variables.isEmpty, let n = try? evaluate(e) else { return worked }
+                pieces.append("\(g[0]) ≈ " + rounded(n.double))
+            }
+        }
+        guard !pieces.isEmpty else { return worked }
+        let shown = pieces.joined(separator: " or ")
+        steps.add("Round to \(shownPlace)", MathRow.text(shown))
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(shown), answerText: shown, notes: [before])
     }
 }

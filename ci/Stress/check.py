@@ -144,7 +144,10 @@ def has_decimal(text):
 
 
 def strip_label(answer):
-    """'det = −2' → '−2', 'f⁻¹(x) = (3x + 1)/(2 − x)' → '(3x + 1)/(2 − x)'."""
+    """'det = −2' → '−2', 'f⁻¹(x) = (3x + 1)/(2 − x)' → '(3x + 1)/(2 − x)', 'Maximum value 149 at x = 3' → '149'."""
+    m = re.match(r"^(?:local\s+)?(?:maximum|minimum)\s+(?:value\s+)?(.+?)\s+at\b", answer, re.I)
+    if m:
+        return m.group(1)
     return answer.split(" = ")[-1] if " = " in answer else answer
 
 

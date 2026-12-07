@@ -1117,6 +1117,73 @@ for problem in ["rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]]", "rref of [[2, 4, �
     }
 }
 
+// MARK: Tier 8: a class quiz and worksheet (quadratic features, rounding, k·f(x) ± m·g(x), inverse checks)
+
+for (problem, expected) in [
+    ("what is the range of this quadratic? f(x) = x² − 4", "Range: y ≥ −4"),
+    ("what is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5", "Maximum value 149 at x = 3"),
+    ("The following formula represents the height of a ball that was hit in the infield during a baseball game. "
+     + "What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5", "Maximum value 149 at x = 3"),
+    ("minimum value of f(x) = 2x² − 8x + 3", "Minimum value −5 at x = 2"),
+    ("when does the ball reach its highest point? h = −16t² + 64t", "(2, 64)"),
+    ("what is the y-intercept of the following quadratic: f(x) = 4x² − 7x + 13", "(0, 13)"),
+    ("y-intercept of y = 2x + 3", "(0, 3)"),
+    ("x-intercept of 2x + 3y = 6", "(3, 0)"),
+    ("find the vertex of the following quadratic. f(x) = x² − x − 6", "(1/2, −25/4)"),
+    ("what is the axis of symmetry of a quadratic that has a vertex of (−4, 6)?", "x = −4"),
+    ("name the smallest root of the function: f(x) = (x + 4)(x + 8)", "x = −8"),
+    ("largest root of f(x) = (x + 4)(x + 8)", "x = −4"),
+    ("x-intercepts of f(x) = x² − x − 6", "(−2, 0) and (3, 0)"),
+    ("x-intercepts of y = x² + 1", "No x-intercepts"),
+    ("∛548 to the nearest hundredth", "8.18"),
+    ("⁶√(5673²) to the nearest hundredth", "17.83"),
+    ("⁵√(−4382) to the nearest hundredth", "−5.35"),
+    ("√2 to 3 decimal places", "1.414"),
+    ("round to the nearest tenth: 2/3", "0.7"),
+    ("y = 2x + 3 when x = 4", "y = 11"),
+    ("2x + 3 when x = 4", "11"),
+    ("Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3f(x) − 4g(x)", "3f(x) − 4g(x) = −6x + 25"),
+    ("Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3g(x) − 4f(x)", "3g(x) − 4f(x) = x − 24"),
+    ("f(x) = 2x + 3, g(x) = 3x − 4, 2f(1) + g(1)", "2f(1) + g(1) = 9"),
+    ("Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f ∘ g)(−2)", "(f∘g)(−2) = −17"),
+    ("are f(x) = −6x + 8 and g(x) = (8 − x)/6 inverses of each other?", "Yes, they're inverses"),
+    ("are f(x) = 4x + 15 and g(x) = 1/4x − 15 inverses of each other?", "No, they're not inverses"),
+    ("f(x) = 4x + 15 and g(x) = 1/4x − 15, show (f∘g)(x) = x and (g∘f)(x) = x", "No, they're not inverses"),
+    ("inverse of f(x) = −2x + 6", "f⁻¹(x) = (−x + 6)/2"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("quiz \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("quiz \(problem) has steps", got?.steps.isEmpty == false, "no steps")
+}
+let quizDomain = try? MathSolver.solve("what is the domain for this quadratic? f(x) = (x − 3)² + 2")
+check("quiz domain is all real numbers", quizDomain?.answerText.lowercased().contains("all real") == true,
+      "got \(String(describing: quizDomain?.answerText))")
+let quizFormula = try? MathSolver.solve("r = ∛(V/π), find r when V = 500")
+check("quiz formula r = ∛(V/π) at V = 500", quizFormula?.answerText.hasPrefix("r = ") == true
+      && close(quizFormula?.value, 5.419260701), "got \(String(describing: quizFormula?.answerText)) \(String(describing: quizFormula?.value))")
+let quizIrrational = try? MathSolver.solve("smallest root of x² − 2x − 1")
+check("quiz smallest root keeps the exact form", quizIrrational?.answerText.contains("√") == true
+      && close(quizIrrational?.value, 1 - 2.0.squareRoot()), "got \(String(describing: quizIrrational?.answerText))")
+check("quiz √(x²) keeps the |x| note", (try? MathSolver.solve("√(x²)"))?.notes.contains("If letters can be negative: |x|") == true,
+      "notes: \(String(describing: (try? MathSolver.solve("√(x²)"))?.notes))")
+for problem in ["x-intercepts of f(x) = x² − x − 6", "name the smallest root of the function: f(x) = (x + 4)(x + 8)",
+                "∛548 to the nearest hundredth", "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3f(x) − 4g(x)",
+                "r = ∛(V/π), find r when V = 500", "what is the y-intercept of the following quadratic: f(x) = 4x² − 7x + 13",
+                "what is the axis of symmetry of a quadratic that has a vertex of (−4, 6)?",
+                "f(x) = 4x + 15 and g(x) = 1/4x − 15, show (f∘g)(x) = x and (g∘f)(x) = x"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+        print("   ANSWER \(worked.answerText)   NOTES \(worked.notes)")
+    } else {
+        do {
+            _ = try MathSolver.solve(problem)
+        } catch {
+            print("== \(problem)   FAILED \(error)")
+        }
+    }
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

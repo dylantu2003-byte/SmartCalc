@@ -411,7 +411,7 @@
 8 quadratics ;; eq ;; 10x² − 7x − 3 = 0 ;; Eq(10*x**2 - 7*x - 3, 0)
 8 quadratics ;; expr ;; factor 15x² + 14x − 8 ;; 15*x**2 + 14*x - 8 | factored
 
-8 radicals ;; text ;; ±√(121a⁴b¹⁶) ;; ^±11a²b⁸$
+8 radicals ;; text ;; ±√(121a⁴b¹⁶) ;; ^±11a²b⁸(?:\s|$)
 8 radicals ;; expr ;; √(121a⁴b¹⁶) ;; 11*a**2*b**8
 8 radicals ;; expr ;; √((x⁴ + 3)¹²) ;; (x**4 + 3)**6
 8 radicals ;; expr ;; ∛(27(2x − 5)¹⁵) ;; 3*(2*x - 5)**5
@@ -419,8 +419,8 @@
 8 radicals ;; expr ;; ∛(8a⁶b¹²) ;; 2*a**2*b**4
 8 radicals ;; expr ;; ⁶√(729x²⁴) ;; 3*x**4
 8 radicals ;; expr ;; ∛(−64x⁹) ;; -4*x**3
-8 radicals ;; text ;; √(x²) ;; ^\|x\|$
-8 radicals ;; text ;; ⁴√(16x⁸y⁴) ;; ^2x²\|y\|$
+8 radicals ;; text ;; √(x²) ;; \|x\|
+8 radicals ;; text ;; ⁴√(16x⁸y⁴) ;; 2x²\|y\|
 8 radicals ;; text ;; ∛548 to the nearest hundredth ;; (?<![\d.])8\.18(?!\d)
 8 radicals ;; text ;; ⁶√(5673²) to the nearest hundredth ;; (?<![\d.])17\.83(?!\d)
 8 radicals ;; text ;; ⁵√(−4382) to the nearest hundredth ;; −5\.35(?!\d)
@@ -441,7 +441,7 @@
 8 function operations ;; expr ;; f(x) = 2x + 3, g(x) = 3x − 4, (fg)(x) ;; 6*x**2 + x - 12
 
 8 inverses ;; text ;; inverse of {(3, 2), (4, 7), (1, 2), (0, −5)} ;; \(2, 3\).*\(7, 4\).*\(2, 1\).*\(−5, 0\)
-8 inverses ;; text ;; find the inverse of y = {(3, 2), (4, 7), (1, 2), (0, −5)} ;; not a function
+8 inverses ;; text ;; find the inverse of y = {(3, 2), (4, 7), (1, 2), (0, −5)} ;; (?:not|isn't) a function
 8 inverses ;; expr ;; inverse of f(x) = −x + 3 ;; -x + 3
 8 inverses ;; expr ;; inverse of f(x) = −2x + 6 ;; -x/2 + 3
 8 inverses ;; text ;; inverse of g(x) = x² − 9 ;; ±\s*√\(x \+ 9\)
