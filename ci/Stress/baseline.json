@@ -6834,5 +6834,1133 @@
   "expected": "(x - 2)**3 + 1",
   "outcome": "pass",
   "detail": ""
+ },
+ {
+  "line": 393,
+  "tier": "8 quadratics",
+  "kind": "set",
+  "input": "range of f(x) = x² − 4",
+  "reference": "Interval(-4, oo) | y",
+  "result": {
+   "notes": [
+    "Range in interval notation: [−4, ∞)"
+   ],
+   "problem": "range of f(x) = x² − 4",
+   "seconds": 0.014,
+   "steps": [
+    "x² − 4 is a parabola opening up, so the vertex is its lowest point  |  x = −b/(2a) = 0",
+    "Put x = 0 in to get the smallest output  |  y = −4",
+    "So the outputs are  |  y ≥ −4"
+   ],
+   "answer": "Range: y ≥ −4"
+  },
+  "expected": "Interval(-4, oo)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 394,
+  "tier": "8 quadratics",
+  "kind": "set",
+  "input": "what is the range of this quadratic? f(x) = x² − 4",
+  "reference": "Interval(-4, oo) | y",
+  "result": {
+   "answer": "f(x) = (x − 2)(x + 2)",
+   "notes": [
+    "Multiplied out: x² − 4"
+   ],
+   "problem": "what is the range of this quadratic? f(x) = x² − 4",
+   "steps": [
+    "Difference of two squares: a² − b² = (a − b)(a + b)  |  f(x) = (x − 2)(x + 2)"
+   ],
+   "seconds": 0.016
+  },
+  "expected": "Interval(-4, oo)",
+  "outcome": "wrong",
+  "detail": "answer not in a form the checker reads: f(x) = (x − 2)(x + 2)"
+ },
+ {
+  "line": 395,
+  "tier": "8 quadratics",
+  "kind": "set",
+  "input": "what is the domain for this quadratic? f(x) = (x − 3)² + 2",
+  "reference": "S.Reals | x",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  f(x) = x² − 6x + 11"
+   ],
+   "seconds": 0.015,
+   "notes": [],
+   "answer": "f(x) = x² − 6x + 11",
+   "problem": "what is the domain for this quadratic? f(x) = (x − 3)² + 2"
+  },
+  "expected": "Reals",
+  "outcome": "wrong",
+  "detail": "answer not in a form the checker reads: f(x) = x² − 6x + 11"
+ },
+ {
+  "line": 396,
+  "tier": "8 quadratics",
+  "kind": "set",
+  "input": "range of f(x) = (x − 3)² + 2",
+  "reference": "Interval(2, oo) | y",
+  "result": {
+   "steps": [
+    "x² − 6x + 11 is a parabola opening up, so the vertex is its lowest point  |  x = −b/(2a) = 3",
+    "Put x = 3 in to get the smallest output  |  y = 2",
+    "So the outputs are  |  y ≥ 2"
+   ],
+   "notes": [
+    "Range in interval notation: [2, ∞)"
+   ],
+   "seconds": 0.015,
+   "problem": "range of f(x) = (x − 3)² + 2",
+   "answer": "Range: y ≥ 2"
+  },
+  "expected": "Interval(2, oo)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 397,
+  "tier": "8 quadratics",
+  "kind": "val",
+  "input": "what is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5",
+  "reference": "149",
+  "result": {
+   "error": "syntax(\"I don\\'t know “height”\")",
+   "problem": "what is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5",
+   "seconds": 0.019
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “height”\")",
+  "expected": "149"
+ },
+ {
+  "line": 398,
+  "tier": "8 quadratics",
+  "kind": "val",
+  "input": "The following formula represents the height of a ball that was hit in the infield during a baseball game. What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5",
+  "reference": "149",
+  "result": {
+   "notes": [],
+   "steps": [],
+   "seconds": 0.012,
+   "problem": "The following formula represents the height of a ball that was hit in the infield during a baseball game. What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5",
+   "answer": "f(x) = −16x² + 96x + 5"
+  },
+  "expected": "149",
+  "outcome": "checker-error",
+  "detail": "TypeError: Cannot convert expression to float"
+ },
+ {
+  "line": 399,
+  "tier": "8 quadratics",
+  "kind": "val",
+  "input": "maximum of f(x) = −16x² + 96x + 5",
+  "reference": "149",
+  "result": {
+   "seconds": 0.011,
+   "problem": "maximum of f(x) = −16x² + 96x + 5",
+   "answer": "Maximum value 149 at x = 3",
+   "notes": [],
+   "steps": [
+    "Take the derivative (the slope)  |  f′(x) = −32x + 96",
+    "The maximum is where the slope is 0  |  −32x + 96 = 0",
+    "Solve the last part  |  x = 3",
+    "Second derivative: it says which way the curve bends  |  f″(x) = −32",
+    "At x = 3, f″ = −32: it curves down, so it's a maximum  |  f(3) = 149"
+   ]
+  },
+  "expected": "149",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 400,
+  "tier": "8 quadratics",
+  "kind": "val",
+  "input": "minimum value of f(x) = 2x² − 8x + 3",
+  "reference": "-5",
+  "result": {
+   "problem": "minimum value of f(x) = 2x² − 8x + 3",
+   "notes": [],
+   "seconds": 0.01,
+   "steps": [
+    "Take the derivative (the slope)  |  f′(x) = 4x − 8",
+    "The minimum is where the slope is 0  |  4x − 8 = 0",
+    "Solve the last part  |  x = 2",
+    "Second derivative: it says which way the curve bends  |  f″(x) = 4",
+    "At x = 2, f″ = 4: it curves up, so it's a minimum  |  f(2) = −5"
+   ],
+   "answer": "Minimum value −5 at x = 2"
+  },
+  "expected": "-5",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 401,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "what is the y-intercept of the following quadratic: f(x) = 4x² − 7x + 13",
+  "reference": "\\(0, 13\\)",
+  "result": {
+   "seconds": 0.011,
+   "problem": "what is the y-intercept of the following quadratic: f(x) = 4x² − 7x + 13",
+   "error": "syntax(\"I don\\'t know “following”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “following”\")",
+  "expected": "\\(0, 13\\)"
+ },
+ {
+  "line": 402,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "y-intercept of f(x) = 4x² − 7x + 13",
+  "reference": "\\(0, 13\\)",
+  "result": {
+   "error": "syntax(\"That needs a straight line, like y = 2x + 1\")",
+   "seconds": 0.01,
+   "problem": "y-intercept of f(x) = 4x² − 7x + 13"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"That needs a straight line, like y = 2x + 1\")",
+  "expected": "\\(0, 13\\)"
+ },
+ {
+  "line": 403,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "find the vertex of the following quadratic. f(x) = x² − x − 6",
+  "reference": "\\((?:1/2|0\\.5), (?:−25/4|−6\\.25)\\)",
+  "result": {
+   "problem": "find the vertex of the following quadratic. f(x) = x² − x − 6",
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “following”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “following”\")",
+  "expected": "\\((?:1/2|0\\.5), (?:−25/4|−6\\.25)\\)"
+ },
+ {
+  "line": 404,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "vertex of f(x) = −2x² + 8x − 3",
+  "reference": "\\(2, 5\\)",
+  "result": {
+   "problem": "vertex of f(x) = −2x² + 8x − 3",
+   "steps": [
+    "The middle of the parabola is at x = −b/(2a), with a = −2 and b = 8  |  x = (−8)/(2 × (−2)) = 2",
+    "Put x = 2 in to get the height  |  y = −2 × 2² + 8 × 2 − 3 = 5"
+   ],
+   "answer": "(2, 5)",
+   "seconds": 0.012,
+   "notes": [
+    "Axis of symmetry: x = 2",
+    "Opens down, so the vertex is the highest point",
+    "Vertex form: y = −2(x − 2)² + 5"
+   ]
+  },
+  "expected": "\\(2, 5\\)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 405,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "what is the axis of symmetry of a quadratic that has a vertex of (−4, 6)?",
+  "reference": "x = −4(?![\\d.])",
+  "result": {
+   "problem": "what is the axis of symmetry of a quadratic that has a vertex of (−4, 6)?",
+   "seconds": 0.012,
+   "error": "syntax(\"I don\\'t know “quadratic”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “quadratic”\")",
+  "expected": "x = −4(?![\\d.])"
+ },
+ {
+  "line": 406,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "axis of symmetry of f(x) = x² − 6x + 1",
+  "reference": "x = 3(?![\\d.])",
+  "result": {
+   "problem": "axis of symmetry of f(x) = x² − 6x + 1",
+   "notes": [
+    "Vertex: (3, −8)",
+    "Opens up, so the vertex is the lowest point",
+    "Vertex form: y = (x − 3)² − 8"
+   ],
+   "answer": "x = 3",
+   "steps": [
+    "The middle of the parabola is at x = −b/(2a), with a = 1 and b = −6  |  x = (−(−6))/(2 × 1) = 3",
+    "Put x = 3 in to get the height  |  y = 3² − 6 × 3 + 1 = −8"
+   ],
+   "seconds": 0.021
+  },
+  "expected": "x = 3(?![\\d.])",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 407,
+  "tier": "8 quadratics",
+  "kind": "val",
+  "input": "name the smallest root of the function: f(x) = (x + 4)(x + 8)",
+  "reference": "-8",
+  "result": {
+   "steps": [
+    "Expand brackets and combine like terms  |  f(x) = x² + 12x + 32"
+   ],
+   "answer": "f(x) = x² + 12x + 32",
+   "notes": [],
+   "problem": "name the smallest root of the function: f(x) = (x + 4)(x + 8)",
+   "seconds": 0.019
+  },
+  "expected": "-8",
+  "outcome": "checker-error",
+  "detail": "TypeError: Cannot convert expression to float"
+ },
+ {
+  "line": 408,
+  "tier": "8 quadratics",
+  "kind": "val",
+  "input": "largest root of f(x) = (x + 4)(x + 8)",
+  "reference": "-4",
+  "result": {
+   "notes": [],
+   "problem": "largest root of f(x) = (x + 4)(x + 8)",
+   "steps": [
+    "Expand brackets and combine like terms  |  f(x) = x² + 12x + 32"
+   ],
+   "seconds": 0.013,
+   "answer": "f(x) = x² + 12x + 32"
+  },
+  "expected": "-4",
+  "outcome": "checker-error",
+  "detail": "TypeError: Cannot convert expression to float"
+ },
+ {
+  "line": 409,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "x-intercepts of f(x) = x² − x − 6",
+  "reference": "\\(−2, 0\\).*\\(3, 0\\)",
+  "result": {
+   "answer": "x = −2 or x = 3",
+   "notes": [],
+   "seconds": 0.01,
+   "steps": [
+    "Factor: 2 and −3 multiply to −6 and add to −1  |  (x + 2)(x − 3) = 0",
+    "Set each bracket to 0  |  x + 2 = 0 or x − 3 = 0"
+   ],
+   "problem": "x-intercepts of f(x) = x² − x − 6"
+  },
+  "expected": "\\(−2, 0\\).*\\(3, 0\\)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 410,
+  "tier": "8 quadratics",
+  "kind": "text",
+  "input": "zeros of f(x) = x² + 4x − 12",
+  "reference": "^(?=.*x = −6)(?=.*x = 2(?![\\d.]))",
+  "result": {
+   "problem": "zeros of f(x) = x² + 4x − 12",
+   "notes": [],
+   "steps": [
+    "Factor: −2 and 6 multiply to −12 and add to 4  |  (x − 2)(x + 6) = 0",
+    "Set each bracket to 0  |  x − 2 = 0 or x + 6 = 0"
+   ],
+   "answer": "x = −6 or x = 2",
+   "seconds": 0.01
+  },
+  "expected": "^(?=.*x = −6)(?=.*x = 2(?![\\d.]))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 411,
+  "tier": "8 quadratics",
+  "kind": "eq",
+  "input": "10x² − 7x − 3 = 0",
+  "reference": "Eq(10*x**2 - 7*x - 3, 0)",
+  "result": {
+   "steps": [
+    "Look for two numbers that multiply to a·c = −30 and add to −7: −10 and 3. Split the middle term  |  10x² − 10x + 3x − 3 = 0",
+    "Group in pairs and take out what each pair shares  |  10x(x − 1) + 3(x − 1) = 0",
+    "Take out the shared bracket  |  (10x + 3)(x − 1) = 0",
+    "Set each bracket to 0  |  10x + 3 = 0 or x − 1 = 0"
+   ],
+   "answer": "x = −3/10 or x = 1",
+   "notes": [
+    "x ≈ −0.3"
+   ],
+   "problem": "10x² − 7x − 3 = 0",
+   "seconds": 0.011
+  },
+  "expected": "{-3/10, 1}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 412,
+  "tier": "8 quadratics",
+  "kind": "expr",
+  "input": "factor 15x² + 14x − 8",
+  "reference": "15*x**2 + 14*x - 8 | factored",
+  "result": {
+   "seconds": 0.011,
+   "steps": [
+    "Look for two numbers that multiply to a·c = −120 and add to 14: 20 and −6. Split the middle term  |  15x² + 20x − 6x − 8",
+    "Group in pairs and take out what each pair shares  |  5x(3x + 4) − 2(3x + 4)",
+    "Take out the shared bracket  |  (5x − 2)(3x + 4)"
+   ],
+   "answer": "(5x − 2)(3x + 4)",
+   "notes": [
+    "Multiplied out: 15x² + 14x − 8"
+   ],
+   "problem": "factor 15x² + 14x − 8"
+  },
+  "expected": "15*x**2 + 14*x - 8",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 414,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "±√(121a⁴b¹⁶)",
+  "reference": "^±11a²b⁸$",
+  "result": {
+   "steps": [
+    "Take the square root of each part: √121 = 11, √a⁴ = a², √b¹⁶ = b⁸  |  ±11a²b⁸"
+   ],
+   "problem": "±√(121a⁴b¹⁶)",
+   "seconds": 0.01,
+   "answer": "±11a²b⁸",
+   "notes": [
+    "Exponent form: (121a⁴b¹⁶)^(1/2)"
+   ]
+  },
+  "expected": "^±11a²b⁸$",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 415,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "√(121a⁴b¹⁶)",
+  "reference": "11*a**2*b**8",
+  "result": {
+   "seconds": 0.009,
+   "problem": "√(121a⁴b¹⁶)",
+   "notes": [
+    "Exponent form: (121a⁴b¹⁶)^(1/2)"
+   ],
+   "answer": "11a²b⁸",
+   "steps": [
+    "Take the square root of each part: √121 = 11, √a⁴ = a², √b¹⁶ = b⁸  |  11a²b⁸"
+   ]
+  },
+  "expected": "11*a**2*b**8",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 416,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "√((x⁴ + 3)¹²)",
+  "reference": "(x**4 + 3)**6",
+  "result": {
+   "problem": "√((x⁴ + 3)¹²)",
+   "answer": "(x⁴ + 3)⁶",
+   "seconds": 0.009,
+   "notes": [
+    "Exponent form: ((x⁴ + 3)¹²)^(1/2)"
+   ],
+   "steps": [
+    "Take the square root of each part: √(x⁴ + 3)¹² = (x⁴ + 3)⁶  |  (x⁴ + 3)⁶"
+   ]
+  },
+  "expected": "(x**4 + 3)**6",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 417,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "∛(27(2x − 5)¹⁵)",
+  "reference": "3*(2*x - 5)**5",
+  "result": {
+   "notes": [
+    "Exponent form: (27(2x − 5)¹⁵)^(1/3)"
+   ],
+   "seconds": 0.01,
+   "answer": "3(2x − 5)⁵",
+   "steps": [
+    "Take the cube root of each part: ∛27 = 3, ∛(2x − 5)¹⁵ = (2x − 5)⁵  |  3(2x − 5)⁵"
+   ],
+   "problem": "∛(27(2x − 5)¹⁵)"
+  },
+  "expected": "3*(2*x - 5)**5",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 418,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "⁵√(−(y − 6)²⁰)",
+  "reference": "-(y - 6)**4",
+  "result": {
+   "problem": "⁵√(−(y − 6)²⁰)",
+   "notes": [],
+   "steps": [
+    "An odd root of a negative is negative: ⁵√(−a) = −⁵√a  |  −⁵√(y − 6)²⁰",
+    "Take the 5th root of each part: ⁵√(y − 6)²⁰ = (y − 6)⁴  |  −(y − 6)⁴"
+   ],
+   "answer": "−(y − 6)⁴",
+   "seconds": 0.009
+  },
+  "expected": "-(y - 6)**4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 419,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "∛(8a⁶b¹²)",
+  "reference": "2*a**2*b**4",
+  "result": {
+   "seconds": 0.01,
+   "problem": "∛(8a⁶b¹²)",
+   "answer": "2a²b⁴",
+   "notes": [
+    "Exponent form: (8a⁶b¹²)^(1/3)"
+   ],
+   "steps": [
+    "Take the cube root of each part: ∛8 = 2, ∛a⁶ = a², ∛b¹² = b⁴  |  2a²b⁴"
+   ]
+  },
+  "expected": "2*a**2*b**4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 420,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "⁶√(729x²⁴)",
+  "reference": "3*x**4",
+  "result": {
+   "seconds": 0.01,
+   "steps": [
+    "Take the 6th root of each part: ⁶√729 = 3, ⁶√x²⁴ = x⁴  |  3x⁴"
+   ],
+   "problem": "⁶√(729x²⁴)",
+   "notes": [
+    "Exponent form: (729x²⁴)^(1/6)"
+   ],
+   "answer": "3x⁴"
+  },
+  "expected": "3*x**4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 421,
+  "tier": "8 radicals",
+  "kind": "expr",
+  "input": "∛(−64x⁹)",
+  "reference": "-4*x**3",
+  "result": {
+   "problem": "∛(−64x⁹)",
+   "steps": [
+    "The cube root of a negative is negative: ∛(−a) = −∛a  |  −∛64x⁹",
+    "Take the cube root of each part: ∛64 = 4, ∛x⁹ = x³  |  −4x³"
+   ],
+   "seconds": 0.01,
+   "answer": "−4x³",
+   "notes": []
+  },
+  "expected": "-4*x**3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 422,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "√(x²)",
+  "reference": "^\\|x\\|$",
+  "result": {
+   "notes": [
+    "If letters can be negative: |x|",
+    "Exponent form: (x²)^(1/2)"
+   ],
+   "seconds": 0.01,
+   "problem": "√(x²)",
+   "steps": [
+    "Take the square root of each part: √x² = x  |  x"
+   ],
+   "answer": "x"
+  },
+  "expected": "^\\|x\\|$",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 423,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "⁴√(16x⁸y⁴)",
+  "reference": "^2x²\\|y\\|$",
+  "result": {
+   "steps": [
+    "Take the 4th root of each part: ∜16 = 2, ∜x⁸ = x², ∜y⁴ = y  |  2x²y"
+   ],
+   "seconds": 0.011,
+   "problem": "⁴√(16x⁸y⁴)",
+   "notes": [
+    "If letters can be negative: 2x²|y|",
+    "Exponent form: (16x⁸y⁴)^(1/4)"
+   ],
+   "answer": "2x²y"
+  },
+  "expected": "^2x²\\|y\\|$",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 424,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "∛548 to the nearest hundredth",
+  "reference": "(?<![\\d.])8\\.18(?!\\d)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “nearest”\")",
+   "seconds": 0.01,
+   "problem": "∛548 to the nearest hundredth"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “nearest”\")",
+  "expected": "(?<![\\d.])8\\.18(?!\\d)"
+ },
+ {
+  "line": 425,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "⁶√(5673²) to the nearest hundredth",
+  "reference": "(?<![\\d.])17\\.83(?!\\d)",
+  "result": {
+   "problem": "⁶√(5673²) to the nearest hundredth",
+   "error": "syntax(\"I don\\'t know “nearest”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “nearest”\")",
+  "expected": "(?<![\\d.])17\\.83(?!\\d)"
+ },
+ {
+  "line": 426,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "⁵√(−4382) to the nearest hundredth",
+  "reference": "−5\\.35(?!\\d)",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “nearest”\")",
+   "problem": "⁵√(−4382) to the nearest hundredth"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “nearest”\")",
+  "expected": "−5\\.35(?!\\d)"
+ },
+ {
+  "line": 427,
+  "tier": "8 radicals",
+  "kind": "text",
+  "input": "r = ∛(V/π), find r when V = 500",
+  "reference": "(?<![\\d.])5\\.4(?:2|19)",
+  "result": {
+   "error": "syntax(\"Use just two letters, like x and y\")",
+   "seconds": 0.011,
+   "problem": "r = ∛(V/π), find r when V = 500"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just two letters, like x and y\")",
+  "expected": "(?<![\\d.])5\\.4(?:2|19)"
+ },
+ {
+  "line": 429,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f + g)(x)",
+  "reference": "5*x - 1",
+  "result": {
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f + g)(x)",
+   "notes": [],
+   "steps": [
+    "Put the two together: f(x) + g(x)  |  (f + g)(x) = 2x + 3 + (3x − 4)",
+    "Simplify  |  (f + g)(x) = 5x − 1"
+   ],
+   "seconds": 0.011,
+   "answer": "(f + g)(x) = 5x − 1"
+  },
+  "expected": "5*x - 1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 430,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f − g)(x)",
+  "reference": "-x + 7",
+  "result": {
+   "answer": "(f − g)(x) = −x + 7",
+   "seconds": 0.011,
+   "steps": [
+    "Put the two together: f(x) − g(x)  |  (f − g)(x) = 2x + 3 − (3x − 4)",
+    "Simplify  |  (f − g)(x) = −x + 7"
+   ],
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f − g)(x)",
+   "notes": []
+  },
+  "expected": "7 - x",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 431,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g − f)(x)",
+  "reference": "x - 7",
+  "result": {
+   "answer": "(g − f)(x) = x − 7",
+   "steps": [
+    "Put the two together: g(x) − f(x)  |  (g − f)(x) = 3x − 4 − (2x + 3)",
+    "Simplify  |  (g − f)(x) = x − 7"
+   ],
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g − f)(x)",
+   "seconds": 0.01,
+   "notes": []
+  },
+  "expected": "x - 7",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 432,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f · g)(x)",
+  "reference": "6*x**2 + x - 12",
+  "result": {
+   "seconds": 0.011,
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f · g)(x)",
+   "steps": [
+    "Put the two together: f(x) × g(x)  |  (f × g)(x) = (2x + 3) × (3x − 4)",
+    "Simplify  |  (f × g)(x) = 6x² + x − 12"
+   ],
+   "notes": [],
+   "answer": "(f × g)(x) = 6x² + x − 12"
+  },
+  "expected": "6*x**2 + x - 12",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 433,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f/g)(x)",
+  "reference": "(2*x + 3)/(3*x - 4)",
+  "result": {
+   "seconds": 0.012,
+   "notes": [],
+   "steps": [
+    "Put the two together: f(x) / g(x)  |  (f/g)(x) = (2x + 3)/(3x − 4)"
+   ],
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f/g)(x)",
+   "answer": "(f/g)(x) = (2x + 3)/(3x − 4)"
+  },
+  "expected": "(2*x + 3)/(3*x - 4)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 434,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g/f)(x)",
+  "reference": "(3*x - 4)/(2*x + 3)",
+  "result": {
+   "steps": [
+    "Put the two together: g(x) / f(x)  |  (g/f)(x) = (3x − 4)/(2x + 3)"
+   ],
+   "notes": [],
+   "seconds": 0.011,
+   "answer": "(g/f)(x) = (3x − 4)/(2x + 3)",
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g/f)(x)"
+  },
+  "expected": "(3*x - 4)/(2*x + 3)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 435,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f ∘ g)(x)",
+  "reference": "6*x - 5",
+  "result": {
+   "steps": [
+    "Put g(x) into f: replace x with 3x − 4  |  (f∘g)(x) = 2(3x − 4) + 3",
+    "Simplify  |  (f∘g)(x) = 6x − 5"
+   ],
+   "seconds": 0.011,
+   "notes": [],
+   "answer": "(f∘g)(x) = 6x − 5",
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f ∘ g)(x)"
+  },
+  "expected": "6*x - 5",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 436,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g ° f)(x)",
+  "reference": "6*x + 5",
+  "result": {
+   "steps": [
+    "Put f(x) into g: replace x with 2x + 3  |  (g∘f)(x) = 3(2x + 3) − 4",
+    "Simplify  |  (g∘f)(x) = 6x + 5"
+   ],
+   "answer": "(g∘f)(x) = 6x + 5",
+   "seconds": 0.011,
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g ° f)(x)",
+   "notes": []
+  },
+  "expected": "6*x + 5",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 437,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3f(x) − 4g(x)",
+  "reference": "-6*x + 25",
+  "result": {
+   "seconds": 0.011,
+   "notes": [
+    "f(g(x)) = 6x − 5",
+    "g(f(x)) = 6x + 5",
+    "Inverses need f(g(x)) = x and g(f(x)) = x"
+   ],
+   "steps": [
+    "Put g(x) into f: replace x with 3x − 4  |  f(g(x)) = 2(3x − 4) + 3",
+    "Simplify  |  f(g(x)) = 6x − 5",
+    "Put f(x) into g: replace x with 2x + 3  |  g(f(x)) = 3(2x + 3) − 4",
+    "Simplify  |  g(f(x)) = 6x + 5"
+   ],
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3f(x) − 4g(x)",
+   "answer": "No, they're not inverses"
+  },
+  "expected": "25 - 6*x",
+  "outcome": "wrong",
+  "detail": "answer not in a form the checker reads: can't read \"No, they're not inverses\" (\"No, they're not inverses\"): ('unterminated string literal (detected at line 1)', (1, 9))"
+ },
+ {
+  "line": 438,
+  "tier": "8 function operations",
+  "kind": "val",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f ∘ g)(−2)",
+  "reference": "-17",
+  "result": {
+   "seconds": 0.01,
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (f ∘ g)(−2)",
+   "answer": "(f∘g)(−2) = −17",
+   "notes": [],
+   "steps": [
+    "Work out the inside first: g(−2)  |  g(−2) = 3(−2) − 4 = −10",
+    "Put −10 into f  |  f(−10) = 2(−10) + 3 = −17"
+   ]
+  },
+  "expected": "-17",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 439,
+  "tier": "8 function operations",
+  "kind": "val",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g ∘ f)(−2)",
+  "reference": "-7",
+  "result": {
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find (g ∘ f)(−2)",
+   "seconds": 0.01,
+   "notes": [],
+   "answer": "(g∘f)(−2) = −7",
+   "steps": [
+    "Work out the inside first: f(−2)  |  f(−2) = 2(−2) + 3 = −1",
+    "Put −1 into g  |  g(−1) = 3(−1) − 4 = −7"
+   ]
+  },
+  "expected": "-7",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 440,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3g(x) − 4f(x)",
+  "reference": "x - 24",
+  "result": {
+   "answer": "No, they're not inverses",
+   "problem": "Let f(x) = 2x + 3 and g(x) = 3x − 4. Find 3g(x) − 4f(x)",
+   "notes": [
+    "f(g(x)) = 6x − 5",
+    "g(f(x)) = 6x + 5",
+    "Inverses need f(g(x)) = x and g(f(x)) = x"
+   ],
+   "seconds": 0.01,
+   "steps": [
+    "Put g(x) into f: replace x with 3x − 4  |  f(g(x)) = 2(3x − 4) + 3",
+    "Simplify  |  f(g(x)) = 6x − 5",
+    "Put f(x) into g: replace x with 2x + 3  |  g(f(x)) = 3(2x + 3) − 4",
+    "Simplify  |  g(f(x)) = 6x + 5"
+   ]
+  },
+  "expected": "x - 24",
+  "outcome": "wrong",
+  "detail": "answer not in a form the checker reads: can't read \"No, they're not inverses\" (\"No, they're not inverses\"): ('unterminated string literal (detected at line 1)', (1, 9))"
+ },
+ {
+  "line": 441,
+  "tier": "8 function operations",
+  "kind": "expr",
+  "input": "f(x) = 2x + 3, g(x) = 3x − 4, (fg)(x)",
+  "reference": "6*x**2 + x - 12",
+  "result": {
+   "answer": "(f × g)(x) = 6x² + x − 12",
+   "steps": [
+    "Put the two together: f(x) × g(x)  |  (f × g)(x) = (2x + 3) × (3x − 4)",
+    "Simplify  |  (f × g)(x) = 6x² + x − 12"
+   ],
+   "problem": "f(x) = 2x + 3, g(x) = 3x − 4, (fg)(x)",
+   "seconds": 0.01,
+   "notes": []
+  },
+  "expected": "6*x**2 + x - 12",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 443,
+  "tier": "8 inverses",
+  "kind": "text",
+  "input": "inverse of {(3, 2), (4, 7), (1, 2), (0, −5)}",
+  "reference": "\\(2, 3\\).*\\(7, 4\\).*\\(2, 1\\).*\\(−5, 0\\)",
+  "result": {
+   "steps": [
+    "Swap x and y in every pair  |  {(2, 3), (7, 4), (2, 1), (−5, 0)}",
+    "The domain and range trade places  |  Domain {−5, 2, 7}, range {0, 1, 3, 4}"
+   ],
+   "seconds": 0.01,
+   "answer": "{(2, 3), (7, 4), (2, 1), (−5, 0)}",
+   "notes": [
+    "Domain {−5, 2, 7}, range {0, 1, 3, 4}",
+    "The inverse isn't a function: x = 2 has two y-values"
+   ],
+   "problem": "inverse of {(3, 2), (4, 7), (1, 2), (0, −5)}"
+  },
+  "expected": "\\(2, 3\\).*\\(7, 4\\).*\\(2, 1\\).*\\(−5, 0\\)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 444,
+  "tier": "8 inverses",
+  "kind": "text",
+  "input": "find the inverse of y = {(3, 2), (4, 7), (1, 2), (0, −5)}",
+  "reference": "not a function",
+  "result": {
+   "steps": [
+    "Swap x and y in every pair  |  {(2, 3), (7, 4), (2, 1), (−5, 0)}",
+    "The domain and range trade places  |  Domain {−5, 2, 7}, range {0, 1, 3, 4}"
+   ],
+   "problem": "find the inverse of y = {(3, 2), (4, 7), (1, 2), (0, −5)}",
+   "answer": "{(2, 3), (7, 4), (2, 1), (−5, 0)}",
+   "notes": [
+    "Domain {−5, 2, 7}, range {0, 1, 3, 4}",
+    "The inverse isn't a function: x = 2 has two y-values"
+   ],
+   "seconds": 0.01
+  },
+  "expected": "not a function",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 445,
+  "tier": "8 inverses",
+  "kind": "expr",
+  "input": "inverse of f(x) = −x + 3",
+  "reference": "-x + 3",
+  "result": {
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ],
+   "answer": "f⁻¹(x) = −x + 3",
+   "problem": "inverse of f(x) = −x + 3",
+   "steps": [
+    "Write y for f(x)  |  y = −x + 3",
+    "Swap x and y  |  x = −y + 3",
+    "Subtract 3 from both sides  |  −y = x − 3",
+    "Multiply both sides by −1  |  y = −x + 3",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = −x + 3"
+   ],
+   "seconds": 0.01
+  },
+  "expected": "3 - x",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 446,
+  "tier": "8 inverses",
+  "kind": "expr",
+  "input": "inverse of f(x) = −2x + 6",
+  "reference": "-x/2 + 3",
+  "result": {
+   "steps": [
+    "Write y for f(x)  |  y = −2x + 6",
+    "Swap x and y  |  x = −2y + 6",
+    "Subtract 6 from both sides  |  −2y = x − 6",
+    "Divide both sides by −2  |  y = (−x + 6)/2",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = (−x + 6)/2"
+   ],
+   "problem": "inverse of f(x) = −2x + 6",
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ],
+   "seconds": 0.01,
+   "answer": "f⁻¹(x) = (−x + 6)/2"
+  },
+  "expected": "3 - x/2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 447,
+  "tier": "8 inverses",
+  "kind": "text",
+  "input": "inverse of g(x) = x² − 9",
+  "reference": "±\\s*√\\(x \\+ 9\\)",
+  "result": {
+   "notes": [
+    "With ±, the inverse isn't a function; keep one sign by limiting the domain, like x ≥ 0"
+   ],
+   "seconds": 0.009,
+   "steps": [
+    "Write y for g(x)  |  y = x² − 9",
+    "Swap x and y  |  x = y² − 9",
+    "Add 9 to both sides  |  y² = x + 9",
+    "Take the square root of both sides  |  y = ±√(x + 9)",
+    "y is the inverse, so write g⁻¹(x) for it  |  g⁻¹(x) = ±√(x + 9)"
+   ],
+   "problem": "inverse of g(x) = x² − 9",
+   "answer": "g⁻¹(x) = ±√(x + 9)"
+  },
+  "expected": "±\\s*√\\(x \\+ 9\\)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 448,
+  "tier": "8 inverses",
+  "kind": "text",
+  "input": "are f(x) = −6x + 8 and g(x) = (8 − x)/6 inverses of each other?",
+  "reference": "^yes",
+  "result": {
+   "seconds": 0.009,
+   "answer": "f⁻¹(x) = (−x + 8)/6",
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ],
+   "problem": "are f(x) = −6x + 8 and g(x) = (8 − x)/6 inverses of each other?",
+   "steps": [
+    "Write y for f(x)  |  y = −6x + 8",
+    "Swap x and y  |  x = −6y + 8",
+    "Subtract 8 from both sides  |  −6y = x − 8",
+    "Divide both sides by −6  |  y = (−x + 8)/6",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = (−x + 8)/6"
+   ]
+  },
+  "expected": "^yes",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 449,
+  "tier": "8 inverses",
+  "kind": "text",
+  "input": "are f(x) = 4x + 15 and g(x) = 1/4x − 15 inverses of each other?",
+  "reference": "^no",
+  "result": {
+   "problem": "are f(x) = 4x + 15 and g(x) = 1/4x − 15 inverses of each other?",
+   "answer": "f⁻¹(x) = (x − 15)/4",
+   "steps": [
+    "Write y for f(x)  |  y = 4x + 15",
+    "Swap x and y  |  x = 4y + 15",
+    "Subtract 15 from both sides  |  4y = x − 15",
+    "Divide both sides by 4  |  y = (x − 15)/4",
+    "y is the inverse, so write f⁻¹(x) for it  |  f⁻¹(x) = (x − 15)/4"
+   ],
+   "seconds": 0.009,
+   "notes": [
+    "f(f⁻¹(x)) = x ✓"
+   ]
+  },
+  "expected": "^no",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 450,
+  "tier": "8 inverses",
+  "kind": "text",
+  "input": "f(x) = 4x + 15 and g(x) = 1/4x − 15, show (f∘g)(x) = x and (g∘f)(x) = x",
+  "reference": "^no",
+  "result": {
+   "steps": [
+    "Put g(x) into f: replace x with 1/4x − 15  |  (f∘g)(x) = 4(1/4x − 15) + 15",
+    "Simplify  |  (f∘g)(x) = x − 45"
+   ],
+   "answer": "(f∘g)(x) = x − 45",
+   "problem": "f(x) = 4x + 15 and g(x) = 1/4x − 15, show (f∘g)(x) = x and (g∘f)(x) = x",
+   "seconds": 0.009,
+   "notes": []
+  },
+  "expected": "^no",
+  "outcome": "wrong",
+  "detail": ""
  }
 ]
