@@ -4936,13 +4936,8 @@ extension MathSolver {
         let keyword = #"^(.+?)\s*(?:\bwhen\b|\bif\b|\bwhere\b|\bat\b|\bwith\b|\bfor\b|\bgiven(?:\s+that)?\b|\bsubstituting\b|\bsubstitute\b|\bputting\b|\bletting\b|\blet\b)\s*([a-z]\s*=.+)$"#
         let comma = #"^([^=]+?)\s*[,;]\s*([a-z]\s*=[^=]+(?:[,;]\s*[a-z]\s*=[^=]+)*)$"#
         guard let g = groups(keyword, text) ?? groups(comma, text) else { return nil }
-        // "r = ∛(V/π), find r when V = 500": the question in the middle names the letter to find.
-        var head = g[0]
-        var asked: String? = nil
-        if let q = groups(#"^(.+?)\s*[,;.]?\s*(?:and\s+)?(?:find|what\s+is|what's|calculate|work\s+out|evaluate|solve\s+for|get)\s+(?:the\s+value\s+of\s+)?([a-z])\s*$"#, head) {
-            head = q[0]
-            asked = q[1].lowercased()
-        }
+        // "r = ∛(V/π), find r when V = 500": drop the question in the middle.
+        let head = groups(#"^(.+?)\s*[,;.]?\s*(?:and\s+)?(?:find|what\s+is|what's|calculate|work\s+out|evaluate|solve\s+for|get)\s+(?:the\s+value\s+of\s+)?[a-z]\s*$"#, g[0])?.first ?? g[0]
         var assignments: [(letter: String, value: MathExpr)] = []
         for piece in replacingMatches(of: #"\s*(?:,|;|\band\b)\s*"#, in: g[1], with: "\u{1}").split(separator: "\u{1}") {
             let parts = piece.split(separator: "=", omittingEmptySubsequences: false)
@@ -4988,18 +4983,13 @@ extension MathSolver {
                 let worked = try solveExpression(e)
                 for step in worked.steps { steps.add(step.explanation, front + step.math) }
                 let answer = front + worked.answer
-                var notes = worked.notes
-                if worked.number?.rational == nil, let d = worked.value,
-                   !notes.contains(where: { $0.hasPrefix("Nearest hundredth") }) {
-                    notes.append("Nearest hundredth: " + hundredthText(d))
-                }
                 return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
-                                    notes: notes, value: worked.value, number: worked.number)
+                                    notes: worked.notes, value: worked.value, number: worked.number)
             }
             let l = try filled(first)
             let r = try filled(second)
             steps.add("Put in \(given)", MathExpr.equationRow(l, r))
-            result = try solveEquation(l, r, solvingFor: asked)
+            result = try solveEquation(l, r)
         } else {
             problem = first.row + MathRow.text(" when \(given)")
             let e = try filled(first)
@@ -6467,19 +6457,12 @@ extension MathSolver {
         guard let argumentText, !matches.isEmpty else { return nil }
         let argument = try MathParser.parse(argumentText)
         let shownArgument = argument.row.plainText
-        let numeric = argument.variables.isEmpty
         var pieces: [String: String] = [:]
         var worked: [String] = []
         for d in used {
-            if numeric {
-                let a = try evaluate(argument)
-                guard let value = try calculate(substitute(d.body, variable: d.letter, with: a)).number else { return nil }
-                pieces[d.name] = value.plainText
-                worked.append("\(d.name)(\(shownArgument)) = \(value.plainText)")
-            } else {
-                pieces[d.name] = plugIn(d.body, letter: d.letter, with: argument).row.plainText
-                worked.append("\(d.name)(\(shownArgument)) = \(pieces[d.name] ?? "")")
-            }
+            let piece = plugIn(d.body, letter: d.letter, with: argument).row.plainText
+            pieces[d.name] = piece
+            worked.append("\(d.name)(\(shownArgument)) = \(piece)")
         }
         var text = written
         for match in matches.reversed() {
@@ -6494,14 +6477,6 @@ extension MathSolver {
         let front = MathRow.text(label + " = ")
         let problem = definitionsRow(used) + MathRow.text(",  " + label)
         var steps = StepList()
-        if numeric {
-            steps.add("Work out " + worked.joined(separator: " and "), front + joined.row)
-            let result = try calculate(joined)
-            for step in result.steps { steps.add(step.explanation, front + step.math) }
-            let answer = front + result.answer
-            return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText,
-                                notes: result.notes, value: result.value, number: result.number)
-        }
         steps.add("Put in " + worked.joined(separator: " and "), front + joined.row)
         let result = tidiedExpression(joined) ?? joined
         if result.row != joined.row { steps.add("Multiply out and collect like terms", front + result.row) }
@@ -11005,13 +10980,12 @@ extension MathSolver {
         let excluded = #"\b(?:roots?|zeros?|zeroes|intercepts?|domain|range|vertex|axis|solutions?|solve|inverse|slope|derivative|integral|average|rate)\b"#
         guard !has(excluded, question) else { return nil }
         let body = g[1].trimmingCharacters(in: .whitespaces)
-        // "When does it reach its highest point?" asks for the time too: the vertex gives both.
-        let timing = has(#"\b(?:when|what\s+time|how\s+long|how\s+many\s+seconds|after\s+how)\b"#, question)
+        // The answer "Maximum value 149 at x = 3" also gives the time, so "when" needs nothing extra.
         if has(#"\b(?:maximum|max|highest|greatest|largest|biggest|peak|tallest|how\s+high)\b"#, question) {
-            return (timing ? "vertex of " : "maximum of ") + body
+            return "maximum of " + body
         }
         if has(#"\b(?:minimum|min|lowest|least|smallest)\b"#, question) {
-            return (timing ? "vertex of " : "minimum of ") + body
+            return "minimum of " + body
         }
         return nil
     }
@@ -11162,18 +11136,11 @@ extension MathSolver {
                             notes: ["\(call) = \(y.plainText)"], value: y.double, number: y)
     }
 
-    /// "∛548 to the nearest hundredth", "√92 rounded to 3 decimal places", "round to the nearest tenth: 2/3".
+    /// "∛548 to the nearest hundredth", "√92 rounded to 3 decimal places".
     fileprivate static func roundingRequest(_ text: String, target: String?) throws -> MathSolution? {
         let place = #"(?:(?:rounded|round(?:ed)?(?:\s+it)?|correct|accurate|approximated?|approx)\s+)?to\s+(?:the\s+)?(?:nearest\s+(tenth|hundredth|thousandth|ten[\s-]*thousandth|whole(?:\s+number)?|integer|one|unit)s?|(\d+)\s+(?:decimal\s+places?|d\.?\s*p\.?|places?))"#
         let lead = #"(?:(?:use\s+a\s+calculator\s+(?:to\s+)?)?(?:approximate|estimate|round|evaluate|calculate)\s+)?"#
-        let parts: [String]
-        if let g = groups(#"^\s*"# + lead + #"(.+?)\s*,?\s*(?:and\s+)?"# + place + #"\s*$"#, text) {
-            parts = [g[0], g[1], g[2]]
-        } else if let g = groups(#"^\s*(?:round|approximate|estimate)\s+"# + place + #"\s*[:,]?\s*(.+)$"#, text) {
-            parts = [g[2], g[0], g[1]]
-        } else {
-            return nil
-        }
+        guard let parts = groups(#"^\s*"# + lead + #"(.+?)\s*,?\s*(?:and\s+)?"# + place + #"\s*$"#, text) else { return nil }
         let expression = parts[0].trimmingCharacters(in: .whitespaces)
         guard !expression.isEmpty else { return nil }
         let word = parts[1].lowercased()
@@ -11215,25 +11182,7 @@ extension MathSolver {
             return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(shown), answerText: shown,
                                 notes: [before], value: Double(shown.replacingOccurrences(of: "−", with: "-")))
         }
-        // An equation: round each solution.
-        var pieces: [String] = []
-        for raw in worked.answerText.components(separatedBy: " or ") {
-            guard let g = groups(#"^\s*([a-z])\s*[=≈]\s*(.+?)\s*$"#, raw) else { return worked }
-            let right = g[1]
-            var variants = [right]
-            if right.hasPrefix("±") {
-                variants = [String(right.dropFirst()), "−" + String(right.dropFirst())]
-            } else if right.contains("±") {
-                variants = [right.replacingOccurrences(of: "±", with: "+"), right.replacingOccurrences(of: "±", with: "−")]
-            }
-            for variant in variants {
-                guard let e = try? MathParser.parse(variant), e.variables.isEmpty, let n = try? evaluate(e) else { return worked }
-                pieces.append("\(g[0]) ≈ " + rounded(n.double))
-            }
-        }
-        guard !pieces.isEmpty else { return worked }
-        let shown = pieces.joined(separator: " or ")
-        steps.add("Round to \(shownPlace)", MathRow.text(shown))
-        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(shown), answerText: shown, notes: [before])
+        // shortcut: equations keep their exact answer (decimals are in the notes); round each solution if a class needs it.
+        return worked
     }
 }

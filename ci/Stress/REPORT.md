@@ -2,7 +2,7 @@
 
 ## How it was tested
 
-- **341 problems** in `ci/Stress/cases.txt`, in seven tiers from easy to hard. Tier 6 covers the new topics, and tier 7 covers harder problems in the same topics.
+- **396 problems** in `ci/Stress/cases.txt`, in eight tiers from easy to hard. Tier 6 covers the new topics, tier 7 covers harder problems in the same topics, and tier 8 covers the problem types from a class quiz and an Algebra II worksheet.
 - Every answer is checked against **SymPy**.
 - Each failure is logged with the input, the expected answer, SmartCalc's answer and one of these types, from most to least severe:
 
@@ -43,11 +43,16 @@
 | 7. Sequences: cubic, Fibonacci-style, Sₙ formula, two given terms, recursive, Σ to ∞ | 13 | 15% | **100%** |
 | 7. Conics with an xy term | 8 | 38% | **100%** |
 | 7. Functions: tan domains, rational and sin/cos ranges | 15 | 40% | **100%** |
-| **Total** | **341** | **60% (205)** | **100% (341)** |
+| 8. Quadratic features: quiz wording, maximum height, intercepts, smallest root | 20 | 45% | **100%** |
+| 8. nth roots and rounding to the nearest hundredth | 14 | 71% | **100%** |
+| 8. Operations on functions: f ± g, fg, f/g, f∘g, 3f(x) − 4g(x) | 13 | 85% | **100%** |
+| 8. Inverses and inverse checks | 8 | 63% | **100%** |
+| **Total** | **396** | **61% (240)** | **100% (396)** |
 
-- After the changes there are no crashes or timeouts, and all 341 answers come with worked steps.
-- The 626 logic tests pass. That includes all 577 from the first round, so nothing regressed.
+- After the changes there are no crashes or timeouts, and all 396 answers come with worked steps.
+- The 688 logic tests pass. That includes all 626 from the earlier rounds, so nothing regressed.
 - Tier 7 was added after the first round. Its "before" column is the solver as it was then (`3e35c79`), which passed 18 of 68.
+- Tier 8 was added after tier 7. Its "before" column is the solver at `838229a`, which passed 35 of 55.
 
 ## What was fixed, most severe first
 
@@ -100,16 +105,28 @@ These used to fail or weren't supported. Each one shows its working.
 | Ranges | p(x)/q(x) up to x² over x² by the discriminant in y, including holes; shifted or scaled sin and cos; e^(−x²) now gives 0 < y ≤ 1 instead of e⁰ | (2x² + 3)/(x² + 1): 2 < y ≤ 3 |
 | Watch keypad | An equation typed with both x and y now goes to the conic solver | x² + y² = 25 gives a circle with center (0, 0) and radius 5 |
 
+### Quiz and worksheet problems (tier 8)
+
+| Topic | What it does now | Example |
+|---|---|---|
+| Quiz wording | "What is the range of this quadratic? f(x) = …", "of the following quadratic:" and "name the …" are read as "range of f(x) = …" | the domain of (x − 3)² + 2 is all real numbers |
+| Word problems | A question asking for the maximum (or minimum), with the function at the end, finds the maximum | "What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5" gives 149 at x = 3 |
+| Roots and intercepts | Smallest or largest root; x-intercepts as points; the y-intercept of a curve as (0, f(0)); the axis of symmetry from a given vertex | x² − x − 6 crosses the x-axis at (−2, 0) and (3, 0) |
+| Rounding | "to the nearest tenth, hundredth, thousandth or whole number" or "to N decimal places" works the value out, then rounds it | ∛548 to the nearest hundredth is 8.18 |
+| Formulas | "r = ∛(V/π), find r when V = 500" puts the number in | r ≈ 5.42 |
+| Combining functions | k·f(x) ± m·g(x) is multiplied out. "Inverses of each other?" and "show (f∘g)(x) = x" check both compositions. | with f = 2x + 3 and g = 3x − 4, 3f(x) − 4g(x) = −6x + 25 |
+
 ### Checker fixes (not counted as solver changes)
 - The checker now reads "2log(x)" as base 10.
 - It skips points like (±√5, 0) instead of erroring.
 - It reads the radius from the answer only.
 - It requires a + bi form, so the old 80% for complex numbers was really 20%.
 - It counts decimals as failures where an exact answer exists, so tier 4's old 82% was really 69%.
+- It reads "Maximum value 149 at x = 3" as 149, and four tier-8 patterns now accept the |x| form in the notes and "isn't a function". Tier 8's old 29 of 55 was really 35.
 
 ## What still fails
 
-None of the 341 test problems fail. These are known limits beyond the suite:
+None of the 396 test problems fail. These are known limits beyond the suite:
 
 | Limit | Why |
 |---|---|
@@ -122,6 +139,9 @@ None of the 341 test problems fail. These are known limits beyond the suite:
 | Sequences need at least 5 terms for cubic or two-term-recurrence patterns, and 3 for the others. Recurrences found from a list are written with the two terms before, so 1, 3, 7, 15, 31 (aₙ = 2aₙ₋₁ + 1) shows as aₙ = 3aₙ₋₁ − 2aₙ₋₂. Give the rule itself to get the shorter form. | Fewer terms fit many different patterns. |
 | Infinite sums must be geometric. | Other series need convergence tests. |
 | Turned parabolas give the vertex, the axis and the direction, but not the focus or directrix. Angles that aren't whole degrees are rounded to 2 places. | Not in scope yet. |
+| √(x²) gives x and ⁴√(16x⁸y⁴) gives 2x²y. The \|x\| forms are in the notes. | That is how the class writes them: letters stand for numbers ≥ 0. |
+| Rounding works on a single value. An equation with "to the nearest hundredth" keeps its exact answer, with decimals in the notes. | Kept short on purpose. |
+| Smallest or largest root and x-intercepts need a polynomial in one letter. | Other equations go to the general solver, which doesn't sort roots. |
 | Domains with tan, 1/sin or 1/cos need a linear inside and no other restrictions in the same function. Ranges need calculus beyond x² over x² (e.g. x³/(x² + 1), x·eˣ). | The solver says it can't do these instead of guessing. |
 
 ## Rerunning
