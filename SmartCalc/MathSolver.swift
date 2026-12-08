@@ -7081,6 +7081,7 @@ extension MathSolver {
     /// log rules, domain and range, and conic sections. Nil when the problem is none of these.
     fileprivate static func topicRequest(_ original: String, target: String?) throws -> MathSolution? {
         let text = topicText(original)
+        if let found = try linearAlgebraRequest(text) { return found }
         if let found = try preAlgebraRequest(text) { return found }
         if let found = try moreAlgebraRequest(text) { return found }
         if let found = try graphingRequest(text) { return found }
@@ -13790,5 +13791,227 @@ extension MathSolver {
         steps.add(g[1].isEmpty ? "C is any constant" : "So", MathRow.text(answer))
         return MathSolution(problem: MathRow.text(g[0] + (g[1].isEmpty ? "" : ", y(\(g[1])) = \(g[2])")), steps: steps.steps,
                             answer: MathRow.text(answer), answerText: answer)
+    }
+}
+
+// MARK: - Linear algebra: Gaussian elimination, Cramer's rule, span, independence, column and null space
+
+extension MathSolver {
+
+    fileprivate static func linearAlgebraRequest(_ s: String) throws -> MathSolution? {
+        if let found = try methodSystem(s) { return found }
+        return vectorSpaceQuestion(s)
+    }
+
+    /// "solve by Gaussian elimination: …", "Cramer's rule 2x + y = 3, …", "… using Cramer's rule".
+    private static func methodSystem(_ s: String) throws -> MathSolution? {
+        let method = #"(gauss(?:ian)?(?:[\s-]+jordan)?(?:\s+elimination)?|row\s+reduction|(?:an?\s+)?(?:augmented\s+)?matri(?:x|ces)|cramer['’]?s?\s+rule)"#
+        let name: String, body: String
+        if let g = groups(#"^(?:solve\s+)?(?:the\s+system\s+)?(?:(?:by|using|with)\s+|use\s+)?(?:the\s+)?"# + method
+                          + #"\s*(?:to\s+solve)?\s*(?:the\s+system)?\s*:?\s*(.+=.+)$"#, s) {
+            (name, body) = (g[0].lowercased(), g[1])
+        } else if let g = groups(#"^(?:solve\s+)?(?:the\s+system\s+)?(.+=.+?)\s*,?\s+(?:by|using|with)\s+(?:the\s+)?"# + method + "$", s) {
+            (name, body) = (g[1].lowercased(), g[0])
+        } else { return nil }
+
+        let parts = replacingMatches(of: #"\s*(?:,|;|\band\b)\s*"#, in: body, with: "\u{1}")
+            .split(separator: "\u{1}").map(String.init).filter { $0.contains("=") }
+        guard parts.count >= 2 else { return nil }
+        var forms: [Linear] = []
+        var shown: [MathRow] = []
+        for part in parts {
+            let sides = part.components(separatedBy: "=")
+            guard sides.count == 2 else { throw CalcError.syntax("Write each equation like 2x + y = 5") }
+            let left = try MathParser.parse(sides[0]), right = try MathParser.parse(sides[1])
+            forms.append(try linear(left).plus(linear(right).scaled(by: Num.integer(-1))))
+            shown.append(MathExpr.equationRow(left, right))
+        }
+        let names = Set(forms.flatMap { $0.terms.filter { !$0.value.isZero }.map(\.key) }).sorted()
+        guard (2...4).contains(names.count) else { throw CalcError.syntax("Use two to four letters, like x, y and z") }
+        let n = names.count
+        let aug = NumMatrix(rows: forms.map { f in names.map { f.coefficient($0) } + [f.constant.negated] })
+        let problem = shown.dropFirst().reduce(shown[0]) { $0 + MathRow.text(",   ") + $1 }
+
+        func byRows(_ steps: inout StepList) -> String {
+            steps.add("Augmented matrix: one row per equation, columns \(names.joined(separator: ", ")) | number", MathRow.text(aug.text))
+            let r = reducedRows(aug, &steps, show: true)
+            if let row = r.pivots.firstIndex(of: n) {
+                steps.add("Row \(row + 1) says 0 = \(r.matrix.rows[row][n].plainText), which can't happen", MathRow.text("No solution"))
+                return "No solution"
+            }
+            if r.pivots.count < n {
+                let free = names.indices.filter { !r.pivots.contains($0) }
+                let pieces = r.pivots.enumerated().map { row, p -> String in
+                    let terms: [(Num, String?)] = [(r.matrix.rows[row][n], nil)] + free.map { (r.matrix.rows[row][$0].negated, names[$0]) }
+                    return "\(names[p]) = \(linearExpression(terms).row.plainText)"
+                }
+                let freeText = free.map { names[$0] }.joined(separator: ", ")
+                steps.add("No leading 1 for \(freeText), so \(free.count == 1 ? "it is" : "they are") free. Solve for the rest",
+                          MathRow.text(pieces.joined(separator: ", ")))
+                return "Infinitely many solutions: \(pieces.joined(separator: ", ")), \(freeText) any number"
+            }
+            let values = (0..<n).map { "\(names[$0]) = \(r.matrix.rows[$0][n].plainText)" }
+            steps.add("Each row now reads letter = number", MathRow.text(values.joined(separator: ", ")))
+            return values.joined(separator: ", ")
+        }
+
+        var steps = StepList()
+        let answer: String
+        if name.hasPrefix("cramer") {
+            guard forms.count == n, n <= 3 else { throw CalcError.syntax("Cramer's rule needs as many equations as letters, up to three") }
+            let a = NumMatrix(rows: aug.rows.map { Array($0.prefix(n)) })
+            steps.add("D is the determinant of the coefficients, columns \(names.joined(separator: ", "))", MathRow.text(a.text))
+            let d = determinantSteps(a, &steps)
+            if d.isZero {
+                steps.add("D = 0, so Cramer's rule can't give one answer. Row reduce instead", MathRow.text("D = 0"))
+                answer = byRows(&steps)
+            } else {
+                var values: [String] = []
+                for (i, v) in names.enumerated() {
+                    let swapped = NumMatrix(rows: a.rows.enumerated().map { r, row in
+                        var row = row
+                        row[i] = aug.rows[r][n]
+                        return row
+                    })
+                    let di = matrixDeterminantValue(swapped)
+                    let value = try di.divided(by: d)
+                    steps.add("D\(v): put the numbers in column \(i + 1) and take the determinant",
+                              MathRow.text("det \(swapped.text) = \(di.plainText)"))
+                    steps.add("\(v) = D\(v)/D", MathRow.text("\(v) = \(di.plainText)/\(factorText(d)) = \(value.plainText)"))
+                    values.append("\(v) = \(value.plainText)")
+                }
+                answer = values.joined(separator: ", ")
+            }
+        } else {
+            answer = byRows(&steps)
+        }
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// Vectors written (1, 2, 3), <1, 2, 3> or ⟨1, 2, 3⟩, in order. Nil if an entry isn't a number.
+    private static func vectorsIn(_ text: String) -> [[Num]]? {
+        guard let regex = try? NSRegularExpression(pattern: #"[(<⟨]([^()<>⟨⟩]*,[^()<>⟨⟩]*)[)>⟩]"#) else { return nil }
+        var result: [[Num]] = []
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let range = Range(match.range(at: 1), in: text) else { return nil }
+            var v: [Num] = []
+            for piece in text[range].components(separatedBy: ",") {
+                guard let k = plainNumber(piece.trimmingCharacters(in: .whitespaces)) else { return nil }
+                v.append(k)
+            }
+            result.append(v)
+        }
+        return result.isEmpty ? nil : result
+    }
+
+    private static func tupleText(_ v: [Num]) -> String { "(" + v.map(\.plainText).joined(separator: ", ") + ")" }
+
+    /// 2(1, 0, 1) − (0, 1, 1), skipping zero multiples.
+    private static func comboText(_ c: [Num], _ vectors: [[Num]]) -> String {
+        var text = ""
+        for (k, v) in zip(c, vectors) where !k.isZero {
+            let size = k.isNegative ? k.negated : k
+            let term = (size.isOne ? "" : size.plainText) + tupleText(v)
+            text += text.isEmpty ? (k.isNegative ? "−" : "") + term : (k.isNegative ? " − " : " + ") + term
+        }
+        return text.isEmpty ? "0" : text
+    }
+
+    /// One vector per free column: that variable 1, the other free ones 0, the pivot ones read off the reduced rows.
+    private static func nullBasis(_ r: (matrix: NumMatrix, pivots: [Int]), columns n: Int) -> [[Num]] {
+        (0..<n).filter { !r.pivots.contains($0) }.map { f in
+            var v = [Num](repeating: .zero, count: n)
+            v[f] = .one
+            for (row, p) in r.pivots.enumerated() { v[p] = r.matrix.rows[row][f].negated }
+            return v
+        }
+    }
+
+    private static func vectorSpaceQuestion(_ s: String) -> MathSolution? {
+        let problem = MathRow.text(s)
+        var steps = StepList()
+        func done(_ answer: String) -> MathSolution {
+            MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+        }
+        let letters = ["c₁", "c₂", "c₃", "c₄", "c₅", "c₆"]
+
+        // Is w in the span of v₁, v₂, …? Solve c₁v₁ + c₂v₂ + … = w.
+        if let g = groups(#"^(?:is|does)\s+(.+?)\s+(?:lie\s+)?in\s+(?:the\s+)?span\s+of\s+(.+)$"#, s),
+           let w = vectorsIn(g[0])?.first, let vs = vectorsIn(g[1]), vs.count <= letters.count,
+           vs.allSatisfy({ $0.count == w.count }) {
+            let k = vs.count
+            let aug = NumMatrix(rows: w.indices.map { i in vs.map { $0[i] } + [w[i]] })
+            let combo = (0..<k).map { "\(letters[$0])\(tupleText(vs[$0]))" }.joined(separator: " + ")
+            steps.add("Look for numbers with \(combo) = \(tupleText(w)). Vectors go in columns, the target last", MathRow.text(aug.text))
+            let r = reducedRows(aug, &steps, show: true)
+            if let row = r.pivots.firstIndex(of: k) {
+                steps.add("Row \(row + 1) says 0 = \(r.matrix.rows[row][k].plainText), so no numbers work", MathRow.text("Not in the span"))
+                return done("No, \(tupleText(w)) is not in the span")
+            }
+            var c = [Num](repeating: .zero, count: k)
+            for (row, p) in r.pivots.enumerated() { c[p] = r.matrix.rows[row][k] }
+            steps.add("Read off the numbers", MathRow.text((0..<k).map { "\(letters[$0]) = \(c[$0].plainText)" }.joined(separator: ", ")))
+            return done("Yes: \(tupleText(w)) = \(comboText(c, vs))")
+        }
+
+        // Linearly independent: every column of the reduced matrix gets a leading 1.
+        if let g = groups(#"^(?:are|is)\s+(?:the\s+)?(?:vectors\s+)?(.+?)\s+linearly\s+(in)?dependent$"#, s),
+           let vs = vectorsIn(g[0]), vs.count >= 2, vs.allSatisfy({ $0.count == vs[0].count }) {
+            let m = NumMatrix(rows: vs[0].indices.map { i in vs.map { $0[i] } })
+            steps.add("Put the vectors in columns and row reduce. They're independent when every column gets a leading 1", MathRow.text(m.text))
+            let r = reducedRows(m, &steps, show: true)
+            let independent = r.pivots.count == vs.count
+            if independent {
+                steps.add("Every column has a leading 1, so only all-zero numbers give the zero vector", MathRow.text("Independent"))
+            } else if let relation = nullBasis(r, columns: vs.count).first {
+                steps.add("A column has no leading 1, which gives a way to make zero", MathRow.text("\(comboText(relation, vs)) = 0"))
+            }
+            let yes = independent == !g[1].isEmpty
+            return done("\(yes ? "Yes" : "No"), they are linearly \(independent ? "independent" : "dependent")")
+        }
+
+        // Span Rⁿ: rank n.
+        if let g = groups(#"^(?:do|does|will)\s+(.+?)\s+span\s+r\s*\^?\s*([0-9²³⁴])$"#, s),
+           let vs = vectorsIn(g[0]), let n = Int(g[1]) ?? ["²": 2, "³": 3, "⁴": 4][g[1]],
+           vs.allSatisfy({ $0.count == n }) {
+            let space = "R" + (superscriptText(String(n)) ?? "^\(n)")
+            let m = NumMatrix(rows: (0..<n).map { i in vs.map { $0[i] } })
+            steps.add("Put the vectors in columns and row reduce. They span \(space) when every row gets a leading 1", MathRow.text(m.text))
+            let r = reducedRows(m, &steps, show: true)
+            let rank = r.pivots.count
+            steps.add("\(rank) of \(n) rows have a leading 1", MathRow.text("rank = \(rank)"))
+            return done(rank == n ? "Yes, they span \(space)" : "No, they don't span \(space)")
+        }
+
+        // Basis for the column, row or null space of a matrix.
+        if let g = groups(#"^(?:(?:a\s+)?basis\s+(?:for|of)\s+)?(?:the\s+)?(column|row|null)\s*space\s+(?:of|for)\s+(?:the\s+)?(?:matrix\s+)?(.+)$"#, s)
+            ?? groups(#"^(?:(?:a\s+)?basis\s+(?:for|of)\s+)?(?:the\s+)?(kernel)\s+(?:of|for)\s+(?:the\s+)?(?:matrix\s+)?(.+)$"#, s),
+           let found = matrixLiterals(g[1]), found.matrices.count == 1,
+           found.template.trimmingCharacters(in: .whitespaces) == "@0" {
+            let a = found.matrices[0]
+            steps.add("Row reduce", MathRow.text(a.text))
+            let r = reducedRows(a, &steps, show: true)
+            let columns = r.pivots.map { String($0 + 1) }.joined(separator: ", ")
+            let basis: [[Num]]
+            switch g[0].lowercased() {
+            case "column":
+                basis = r.pivots.map { p in a.rows.map { $0[p] } }
+                steps.add("Leading 1s in column\(r.pivots.count == 1 ? "" : "s") \(columns), so take those columns of the original matrix",
+                          MathRow.text(basis.map(tupleText).joined(separator: ", ")))
+            case "row":
+                basis = Array(r.matrix.rows.prefix(r.pivots.count))
+                steps.add("The rows that aren't all zeros", MathRow.text(basis.map(tupleText).joined(separator: ", ")))
+            default:
+                basis = nullBasis(r, columns: a.columnCount)
+                if basis.isEmpty {
+                    steps.add("Every column has a leading 1, so Ax = 0 only for x = 0", MathRow.text("x = 0"))
+                    return done("Only the zero vector")
+                }
+                steps.add("Set each free variable to 1 in turn (the others 0) and solve for the leading ones",
+                          MathRow.text(basis.map(tupleText).joined(separator: ", ")))
+            }
+            return done("Basis: {" + basis.map(tupleText).joined(separator: ", ") + "}")
+        }
+        return nil
     }
 }

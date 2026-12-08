@@ -1330,6 +1330,27 @@ for (problem, expected) in [
 }
 check("d/dx 3x² still uses the power rule", (try? MathSolver.solve("d/dx 3x²"))?.answerText == "6x")
 
+// MARK: Tier 9: linear algebra
+for (problem, expected) in [
+    ("solve by Gaussian elimination: x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2", "x = 1, y = 2, z = 3"),
+    ("Gaussian elimination: x + 2y = 3, 2x + 4y = 6", "Infinitely many solutions: x = 3 − 2y, y any number"),
+    ("Gaussian elimination: x + y = 1, x + y = 2", "No solution"),
+    ("use Cramer's rule: 2x + 3y = 8, x − y = −1", "x = 1, y = 2"),
+    ("Cramer's rule 2x + y − z = 3, x − y + 2z = 3, 3x + 2y + z = 10", "x = 7/5, y = 2, z = 9/5"),
+    ("is (1, 2, 3) in the span of (1, 0, 1) and (0, 1, 1)", "Yes: (1, 2, 3) = (1, 0, 1) + 2(0, 1, 1)"),
+    ("is (1, 2, 4) in the span of (1, 0, 1) and (0, 1, 1)", "No, (1, 2, 4) is not in the span"),
+    ("are (1, 2) and (2, 4) linearly independent", "No, they are linearly dependent"),
+    ("are (1, 0, 0), (1, 1, 0) and (1, 1, 1) linearly independent", "Yes, they are linearly independent"),
+    ("basis for the column space of [[1, 2, 3], [2, 4, 6], [1, 1, 1]]", "Basis: {(1, 2, 1), (2, 4, 1)}"),
+    ("do (1, 2) and (3, 4) span R²", "Yes, they span R²"),
+    ("null space of [[1, 2], [2, 4]]", "Basis: {(−2, 1)}"),
+    ("null space of [[1, 0], [0, 1]]", "Only the zero vector"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("linear algebra \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("linear algebra \(problem) has steps", got?.steps.isEmpty == false)
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

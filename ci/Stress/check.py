@@ -640,6 +640,7 @@ def grade(case, result):
         got = read_math(re.sub(r"\s*\+\s*C\s*$", "", strip_label(answer)))
         if form == "antiderivative":
             # Antiderivatives can differ by a constant, so compare their derivatives.
+            got = got.replace(Abs, lambda a: a)  # d/dx ln|u| = u′/u = d/dx ln(u); SymPy can't differentiate Abs of a complex symbol
             return ("pass", "") if equivalent(diff(got, x), diff(reference, x)) else ("wrong", "")
         positive = form in ("logexpanded", "logcondensed") or reference.has(log) or reference.has(sqrt)
         if not equivalent(got, reference, positive=positive):

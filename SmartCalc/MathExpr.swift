@@ -323,7 +323,9 @@ extension MathExpr {
             if name == "abs" { return MathRow.text("|") + inner.row + MathRow.text("|") }
             // log(−2), not log((−2)).
             let argument: MathRow
-            if case .group = inner { argument = inner.row } else { argument = MathExpr.parenthesized(inner.row) }
+            if case .group = inner { argument = inner.row }
+            else if case .function("abs", _) = inner { argument = inner.row }
+            else { argument = MathExpr.parenthesized(inner.row) }
             if name.hasPrefix("log_") {
                 return MathRow([.text("log"), .lowered(MathRow.text(String(name.dropFirst(4))))]) + argument
             }
