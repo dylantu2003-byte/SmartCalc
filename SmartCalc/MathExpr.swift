@@ -253,6 +253,15 @@ extension MathExpr {
     }
 
     /// Whether this can sit right after a number with no × sign: 2x, 3(x + 1), 4π, 5√2.
+    var startsWithWord: Bool {
+        switch self {
+        case .function(let name, _): return name != "abs" && MathExpr.rootIndex(name) == nil
+        case .power(let base, _): return base.startsWithWord
+        case .constant(let name): return name == "e"
+        default: return false
+        }
+    }
+
     var canFollowImplicitly: Bool {
         switch self {
         case .variable, .constant, .group, .root, .function: return true
@@ -283,6 +292,8 @@ extension MathExpr {
             return a.child(1) + MathRow.text(" ± ") + b.child(2)
         case .multiply(let a, let b, let implicit):
             if implicit && b.canFollowImplicitly {
+                // x sin(x), x e^x: a space keeps the letters from running into the function's name.
+                if b.startsWithWord, !a.isValue { return a.child(2) + MathRow.text(" ") + b.row }
                 return a.child(2) + b.row
             }
             let right = b.startsWithMinus ? MathExpr.parenthesized(b.row) : b.child(3)

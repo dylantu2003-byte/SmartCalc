@@ -7086,6 +7086,7 @@ extension MathSolver {
         if let found = try graphingRequest(text) { return found }
         if let found = try trigRequest(text) { return found }
         if let found = try precalcRequest(text) { return found }
+        if let found = try calculusRequest(text) { return found }
         if let found = try matrixRequest(text) { return found }
         if let found = try complexRequest(text) { return found }
         if let found = try divisionRequest(text) { return found }
@@ -13169,5 +13170,625 @@ extension MathSolver {
         let answer = NumberFormat.display(middle)
         steps.add("Both sides approach about \(answer)", MathRow.text("≈ \(answer)"))
         return finish(answer, .approx(middle))
+    }
+}
+
+// MARK: - Calculus beyond polynomials: product, quotient and chain rules, implicit derivatives, integrals, area, optimization, related rates, series, differential equations
+
+extension MathSolver {
+
+    fileprivate static func calculusRequest(_ s: String) throws -> MathSolution? {
+        if let found = try symbolicDerivative(s) { return found }
+        if let found = try implicitDerivative(s) { return found }
+        if let found = try symbolicIntegral(s) { return found }
+        if let found = try areaBetween(s) { return found }
+        if let found = try optimization(s) { return found }
+        if let found = try relatedRates(s) { return found }
+        if let found = try seriesRequest(s) { return found }
+        if let found = try differentialEquation(s) { return found }
+        return nil
+    }
+
+    private static func isWhole(_ e: MathExpr, _ k: Int) -> Bool {
+        if case .number(let n) = e, n.rational != nil, n.integer == k { return true }
+        return false
+    }
+
+    private static func onlyNumbers(_ e: MathExpr) -> Bool {
+        switch e {
+        case .number, .scaledFraction: return true
+        case .variable, .constant, .function, .root, .plusMinus: return false
+        default: return e.children.allSatisfy(onlyNumbers)
+        }
+    }
+
+    /// Light tidying for derivatives and integrals: 0 and 1 terms, double minus signs, numbers in front.
+    private static func simplifiedCalculus(_ e: MathExpr) -> MathExpr {
+        let e = e.withChildren(e.children.map(simplifiedCalculus))
+        if !e.isValue, onlyNumbers(e), let n = try? evaluate(e), n.rational != nil { return .number(n) }
+        switch e {
+        case .group(let a):
+            if case .group = a { return a }
+            return a.precedence >= 6 ? a : e
+        case .add(let a, let b):
+            if isWhole(a, 0) { return b }
+            if isWhole(b, 0) { return a }
+            if case .negate(let inner) = b { return .subtract(a, inner) }
+            if case .number(let n) = b, n.isNegative { return .subtract(a, .number(n.negated)) }
+            return e
+        case .subtract(let a, let b):
+            if isWhole(b, 0) { return a }
+            if isWhole(a, 0) { return simplifiedCalculus(.negate(b)) }
+            if case .negate(let inner) = b { return .add(a, inner) }
+            return e
+        case .multiply(let a, let b, _):
+            if isWhole(a, 0) || isWhole(b, 0) { return .number(.zero) }
+            if isWhole(a, 1) { return b }
+            if isWhole(b, 1) { return a }
+            if isWhole(a, -1) { return simplifiedCalculus(.negate(b)) }
+            if isWhole(b, -1) { return simplifiedCalculus(.negate(a)) }
+            if case .negate(let inner) = a { return simplifiedCalculus(.negate(.multiply(inner, b, implicit: true))) }
+            if case .negate(let inner) = b { return simplifiedCalculus(.negate(.multiply(a, inner, implicit: true))) }
+            if case .number(let n) = b, n.isNegative { return simplifiedCalculus(.negate(.multiply(a, .number(n.negated), implicit: true))) }
+            if case .number(let n) = a, n.isNegative { return simplifiedCalculus(.negate(.multiply(.number(n.negated), b, implicit: true))) }
+            if case .number = b, !a.isValue { return simplifiedCalculus(.multiply(b, a, implicit: true)) }
+            if case .number(let p) = a, case .multiply(.number(let q), let rest, _) = b {
+                return simplifiedCalculus(.multiply(.number(p.times(q)), rest, implicit: true))
+            }
+            if case .fraction(let top, let bottom) = b, onlyNumbers(top), onlyNumbers(bottom), !a.isValue {
+                return simplifiedCalculus(.fraction(.multiply(top, a, implicit: true), bottom))
+            }
+            return .multiply(a, b, implicit: true)
+        case .negate(let a):
+            if case .negate(let inner) = a { return inner }
+            if case .number(let n) = a { return .number(n.negated) }
+            return e
+        case .fraction(let a, let b), .divide(let a, let b):
+            if isWhole(b, 1) { return a }
+            if isWhole(a, 0) { return .number(.zero) }
+            if case .negate(let inner) = a { return simplifiedCalculus(.negate(.fraction(inner, b))) }
+            if case .number(let n) = b, n.isNegative { return simplifiedCalculus(.negate(.fraction(a, .number(n.negated)))) }
+            return .fraction(a, b)
+        case .power(let a, let b):
+            if isWhole(b, 1) { return a }
+            if isWhole(b, 0) { return .number(.one) }
+            return e
+        default:
+            return e
+        }
+    }
+
+    /// The derivative, untidied; nil for anything not covered.
+    private static func derivativeOf(_ e: MathExpr, _ v: String) -> MathExpr? {
+        if !e.variables.contains(v) { return .number(.zero) }
+        switch e {
+        case .variable:
+            return .number(.one)
+        case .group(let a):
+            return derivativeOf(a, v)
+        case .negate(let a):
+            return derivativeOf(a, v).map { .negate($0) }
+        case .add(let a, let b), .subtract(let a, let b):
+            guard let da = derivativeOf(a, v), let db = derivativeOf(b, v) else { return nil }
+            if case .add = e { return .add(da, db) }
+            return .subtract(da, db)
+        case .multiply(let a, let b, _):
+            if !a.variables.contains(v) { return derivativeOf(b, v).map { .multiply(a, $0, implicit: true) } }
+            if !b.variables.contains(v) { return derivativeOf(a, v).map { .multiply(b, $0, implicit: true) } }
+            guard let da = derivativeOf(a, v), let db = derivativeOf(b, v) else { return nil }
+            return .add(.multiply(da, b, implicit: true), .multiply(a, db, implicit: true))
+        case .fraction(let a, let b), .divide(let a, let b):
+            if !b.variables.contains(v) { return derivativeOf(a, v).map { .fraction($0, b) } }
+            guard let da = derivativeOf(a, v), let db = derivativeOf(b, v) else { return nil }
+            let square = MathExpr.power(groupIfNeeded(b), .number(.integer(2)))
+            if !a.variables.contains(v) { return .negate(.fraction(.multiply(a, db, implicit: true), square)) }
+            return .fraction(.subtract(.multiply(da, b, implicit: true), .multiply(a, db, implicit: true)), square)
+        case .power(let base, let exponent):
+            if !exponent.variables.contains(v) {
+                guard let n = try? evaluate(exponent), let db = derivativeOf(base, v) else { return nil }
+                return .multiply(db, .multiply(.number(n), .power(base, .number(n.minus(.one))), implicit: true), implicit: true)
+            }
+            guard let du = derivativeOf(exponent, v) else { return nil }
+            if base == .constant("e") { return .multiply(du, e, implicit: true) }
+            if !base.variables.contains(v) { return .multiply(du, .multiply(e, .function("ln", base), implicit: true), implicit: true) }
+            return nil
+        case .root(let a):
+            guard let da = derivativeOf(a, v) else { return nil }
+            return .fraction(da, .multiply(.number(.integer(2)), .root(a), implicit: true))
+        case .function(let name, let a):
+            guard let da = derivativeOf(a, v) else { return nil }
+            switch name {
+            case "sin": return .multiply(da, .function("cos", a), implicit: true)
+            case "cos": return .negate(.multiply(da, .function("sin", a), implicit: true))
+            case "tan": return .fraction(da, .power(.function("cos", a), .number(.integer(2))))
+            case "ln": return .fraction(da, a)
+            case "log": return .fraction(da, .multiply(a, .function("ln", .number(.integer(10))), implicit: true))
+            default: return nil
+            }
+        default:
+            return nil
+        }
+    }
+
+    /// "d/dx x²sin(x)", "derivative of (x² + 1)/(x − 1)", "d/dx e^(2x)", "d/dx ln(x² + 1)". Polynomials go the power-rule way.
+    private static func symbolicDerivative(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:d/d([a-z])\s*|derivative\s+of\s+|differentiate\s+)(.+?)(?:\s+with\s+respect\s+to\s+([a-z]))?$"#, s) else { return nil }
+        let text = sinCosText(stripFunctionName(g[1]), keepTan: true)
+        guard let e = try? MathParser.parse(text), e.variables.count <= 1 else { return nil }
+        let v = !g[0].isEmpty ? g[0] : (!g[2].isEmpty ? g[2] : (e.variables.first ?? "x"))
+        if (try? polynomial(e, variable: v)) != nil { return nil }
+        var steps = StepList()
+        let result: MathExpr
+        let body = stripped(e)
+        switch body {
+        case .fraction(let top, let bottom), .divide(let top, let bottom):
+            if let p = try? polynomial(top, variable: v), let q = try? polynomial(bottom, variable: v), q.degree >= 1,
+               let pq = try? p.derivative.times(q), let qp = try? p.times(q.derivative) {
+                steps.add("Quotient rule: (u/v)′ = (u′v − uv′)/v², with u = \(polyText(p, v)) and v = \(polyText(q, v))",
+                          MathRow.text("((\(polyText(p.derivative, v)))(\(polyText(q, v))) − (\(polyText(p, v)))(\(polyText(q.derivative, v))))/(\(polyText(q, v)))²"))
+                let top = pq.minus(qp)
+                result = .fraction(top.expression(v), .power(groupIfNeeded(q.expression(v)), .number(.integer(2))))
+                steps.add("Multiply out the top", result.row)
+            } else {
+                guard let d = derivativeOf(e, v) else { return nil }
+                result = simplifiedCalculus(d)
+                steps.add("Quotient rule: (u/v)′ = (u′v − uv′)/v², with u = \(top.row.plainText) and v = \(bottom.row.plainText)", result.row)
+            }
+        case .multiply(let a, let b, _) where a.variables.contains(v) && b.variables.contains(v):
+            guard let d = derivativeOf(e, v), let da = derivativeOf(a, v), let db = derivativeOf(b, v) else { return nil }
+            steps.add("Product rule: (uv)′ = u′v + uv′, with u = \(a.row.plainText) and v = \(b.row.plainText)",
+                      MathRow.text("u′ = \(simplifiedCalculus(da).row.plainText), v′ = \(simplifiedCalculus(db).row.plainText)"))
+            result = simplifiedCalculus(d)
+            steps.add("Put them together", result.row)
+        default:
+            guard let d = derivativeOf(e, v) else { return nil }
+            result = simplifiedCalculus(d)
+            var inner: MathExpr? = nil
+            switch body {
+            case .function(_, let u), .power(.constant("e"), let u), .root(let u): inner = u
+            case .power(let u, let k) where !k.variables.contains(v): inner = u
+            default: break
+            }
+            if let u = inner, stripped(u) != .variable(v), let du = derivativeOf(u, v) {
+                steps.add("Chain rule: the derivative of the outside, times the derivative of the inside (\(stripped(u).row.plainText))",
+                          MathRow.text("inside′ = \(simplifiedCalculus(du).row.plainText)"))
+                steps.add("Multiply", result.row)
+            } else {
+                steps.add("Differentiate each part", result.row)
+            }
+        }
+        return MathSolution(problem: MathRow.text("d/d\(v) ") + e.row, steps: steps.steps, answer: result.row, answerText: result.row.plainText)
+    }
+
+    /// "find dy/dx if x² + y² = 25": differentiate both sides, then solve for dy/dx = −Fx/Fy.
+    private static func implicitDerivative(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:dy/dx|y′|y')\s+(?:if|for|when|given(?:\s+that)?|of|from)\s+(.+?)\s*=\s*([^=]+)$"#, s)
+            ?? groups(#"^(?:use\s+)?implicit(?:ly)?\s+differentia(?:te|tion)\s+(?:to\s+find\s+dy/dx\s+)?(?:of\s+|for\s+)?(.+?)\s*=\s*([^=]+)$"#, s) else { return nil }
+        guard let l = try? MathParser.parse(g[0]), let r = try? MathParser.parse(g[1]) else { return nil }
+        let f = MathExpr.subtract(l, .group(r))
+        guard f.variables == ["x", "y"], let fxRaw = derivativeOf(f, "x"), let fyRaw = derivativeOf(f, "y") else { return nil }
+        var fx = simplifiedCalculus(fxRaw), fy = simplifiedCalculus(fyRaw)
+        var steps = StepList()
+        steps.add("Differentiate both sides with respect to x. y depends on x, so every y-term picks up a factor dy/dx",
+                  MathRow.text("(\(fx.row.plainText)) + (\(fy.row.plainText))·dy/dx = 0"))
+        var top = simplifiedCalculus(.negate(fx))
+        if let px = try? mpoly(fx), let py = try? mpoly(fy) {
+            let numbers = Array(px.terms.values) + Array(py.terms.values)
+            if numbers.allSatisfy({ $0.integer != nil }) {
+                let common = numbers.compactMap(\.integer).reduce(0) { Rational.gcd(abs($0), abs($1)) }
+                if common > 1 {
+                    let k = Num.exact(Rational(1, common)!)
+                    fx = mpolyExpression(px.scaled(by: k), order: ["x", "y"])
+                    fy = mpolyExpression(py.scaled(by: k), order: ["x", "y"])
+                }
+                top = mpolyExpression((try? mpoly(fx))?.negated ?? px.negated, order: ["x", "y"])
+            }
+        }
+        let result = simplifiedCalculus(.fraction(top, fy))
+        steps.add("Solve for dy/dx", MathRow.text("dy/dx = ") + result.row)
+        let answer = "dy/dx = " + result.row.plainText
+        return MathSolution(problem: MathRow.text("\(g[0]) = \(g[1])"), steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    private static func linearParts(_ u: MathExpr, _ v: String) -> (a: Num, b: Num)? {
+        guard u.variables == [v], let p = try? polynomial(u, variable: v), p.degree == 1 else { return nil }
+        return (p.c[1], p.c[0])
+    }
+
+    /// An antiderivative, untidied; nil for anything not covered.
+    private static func antiderivativeOf(_ e: MathExpr, _ v: String) -> MathExpr? {
+        if !e.variables.contains(v) { return .multiply(e, .variable(v), implicit: true) }
+        if let p = try? polynomial(e, variable: v), let a = try? p.antiderivative() { return a.expression(v) }
+        switch e {
+        case .group(let a):
+            return antiderivativeOf(a, v)
+        case .negate(let a):
+            return antiderivativeOf(a, v).map { .negate($0) }
+        case .add(let a, let b), .subtract(let a, let b):
+            guard let fa = antiderivativeOf(a, v), let fb = antiderivativeOf(b, v) else { return nil }
+            if case .add = e { return .add(fa, fb) }
+            return .subtract(fa, fb)
+        case .multiply(let a, let b, _):
+            if !a.variables.contains(v) { return antiderivativeOf(b, v).map { .multiply(a, $0, implicit: true) } }
+            if !b.variables.contains(v) { return antiderivativeOf(a, v).map { .multiply(b, $0, implicit: true) } }
+            return byParts(a, b, v) ?? byParts(b, a, v)
+        case .fraction(let top, let bottom), .divide(let top, let bottom):
+            if !bottom.variables.contains(v) { return antiderivativeOf(top, v).map { .fraction($0, bottom) } }
+            if !top.variables.contains(v), let l = linearParts(bottom, v) {
+                return .fraction(.multiply(top, .function("ln", .function("abs", stripped(bottom))), implicit: true), .number(l.a))
+            }
+            return partialFractionIntegral(top, bottom, v)
+        case .power(let base, let exponent):
+            if base == .constant("e"), let l = linearParts(exponent, v) { return .fraction(e, .number(l.a)) }
+            if !exponent.variables.contains(v), let l = linearParts(base, v), let n = try? evaluate(exponent) {
+                if n == .integer(-1) { return .fraction(.function("ln", .function("abs", stripped(base))), .number(l.a)) }
+                let m = n.plus(.one)
+                return .fraction(.power(base, .number(m)), .number(l.a.times(m)))
+            }
+            return nil
+        case .function(let name, let u):
+            guard let l = linearParts(u, v) else { return nil }
+            switch name {
+            case "sin": return .negate(.fraction(.function("cos", u), .number(l.a)))
+            case "cos": return .fraction(.function("sin", u), .number(l.a))
+            case "ln" where l.a.isOne && l.b.isZero: return .subtract(.multiply(.variable(v), e, implicit: true), .variable(v))
+            default: return nil
+            }
+        default:
+            return nil
+        }
+    }
+
+    /// ∫P·e^(ax+b), ∫P·sin(ax+b), ∫P·cos(ax+b) for a polynomial P, by parts over and over.
+    private static func byParts(_ pe: MathExpr, _ f: MathExpr, _ v: String) -> MathExpr? {
+        guard let p = try? polynomial(pe, variable: v), p.degree >= 1, p.degree <= 6 else { return nil }
+        var list: [Poly] = []
+        var d = p
+        while !d.isZero {
+            list.append(d)
+            d = d.derivative
+        }
+        switch f {
+        case .power(.constant("e"), let u):
+            guard let l = linearParts(u, v) else { return nil }
+            var total = Poly(coefficients: [.zero])
+            var scale = Num.one
+            for (k, d) in list.enumerated() {
+                guard let next = try? scale.divided(by: l.a) else { return nil }
+                scale = next
+                total = k % 2 == 0 ? total.plus(d.scaled(by: scale)) : total.minus(d.scaled(by: scale))
+            }
+            return .multiply(groupIfNeeded(total.expression(v)), f, implicit: true)
+        case .function(let name, let u) where name == "sin" || name == "cos":
+            guard let l = linearParts(u, v) else { return nil }
+            // The k-th antiderivative of sin is sin, −cos, −sin, cos, … over aᵏ; cos starts one step later.
+            let cycle: [(Bool, Int)] = [(true, 1), (false, -1), (true, -1), (false, 1)]
+            let offset = name == "sin" ? 0 : 3
+            var sinPart = Poly(coefficients: [.zero]), cosPart = Poly(coefficients: [.zero])
+            var scale = Num.one
+            for (k, d) in list.enumerated() {
+                guard let next = try? scale.divided(by: l.a) else { return nil }
+                scale = next
+                let (isSin, sign) = cycle[(k + 1 + offset) % 4]
+                let part = d.scaled(by: scale.times(.integer(sign * (k % 2 == 0 ? 1 : -1))))
+                if isSin { sinPart = sinPart.plus(part) } else { cosPart = cosPart.plus(part) }
+            }
+            var pieces: [MathExpr] = []
+            if !sinPart.isZero { pieces.append(.multiply(groupIfNeeded(sinPart.expression(v)), .function("sin", u), implicit: true)) }
+            if !cosPart.isZero { pieces.append(.multiply(groupIfNeeded(cosPart.expression(v)), .function("cos", u), implicit: true)) }
+            guard let first = pieces.first else { return .number(.zero) }
+            return pieces.dropFirst().reduce(first) { .add($0, $1) }
+        default:
+            return nil
+        }
+    }
+
+    /// ∫P/Q when Q has distinct whole-number or fraction roots: Σ A ln|x − r| with A = P(r)/Q′(r).
+    private static func partialFractionIntegral(_ top: MathExpr, _ bottom: MathExpr, _ v: String) -> MathExpr? {
+        guard let p = try? polynomial(top, variable: v), let q = try? polynomial(bottom, variable: v), q.degree >= 1 else { return nil }
+        var parts: [MathExpr] = []
+        var remainder = p
+        if p.degree >= q.degree {
+            guard let division = try? polyDivide(p, by: q), let poly = try? division.quotient.antiderivative() else { return nil }
+            if !division.quotient.isZero { parts.append(poly.expression(v)) }
+            remainder = division.remainder
+        }
+        let roots = realRoots(of: q)
+        guard roots.count == q.degree, roots.allSatisfy({ $0.rational != nil }) else { return nil }
+        let slope = q.derivative
+        for r in roots {
+            guard let a = try? remainder.value(at: r).divided(by: slope.value(at: r)), let k = a.rational, !a.isZero else { continue }
+            parts.append(coefficientTimes(k, .function("ln", .function("abs", Poly(r.negated, .one).expression(v)))))
+        }
+        guard let first = parts.first else { return .number(.zero) }
+        return parts.dropFirst().reduce(first) { .add($0, $1) }
+    }
+
+    private static func boundValue(_ text: String) -> Double? {
+        guard let e = try? MathParser.parse(text), e.variables.isEmpty else { return nil }
+        return radianValue(e, "", 0)
+    }
+
+    /// 2, 1/6, 30π, or a decimal.
+    private static func exactOrDecimal(_ d: Double) -> (String, Num?) {
+        if let r = snappedRational(d), r.denominator <= 100 { return (Num.exact(r).plainText, .exact(r)) }
+        if let r = snappedRational(d / .pi), r.denominator <= 12, r.numerator != 0 {
+            let k = Num.exact(r)
+            let text = r.denominator == 1 ? (k.isOne ? "π" : (r.numerator == -1 ? "−π" : "\(k.plainText)π")) : "\(r.numerator == 1 ? "" : (r.numerator == -1 ? "−" : Num.integer(r.numerator).plainText))π/\(r.denominator)"
+            return (text, nil)
+        }
+        return (NumberFormat.display(d), .approx(d))
+    }
+
+    /// "∫ x e^x dx", "∫ 1/(x² − 1) dx", "integral of sin(x) from 0 to π", "∫ from 1 to e of 1/x dx". Polynomials go the power-rule way.
+    private static func symbolicIntegral(_ s: String) throws -> MathSolution? {
+        var integrand = "", v = "x"
+        var lower: String? = nil, upper: String? = nil
+        if let g = groups(#"^(?:∫|(?:definite\s+)?integral|integrate)\s*from\s+(.+?)\s+to\s+(.+?)\s+(?:of\s+)?(.+?)\s*d([a-z])$"#, s) {
+            lower = g[0]
+            upper = g[1]
+            integrand = g[2]
+            v = g[3]
+        } else if let g = groups(#"^(?:∫|(?:definite\s+|indefinite\s+)?integral\s+of\s+|integrate\s+)\s*(.+?)(?:\s*d([a-z]))?(?:\s+from\s+(.+?)\s+to\s+(.+))?$"#, s) {
+            integrand = g[0]
+            if !g[1].isEmpty { v = g[1] }
+            if !g[2].isEmpty { lower = g[2] }
+            if !g[3].isEmpty { upper = g[3] }
+        } else {
+            return nil
+        }
+        guard let e = try? MathParser.parse(sinCosText(integrand, keepTan: true)), e.variables.isSubset(of: [v]) else { return nil }
+        if (try? polynomial(e, variable: v)) != nil { return nil }
+        guard let raw = antiderivativeOf(e, v) else { return nil }
+        let F = simplifiedCalculus(raw)
+        var steps = StepList()
+        let body = stripped(e)
+        var method = "Integrate each part with the basic rules"
+        if case .multiply(let a, let b, _) = body, a.variables.contains(v), b.variables.contains(v) {
+            let u = (try? polynomial(a, variable: v)) != nil ? a : b
+            method = "Integration by parts, ∫u dv = uv − ∫v du, with u = \(u.row.plainText) (repeat until u′ is a number)"
+        } else if case .fraction(let top, let bottom) = body, bottom.variables.contains(v), let q = try? polynomial(bottom, variable: v), q.degree >= 2 {
+            let factors = realRoots(of: q).map { "(" + polyText(Poly($0.negated, .one), v) + ")" }.joined()
+            steps.add("Factor the bottom and split into partial fractions", MathRow.text("\(top.row.plainText)/\(q.leading.isOne ? "" : q.leading.plainText)\(factors)"))
+            method = "Each A/(\(v) − r) integrates to A ln|\(v) − r|"
+        } else if case .fraction = body {
+            method = "∫ 1/(a\(v) + b) d\(v) = ln|a\(v) + b|/a"
+        }
+        steps.add(method, F.row + MathRow.text(" + C"))
+        let problem = MathRow.text("∫ ") + e.row + MathRow.text(" d\(v)")
+        guard let lo = lower, let hi = upper else {
+            let answer = F.row + MathRow.text(" + C")
+            return MathSolution(problem: problem, steps: steps.steps, answer: answer, answerText: answer.plainText)
+        }
+        guard let a = boundValue(lo), let b = boundValue(hi), let fb = radianValue(F, v, b), let fa = radianValue(F, v, a), fb.isFinite, fa.isFinite else { return nil }
+        let (text, number) = exactOrDecimal(fb - fa)
+        steps.add("Put in the limits: F(\(hi)) − F(\(lo))", MathRow.text("\(NumberFormat.display(fb)) − \(NumberFormat.display(fa)) = \(text)"))
+        return MathSolution(problem: problem + MathRow.text(" from \(lo) to \(hi)"), steps: steps.steps, answer: MathRow.text(text), answerText: text,
+                            value: fb - fa, number: number)
+    }
+
+    /// "area between y = x² and y = x".
+    private static func areaBetween(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:the\s+)?area\s+(?:between|enclosed\s+by|bounded\s+by)\s+(?:the\s+curves\s+)?y\s*=\s*(.+?)\s+and\s+y\s*=\s*(.+?)(?:\s+from\s+x\s*=\s*(.+?)\s+to\s+x\s*=\s*(.+))?$"#, s),
+              let ef = try? MathParser.parse(g[0]), let eg = try? MathParser.parse(g[1]),
+              let f = try? polynomial(ef, variable: "x"), let h0 = try? polynomial(eg, variable: "x") else { return nil }
+        let h = f.minus(h0)
+        var cuts = realRoots(of: h).filter { $0.rational != nil }.sorted { $0.double < $1.double }
+        if !g[2].isEmpty, let a = plainNumber(g[2]), let b = plainNumber(g[3]) {
+            cuts = [a] + cuts.filter { $0.double > a.double && $0.double < b.double } + [b]
+        }
+        guard cuts.count >= 2, let big = try? h.antiderivative() else { return nil }
+        var steps = StepList()
+        steps.add("Where do they meet? Set \(g[0]) = \(g[1])", MathRow.text("x = " + cuts.map(\.plainText).joined(separator: ", x = ")))
+        var total = Num.zero
+        for (a, b) in zip(cuts, cuts.dropFirst()) {
+            let piece = big.value(at: b).minus(big.value(at: a))
+            let middle = (a.double + b.double) / 2
+            let topIsF = h.value(at: .approx(middle)).double >= 0
+            steps.add("From x = \(a.plainText) to x = \(b.plainText), y = \(topIsF ? g[0] : g[1]) is on top",
+                      MathRow.text("∫ (\(polyText(topIsF ? h : h.negated, "x"))) dx = \((piece.isNegative ? piece.negated : piece).plainText)"))
+            total = total.plus(piece.isNegative ? piece.negated : piece)
+        }
+        steps.add("Add the pieces", MathRow.text("Area = \(total.plainText)"))
+        return MathSolution(problem: MathRow.text("Area between y = \(g[0]) and y = \(g[1])"), steps: steps.steps,
+                            answer: MathRow.text(total.plainText), answerText: total.plainText, value: total.double, number: total)
+    }
+
+    /// "maximize A = x(100 − 2x)", "a rectangle has a perimeter of 40. what is its maximum area?"
+    private static func optimization(_ s: String) throws -> MathSolution? {
+        if let g = groups(#"^(maximi[sz]e|minimi[sz]e)\s+(?:[a-z]\s*=\s*)?(.+?)$"#, s) {
+            return try extreme(of: g[1], findingMinimum: g[0].hasPrefix("min"))
+        }
+        guard has(#"\brectangle\b"#, s), has(#"\bmaximum\s+area\b|\bmaximi[sz]e\s+(?:the\s+)?area\b|\blargest\s+area\b"#, s),
+              let g = groups(#"\bperimeter\s+(?:of\s+|is\s+)?(\d+(?:\.\d+)?)"#, s), let perimeter = plainNumber(g[0]) else { return nil }
+        let half = try perimeter.divided(by: .integer(2))
+        let side = try half.divided(by: .integer(2))
+        let area = side.times(side)
+        var steps = StepList()
+        steps.add("Call the sides x and \(half.plainText) − x (half the perimeter)", MathRow.text("A = x(\(half.plainText) − x) = \(half.plainText)x − x²"))
+        steps.add("A′ = \(half.plainText) − 2x = 0", MathRow.text("x = \(side.plainText)"))
+        steps.add("A″ = −2 < 0, so that's a maximum: a \(side.plainText) by \(side.plainText) square", MathRow.text("A = \(side.plainText) × \(side.plainText) = \(area.plainText)"))
+        let answer = "Maximum area = \(area.plainText)"
+        return MathSolution(problem: MathRow.text("Rectangle with perimeter \(perimeter.plainText)"), steps: steps.steps, answer: MathRow.text(answer),
+                            answerText: answer, notes: ["Sides \(side.plainText) by \(side.plainText)"], value: area.double, number: area)
+    }
+
+    /// A number times π when it is one: 30π.
+    private static func piValue(_ e: MathExpr) -> String? {
+        guard let k = try? evaluate(replacing(e, part: .constant("π"), with: .number(.one))), let r = k.rational else { return nil }
+        if !mentionsPi(e) { return Num.exact(r).plainText }
+        guard let value = radianValue(e, "", 0), abs(value - r.doubleValue * .pi) < 1e-9 * max(1, abs(value)) else { return nil }
+        return r == Rational(1) ? "π" : (r == Rational(-1) ? "−π" : (r.isInteger ? "\(Num.exact(r).plainText)π" : "\(Num.exact(r).plainText)·π"))
+    }
+
+    /// "A = πr², dr/dt = 3. find dA/dt when r = 5", "the radius of a sphere grows at 2 cm/s. how fast is the volume changing when r = 3 cm?"
+    private static func relatedRates(_ s: String) throws -> MathSolution? {
+        var steps = StepList()
+        if let g = groups(#"^([a-z])\s*=\s*(.+?)\s*[,;]\s*d([a-z])/dt\s*=\s*(.+?)\s*[.,;]\s*(?:find\s+)?d([a-z])/dt\s+(?:when|at)\s+([a-z])\s*=\s*(.+?)$"#, s),
+           g[4] == g[0], g[5] == g[2], let formula = try? MathParser.parse(g[1]), let rate = plainNumber(g[3]), let at = plainNumber(g[6]),
+           let raw = derivativeOf(formula, g[2]) {
+            let d = simplifiedCalculus(raw)
+            let q = g[0], r = g[2]
+            steps.add("Differentiate with respect to t (chain rule)", MathRow.text("d\(q)/dt = ") + d.row + MathRow.text(" · d\(r)/dt"))
+            let value = MathExpr.multiply(substitute(d, variable: r, with: at), .number(rate), implicit: false)
+            guard let text = piValue(value) else { return nil }
+            steps.add("Put in \(r) = \(at.plainText) and d\(r)/dt = \(rate.plainText)", MathRow.text("d\(q)/dt = \(text)"))
+            let answer = "d\(q)/dt = \(text)"
+            return MathSolution(problem: MathRow.text("\(q) = ") + formula.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+        }
+        guard has(#"\bhow\s+fast\b|\brate\b"#, s),
+              let rateGroups = groups(#"\b(grows|increases|expands|is\s+increasing|is\s+growing|changes|decreases|shrinks|is\s+decreasing|is\s+shrinking)\s+(?:at\s+)?(?:a\s+rate\s+of\s+)?(\d+(?:\.\d+)?)"#, s),
+              let atGroups = groups(#"\bwhen\s+(?:the\s+)?(?:[rs]|radius|side|edge)\s*(?:=|is)\s*(\d+(?:\.\d+)?)"#, s),
+              let speed = plainNumber(rateGroups[1]), let at = plainNumber(atGroups[0]) else { return nil }
+        let rate = has(#"decreas|shrink"#, rateGroups[0]) ? speed.negated : speed
+        // (formula text, coefficient, power, has π, letter)
+        let shape: (String, Num, Int, Bool, String)
+        if has(#"\bsphere|\bball|\bballoon"#, s) {
+            shape = has(#"surface\s+area"#, s) ? ("S = 4πr²", .integer(4), 2, true, "S") : ("V = (4/3)πr³", .exact(Rational(4, 3)!), 3, true, "V")
+        } else if has(#"\bcircle|\bripple|\bcircular"#, s) {
+            shape = has(#"circumference"#, s) ? ("C = 2πr", .integer(2), 1, true, "C") : ("A = πr²", .one, 2, true, "A")
+        } else if has(#"\bcube\b"#, s) {
+            shape = has(#"surface\s+area"#, s) ? ("S = 6s²", .integer(6), 2, false, "S") : ("V = s³", .one, 3, false, "V")
+        } else {
+            return nil
+        }
+        let letter = shape.3 ? "r" : "s"
+        let slope = shape.1.times(.integer(shape.2))
+        let value = try slope.times(at.raised(to: .integer(shape.2 - 1))).times(rate)
+        let text = shape.3 ? (value.isOne ? "π" : "\(value.plainText)π") : value.plainText
+        let derivative = Poly.term(slope, power: shape.2 - 1, variable: letter).row.plainText
+        steps.add("The formula", MathRow.text(shape.0))
+        steps.add("Differentiate with respect to t (chain rule)", MathRow.text("d\(shape.4)/dt = \(derivative)\(shape.3 ? "π" : "") · d\(letter)/dt"))
+        steps.add("Put in \(letter) = \(at.plainText) and d\(letter)/dt = \(rate.plainText)", MathRow.text("d\(shape.4)/dt = \(text)"))
+        let answer = "d\(shape.4)/dt = \(text)"
+        return MathSolution(problem: MathRow.text(shape.0), steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// "Maclaurin series of e^x up to x⁴", "Taylor series of ln(x) at x = 1 up to degree 3".
+    private static func seriesRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(maclaurin|taylor)\s+(?:series|polynomial|expansion)\s+(?:of|for)\s+(.+)$"#, s) else { return nil }
+        let rest = g[1]
+        let raised: [String: Int] = ["²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9]
+        guard let degreeGroups = groups(#"(?:up\s+to|to|through)\s+(?:the\s+)?(?:x\s*\^\s*(\d+)|x\s*([²³⁴⁵⁶⁷⁸⁹])|(?:degree|order)\s+(\d+)|(\d+)(?:st|nd|rd|th)\s+(?:degree|order))"#, rest),
+              let n = Int(degreeGroups[0]) ?? raised[degreeGroups[1]] ?? Int(degreeGroups[2]) ?? Int(degreeGroups[3]), (1...8).contains(n),
+              let fText = groups(#"^(.+?)(?:\s+(?:at|about|around|centered\s+at|up\s+to|to|through)\b.*)?$"#, rest)?[0] else { return nil }
+        var center = Num.zero
+        if let c = groups(#"\b(?:at|about|around|centered\s+at)\s+x\s*=\s*([^\s,]+)"#, rest), let a = plainNumber(c[0]) { center = a }
+        guard g[0] == "taylor" || center.isZero,
+              let f = try? MathParser.parse(sinCosText(fText, keepTan: true)), f.variables.count == 1, let v = f.variables.first else { return nil }
+        var steps = StepList()
+        var d = f
+        var coefficients: [Rational] = []
+        var values: [String] = []
+        var factorial = 1
+        for k in 0...n {
+            if k > 0 { factorial *= k }
+            guard let y = radianValue(d, v, center.double), y.isFinite, let r = snappedRational(y), r.denominator <= 1000,
+                  let c = try? Num.exact(r).divided(by: .integer(factorial)), let cr = c.rational else { return nil }
+            coefficients.append(cr)
+            values.append("f\(String(repeating: "′", count: min(k, 3)))\(k > 3 ? "⁽\(k)⁾" : "")(\(center.plainText)) = \(Num.exact(r).plainText)")
+            if k < n {
+                guard let next = derivativeOf(d, v) else { return nil }
+                d = simplifiedCalculus(next)
+            }
+        }
+        let base = center.isZero ? v : "(" + polyText(Poly(center.negated, .one), v) + ")"
+        var text = ""
+        for (k, c) in coefficients.enumerated() where c.numerator != 0 {
+            let size = abs(c.numerator)
+            let power = k == 0 ? "" : (k == 1 ? base : base + (superscriptText(String(k)) ?? "^\(k)"))
+            var term = k == 0 ? "\(size)" : (size == 1 ? power : "\(size)\(power)")
+            if c.denominator != 1 { term += "/\(c.denominator)" }
+            if text.isEmpty {
+                text = (c.numerator < 0 ? "−" : "") + term
+            } else {
+                text += (c.numerator < 0 ? " − " : " + ") + term
+            }
+        }
+        if text.isEmpty { text = "0" }
+        steps.add("Work out the derivatives at \(v) = \(center.plainText)", MathRow.text(values.joined(separator: ", ")))
+        steps.add("Each term is f⁽ᵏ⁾(\(center.plainText))/k! · \(base)ᵏ", MathRow.text(text))
+        return MathSolution(problem: MathRow.text("\(g[0].capitalized) series of ") + f.row, steps: steps.steps, answer: MathRow.text(text), answerText: text)
+    }
+
+    /// "solve dy/dx = 2xy", "solve dy/dx + y = x", "solve dy/dx = 3x², y(0) = 2".
+    private static func differentialEquation(_ s: String) throws -> MathSolution? {
+        guard has(#"dy/dx|y′|y'"#, s), !has(#"\bif\b|\bfor\b"#, s),
+              let g = groups(#"^(?:solve\s+)?(?:the\s+(?:differential\s+)?equation\s+)?(.+?=.+?)(?:\s*,\s*y\s*\(\s*([^)]+?)\s*\)\s*=\s*(.+))?$"#, s) else { return nil }
+        let equation = g[0].replacingOccurrences(of: "dy/dx", with: "w").replacingOccurrences(of: "y′", with: "w").replacingOccurrences(of: "y'", with: "w")
+        let halves = sinCosText(equation, keepTan: true).components(separatedBy: "=")
+        guard halves.count == 2, let l = try? MathParser.parse(halves[0]), let r = try? MathParser.parse(halves[1]) else { return nil }
+        let whole = MathExpr.subtract(l, .group(r))
+        guard whole.variables.isSubset(of: ["w", "x", "y"]), whole.variables.contains("w"),
+              let slope = derivativeOf(whole, "w"), slope.variables.isEmpty, let a = try? evaluate(simplifiedCalculus(slope)), !a.isZero else { return nil }
+        let f = simplifiedCalculus(.negate(.fraction(replacing(whole, part: .variable("w"), with: .number(.zero)), .number(a))))
+        func value(_ e: MathExpr, _ x: Double, _ y: Double) -> Double? { radianValue(substitute(e, variable: "y", with: .approx(y)), "x", x) }
+        let xs = [0.6, 1.1, 1.7, 2.3]
+        var linear = true, homogeneous = true
+        var slopes: [Double] = []
+        for x in xs {
+            guard let f0 = value(f, x, 0), let f1 = value(f, x, 1), let f2 = value(f, x, 2) else { return nil }
+            if abs(f2 - 2 * f1 + f0) > 1e-9 * max(1, abs(f2)) { linear = false }
+            if abs(f0) > 1e-12 { homogeneous = false }
+            slopes.append(f1 - f0)
+        }
+        let constantSlope = !slopes.contains { abs($0 - slopes[0]) > 1e-9 * max(1, abs(slopes[0])) }
+        var steps = StepList()
+        steps.add("Write it as dy/dx = f(x, y)", MathRow.text("dy/dx = ") + f.row)
+        let multiplier: MathExpr
+        let particular: MathExpr
+        if !f.variables.contains("y") {
+            guard let raw = antiderivativeOf(f, "x") else { return nil }
+            multiplier = .number(.one)
+            particular = simplifiedCalculus(raw)
+            steps.add("There's no y on the right, so integrate both sides", MathRow.text("y = ") + particular.row + MathRow.text(" + C"))
+        } else if linear && homogeneous {
+            let p = simplifiedCalculus(replacing(f, part: .variable("y"), with: .number(.one)))
+            steps.add("Separate the variables", MathRow.text("dy/y = ") + p.row + MathRow.text(" dx"))
+            let ks = xs.compactMap { x in radianValue(p, "x", x).map { $0 * x } }
+            if ks.count == xs.count, ks.allSatisfy({ abs($0 - ks[0]) < 1e-9 }), let k = snappedRational(ks[0]), k.isInteger {
+                multiplier = k == Rational(1) ? .variable("x") : .power(.variable("x"), .number(.exact(k)))
+                steps.add("Integrate: ln|y| = \(Num.exact(k).plainText)ln|x| + c, so y = C\(multiplier.row.plainText)", MathRow.text("y = C") + multiplier.row)
+            } else {
+                guard let raw = antiderivativeOf(p, "x") else { return nil }
+                let exponent = simplifiedCalculus(raw)
+                multiplier = .power(.constant("e"), exponent)
+                steps.add("Integrate both sides, then undo ln", MathRow.text("ln|y| = ") + exponent.row + MathRow.text(" + c"))
+            }
+            particular = .number(.zero)
+        } else if linear && constantSlope, let k = snappedRational(slopes[0]) {
+            let p = Num.exact(k)
+            let qExpr = simplifiedCalculus(replacing(f, part: .variable("y"), with: .number(.zero)))
+            guard let q = try? polynomial(qExpr, variable: "x") else { return nil }
+            var total = Poly(coefficients: [.zero])
+            var d = q
+            var scale = try Num.integer(-1).divided(by: p)
+            while !d.isZero {
+                total = total.plus(d.scaled(by: scale))
+                scale = try scale.divided(by: p)
+                d = d.derivative
+            }
+            particular = total.expression("x")
+            multiplier = .power(.constant("e"), simplifiedCalculus(.multiply(.number(p), .variable("x"), implicit: true)))
+            steps.add("It's linear: dy/dx − (\(p.plainText))y = \(polyText(q, "x")). Try a polynomial for one solution", MathRow.text("y = ") + particular.row)
+            steps.add("Add every solution of dy/dx = (\(p.plainText))y", MathRow.text("C") + multiplier.row)
+        } else {
+            return nil
+        }
+        var result: MathExpr
+        if !g[1].isEmpty {
+            guard let x0 = plainNumber(g[1]), let y0 = plainNumber(g[2]), let m = radianValue(multiplier, "x", x0.double), m != 0,
+                  let h = radianValue(particular, "x", x0.double) else { return nil }
+            let c = (y0.double - h) / m
+            let cNum: Num = snappedRational(c).map { Num.exact($0) } ?? .approx(c)
+            steps.add("Use y(\(x0.plainText)) = \(y0.plainText) to find C", MathRow.text("C = \(cNum.plainText)"))
+            result = simplifiedCalculus(.add(particular, .multiply(.number(cNum), multiplier, implicit: true)))
+        } else {
+            result = simplifiedCalculus(.add(particular, .multiply(.variable("C"), multiplier, implicit: true)))
+        }
+        let answer = "y = " + result.row.plainText
+        steps.add(g[1].isEmpty ? "C is any constant" : "So", MathRow.text(answer))
+        return MathSolution(problem: MathRow.text(g[0] + (g[1].isEmpty ? "" : ", y(\(g[1])) = \(g[2])")), steps: steps.steps,
+                            answer: MathRow.text(answer), answerText: answer)
     }
 }

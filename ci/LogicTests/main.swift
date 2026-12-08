@@ -1305,6 +1305,31 @@ for (problem, expected) in [
 check("induction 1 + 2 + ... + n", (try? MathSolver.solve("prove by induction that 1 + 2 + ... + n = n(n + 1)/2"))?.answerText.hasPrefix("Proved") == true)
 check("induction wrong formula", (try? MathSolver.solve("prove by induction that 1 + 2 + ... + n = n²"))?.answerText.hasPrefix("False") == true)
 
+// MARK: Tier 9: calculus
+for (problem, expected) in [
+    ("d/dx x²sin(x)", "2x sin(x) + x² cos(x)"),
+    ("derivative of (x² + 1)/(x − 1)", "(x² − 2x − 1)/(x − 1)²"),
+    ("d/dx e^(2x)", "2e^(2x)"),
+    ("d/dx ln(x² + 1)", "2x/(x² + 1)"),
+    ("find dy/dx if x² + y² = 25", "dy/dx = −x/y"),
+    ("∫ x cos(x) dx", "x sin(x) + cos(x) + C"),
+    ("∫ (3x + 5)/(x² + 3x + 2) dx", "2ln|x + 1| + ln|x + 2| + C"),
+    ("integral of sin(x) from 0 to π", "2"),
+    ("∫ from 1 to e of 1/x dx", "1"),
+    ("area between y = x² and y = x", "1/6"),
+    ("maximize A = x(100 − 2x)", "Maximum value 1250 at x = 25"),
+    ("a rectangle has a perimeter of 40. what is its maximum area?", "Maximum area = 100"),
+    ("A = πr², dr/dt = 3. find dA/dt when r = 5", "da/dt = 30π"),
+    ("Maclaurin series of e^x up to x⁴", "1 + x + x²/2 + x³/6 + x⁴/24"),
+    ("solve dy/dx = y/x", "y = Cx"),
+    ("solve dy/dx = 3x², y(0) = 2", "y = x³ + 2"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("calculus \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("calculus \(problem) has steps", got?.steps.isEmpty == false)
+}
+check("d/dx 3x² still uses the power rule", (try? MathSolver.solve("d/dx 3x²"))?.answerText == "6x")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
