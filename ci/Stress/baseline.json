@@ -7962,5 +7962,2995 @@
   "expected": "^no",
   "outcome": "wrong",
   "detail": ""
+ },
+ {
+  "line": 458,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "2(3 + (4 − 6)²) − 5",
+  "reference": "9",
+  "result": {
+   "seconds": 0.011,
+   "notes": [],
+   "answer": "9",
+   "steps": [
+    "Subtract: 4 − 6 = −2  |  2(3 + (−2)²) − 5",
+    "(−2)² means (−2) × (−2) = 4  |  2(3 + 4) − 5",
+    "Add: 3 + 4 = 7  |  2 × 7 − 5",
+    "Multiply: 2 × 7 = 14  |  14 − 5",
+    "Subtract: 14 − 5 = 9  |  9"
+   ],
+   "problem": "2(3 + (4 − 6)²) − 5"
+  },
+  "expected": "9",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 459,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "[2 + 3(4 − 1)] ÷ 11",
+  "reference": "1",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Subtract: 4 − 1 = 3  |  (2 + 3 × 3) ÷ 11",
+    "Multiply: 3 × 3 = 9  |  (2 + 9) ÷ 11",
+    "Add: 2 + 9 = 11  |  11 ÷ 11",
+    "Divide: 11 ÷ 11 = 1  |  1"
+   ],
+   "seconds": 0.011,
+   "problem": "[2 + 3(4 − 1)] ÷ 11",
+   "answer": "1"
+  },
+  "expected": "1",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 460,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "18 ÷ 3 × 2 + 4²",
+  "reference": "28",
+  "result": {
+   "problem": "18 ÷ 3 × 2 + 4²",
+   "seconds": 0.011,
+   "notes": [],
+   "answer": "28",
+   "steps": [
+    "4² means 4 × 4 = 16  |  18 ÷ 3 × 2 + 16",
+    "Divide: 18 ÷ 3 = 6  |  6 × 2 + 16",
+    "Multiply: 6 × 2 = 12  |  12 + 16",
+    "Add: 12 + 16 = 28  |  28"
+   ]
+  },
+  "expected": "28",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 461,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "3/4 + 5/6 − 1/3",
+  "reference": "Rational(5, 4)",
+  "result": {
+   "problem": "3/4 + 5/6 − 1/3",
+   "steps": [
+    "Give both the same bottom number, 12  |  9/12 + 10/12 − 1/3",
+    "Add the top numbers: 9 + 10 = 19  |  19/12 − 1/3",
+    "Give both the same bottom number, 12  |  19/12 − 4/12",
+    "Subtract the top numbers: 19 − 4 = 15  |  15/12",
+    "Simplify: divide the top and bottom by 3  |  5/4"
+   ],
+   "notes": [
+    "≈ 1.25",
+    "Mixed number: 1 1/4"
+   ],
+   "seconds": 0.012,
+   "answer": "5/4"
+  },
+  "expected": "5/4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 462,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "2 1/2 + 1 3/4",
+  "reference": "Rational(17, 4)",
+  "result": {
+   "error": "syntax(\"Check the problem\")",
+   "seconds": 0.011,
+   "problem": "2 1/2 + 1 3/4"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "Rational(17, 4)"
+ },
+ {
+  "line": 463,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "(2/3) ÷ (4/9)",
+  "reference": "Rational(3, 2)",
+  "result": {
+   "notes": [
+    "≈ 1.5",
+    "Mixed number: 1 1/2"
+   ],
+   "seconds": 0.011,
+   "answer": "3/2",
+   "steps": [
+    "Dividing by a fraction is the same as multiplying by its flip  |  2/3 × 9/4",
+    "Multiply the tops and the bottoms: 2 × 9 = 18, 3 × 4 = 12  |  18/12",
+    "Simplify: divide the top and bottom by 6  |  3/2"
+   ],
+   "problem": "(2/3) ÷ (4/9)"
+  },
+  "expected": "3/2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 464,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "0.25 × 1.6 + 0.3",
+  "reference": "Rational(7, 10)",
+  "result": {
+   "notes": [
+    "≈ 0.7"
+   ],
+   "problem": "0.25 × 1.6 + 0.3",
+   "seconds": 0.012,
+   "answer": "7/10",
+   "steps": [
+    "Multiply the tops and the bottoms: 1 × 8 = 8, 4 × 5 = 20  |  8/20 + 3/10",
+    "Simplify: divide the top and bottom by 4  |  2/5 + 3/10",
+    "Give both the same bottom number, 10  |  4/10 + 3/10",
+    "Add the top numbers: 4 + 3 = 7  |  7/10"
+   ]
+  },
+  "expected": "7/10",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 465,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "15% of 80",
+  "reference": "12",
+  "result": {
+   "problem": "15% of 80",
+   "seconds": 0.011,
+   "error": "syntax(\"Unexpected “%”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “%”\")",
+  "expected": "12"
+ },
+ {
+  "line": 466,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "what percent of 80 is 12",
+  "reference": "15",
+  "result": {
+   "error": "syntax(\"I don\\'t know “percent”\")",
+   "problem": "what percent of 80 is 12",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “percent”\")",
+  "expected": "15"
+ },
+ {
+  "line": 467,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "increase 40 by 25%",
+  "reference": "50",
+  "result": {
+   "error": "syntax(\"I don\\'t know “increase”\")",
+   "problem": "increase 40 by 25%",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “increase”\")",
+  "expected": "50"
+ },
+ {
+  "line": 468,
+  "tier": "9 pre-algebra",
+  "kind": "text",
+  "input": "simplify the ratio 18:24",
+  "reference": "\\b3\\s*:\\s*4\\b",
+  "result": {
+   "error": "syntax(\"I don\\'t know “ratio”\")",
+   "problem": "simplify the ratio 18:24",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “ratio”\")",
+  "expected": "\\b3\\s*:\\s*4\\b"
+ },
+ {
+  "line": 469,
+  "tier": "9 pre-algebra",
+  "kind": "text",
+  "input": "(3 × 10⁴)(2 × 10⁵)",
+  "reference": "6\\s*×\\s*10⁹",
+  "result": {
+   "seconds": 0.011,
+   "problem": "(3 × 10⁴)(2 × 10⁵)",
+   "notes": [],
+   "steps": [
+    "10⁴ means 10 × 10 × 10 × 10 = 10000  |  (3 × 10000)(2 × 10⁵)",
+    "10⁵ means 10 × 10 × 10 × 10 × 10 = 100000  |  (3 × 10000)(2 × 100000)",
+    "Multiply: 3 × 10000 = 30000  |  30000(2 × 100000)",
+    "Multiply: 2 × 100000 = 200000  |  30000 × 200000",
+    "Multiply: 30000 × 200000 = 6000000000  |  6000000000"
+   ],
+   "answer": "6000000000"
+  },
+  "expected": "6\\s*×\\s*10⁹",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 470,
+  "tier": "9 pre-algebra",
+  "kind": "text",
+  "input": "0.00045 in scientific notation",
+  "reference": "4\\.5\\s*×\\s*10⁻⁴",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “scientific”\")",
+   "problem": "0.00045 in scientific notation"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “scientific”\")",
+  "expected": "4\\.5\\s*×\\s*10⁻⁴"
+ },
+ {
+  "line": 471,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "GCF of 24 and 36",
+  "reference": "gcd(24, 36)",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Check the problem\")",
+   "problem": "GCF of 24 and 36"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "gcd(24, 36)"
+ },
+ {
+  "line": 472,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "LCM of 4, 6 and 10",
+  "reference": "lcm(lcm(4, 6), 10)",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "LCM of 4, 6 and 10"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "lcm(lcm(4, 6), 10)"
+ },
+ {
+  "line": 473,
+  "tier": "9 pre-algebra",
+  "kind": "text",
+  "input": "prime factorization of 360",
+  "reference": "2³\\s*×\\s*3²\\s*×\\s*5",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “prime”\")",
+   "problem": "prime factorization of 360"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “prime”\")",
+  "expected": "2³\\s*×\\s*3²\\s*×\\s*5"
+ },
+ {
+  "line": 474,
+  "tier": "9 pre-algebra",
+  "kind": "eq",
+  "input": "x/12 = 3/4",
+  "reference": "Eq(x/12, Rational(3, 4))",
+  "result": {
+   "seconds": 0.011,
+   "notes": [],
+   "steps": [
+    "Multiply both sides by 12  |  x = 9",
+    "Check: put x = 9 back in. Both sides come to 3/4 ✓  |  9/12 = 3/4"
+   ],
+   "problem": "x/12 = 3/4",
+   "answer": "x = 9"
+  },
+  "expected": "{9}",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 475,
+  "tier": "9 pre-algebra",
+  "kind": "text",
+  "input": "5 miles to km",
+  "reference": "8\\.0467",
+  "result": {
+   "problem": "5 miles to km",
+   "error": "syntax(\"I don\\'t know “miles”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “miles”\")",
+  "expected": "8\\.0467"
+ },
+ {
+  "line": 476,
+  "tier": "9 pre-algebra",
+  "kind": "val",
+  "input": "convert 3.5 hours to minutes",
+  "reference": "210",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “convert”\")",
+   "problem": "convert 3.5 hours to minutes"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “convert”\")",
+  "expected": "210"
+ },
+ {
+  "line": 479,
+  "tier": "9 more algebra",
+  "kind": "param",
+  "input": "solve v = πr²h for h",
+  "reference": "Eq(v, pi*r**2*h) | h",
+  "result": {
+   "steps": [
+    "Move the h terms to one side and everything else to the other  |  πr²h = v",
+    "Divide both sides by πr²  |  h = v/(πr²)"
+   ],
+   "problem": "solve v = πr²h for h",
+   "seconds": 0.011,
+   "answer": "h = v/(πr²)",
+   "notes": []
+  },
+  "expected": "h = v/(pi*r**2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 480,
+  "tier": "9 more algebra",
+  "kind": "param",
+  "input": "solve 3x − 2y = 6 for y",
+  "reference": "Eq(3*x - 2*y, 6) | y",
+  "result": {
+   "steps": [
+    "Move the y terms to one side and everything else to the other  |  2y = 3x − 6",
+    "Divide both sides by 2  |  y = 3x/2 − 3"
+   ],
+   "seconds": 0.011,
+   "answer": "y = 3x/2 − 3",
+   "problem": "solve 3x − 2y = 6 for y",
+   "notes": [
+    "Slope 3/2, y-intercept −3"
+   ]
+  },
+  "expected": "y = 3*x/2 - 3",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 481,
+  "tier": "9 more algebra",
+  "kind": "ineq",
+  "input": "x² − x − 6 > 0",
+  "reference": "x**2 - x - 6 > 0 | interval",
+  "result": {
+   "answer": "x < −2 or x > 3",
+   "problem": "x² − x − 6 > 0",
+   "notes": [
+    "Interval: (−∞, −2) ∪ (3, ∞)"
+   ],
+   "steps": [
+    "Move everything to one side  |  x² − x − 6 > 0",
+    "Find where it equals 0  |  x² − x − 6 = 0",
+    "Factor the x² part  |  (x + 2)(x − 3) = 0",
+    "Test a number in each section: x = −3 gives yes; x = 0.5 gives no; x = 4 gives yes  |  x² − x − 6 > 0"
+   ],
+   "seconds": 0.012
+  },
+  "expected": "Union(Interval.open(-oo, -2), Interval.open(3, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 482,
+  "tier": "9 more algebra",
+  "kind": "ineq",
+  "input": "(x + 1)/(x − 3) ≤ 0",
+  "reference": "(x + 1)/(x - 3) <= 0 | interval",
+  "result": {
+   "problem": "(x + 1)/(x − 3) ≤ 0",
+   "steps": [
+    "Move everything to one side and write it as one fraction  |  (x + 1)/(x − 3) ≤ 0",
+    "The top is 0 at x = −1  |  x + 1 = 0",
+    "The bottom is 0 at x = 3, which is never allowed  |  x − 3 = 0",
+    "Test a number in each section: x = −2 gives no; x = 1 gives yes; x = 4 gives no  |  (x + 1)/(x − 3) ≤ 0"
+   ],
+   "notes": [
+    "Interval: [−1, 3)"
+   ],
+   "answer": "−1 ≤ x < 3",
+   "seconds": 0.011
+  },
+  "expected": "Interval.Ropen(-1, 3)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 483,
+  "tier": "9 more algebra",
+  "kind": "ineq",
+  "input": "|2x − 1| ≥ 5",
+  "reference": "Abs(2*x - 1) >= 5 | interval",
+  "result": {
+   "steps": [
+    "|2x − 1| ≥ 5 means the inside is below −5 or above 5  |  2x − 1 ≤ −5  or  2x − 1 ≥ 5",
+    "Solve each part  |  x ≤ −2 or x ≥ 3"
+   ],
+   "answer": "x ≤ −2 or x ≥ 3",
+   "notes": [
+    "Interval: (−∞, −2] ∪ [3, ∞)"
+   ],
+   "problem": "|2x − 1| ≥ 5",
+   "seconds": 0.01
+  },
+  "expected": "Union(Interval(-oo, -2), Interval(3, oo))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 484,
+  "tier": "9 more algebra",
+  "kind": "ineq",
+  "input": "x³ − 4x < 0",
+  "reference": "x**3 - 4*x < 0 | interval",
+  "result": {
+   "problem": "x³ − 4x < 0",
+   "seconds": 0.012,
+   "answer": "x < −2 or 0 < x < 2",
+   "notes": [
+    "Interval: (−∞, −2) ∪ (0, 2)"
+   ],
+   "steps": [
+    "Move everything to one side  |  x³ − 4x < 0",
+    "Find where it equals 0  |  x³ − 4x = 0",
+    "Factor out x, so x = 0 is one answer  |  x(x² − 4) = 0",
+    "Factor the x² part  |  (x − 2)(x + 2) = 0",
+    "Test a number in each section: x = −3 gives yes; x = −1 gives no; x = 1 gives yes; x = 3 gives no  |  x³ − 4x < 0"
+   ]
+  },
+  "expected": "Union(Interval.open(-oo, -2), Interval.open(0, 2))",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 485,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(−3)",
+  "reference": "9",
+  "result": {
+   "answer": "f(−3) = 9",
+   "seconds": 0.011,
+   "problem": "f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(−3)",
+   "steps": [
+    "Put −3 in place of x  |  f(−3) = (−3)²",
+    "(−3)² means (−3) × (−3) = 9  |  f(−3) = 9"
+   ],
+   "notes": []
+  },
+  "expected": "9",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 486,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(2)",
+  "reference": "5",
+  "result": {
+   "problem": "f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(2)",
+   "answer": "f(2) = 4",
+   "notes": [],
+   "steps": [
+    "Put 2 in place of x  |  f(2) = 2²",
+    "2² means 2 × 2 = 4  |  f(2) = 4"
+   ],
+   "seconds": 0.011
+  },
+  "expected": "5",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 487,
+  "tier": "9 more algebra",
+  "kind": "expr",
+  "input": "synthetic division (x³ − 2x² − 5x + 6) ÷ (x − 3)",
+  "reference": "x**2 + x - 2 | divided",
+  "result": {
+   "notes": [
+    "Quotient: x² + x − 2",
+    "Remainder: 0",
+    "Remainder theorem: the top at x = 3 is 0"
+   ],
+   "seconds": 0.011,
+   "answer": "x² + x − 2",
+   "steps": [
+    "x³ ÷ x = x². Multiply x − 3 by x² and take it away  |  (x³ − 2x² − 5x + 6) − (x³ − 3x²) = x² − 5x + 6",
+    "x² ÷ x = x. Multiply x − 3 by x and take it away  |  (x² − 5x + 6) − (x² − 3x) = −2x + 6",
+    "−2x ÷ x = −2. Multiply x − 3 by −2 and take it away  |  (−2x + 6) − (−2x + 6) = 0",
+    "Nothing is left over, so it divides exactly  |  x² + x − 2"
+   ],
+   "problem": "synthetic division (x³ − 2x² − 5x + 6) ÷ (x − 3)"
+  },
+  "expected": "x**2 + x - 2",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 488,
+  "tier": "9 more algebra",
+  "kind": "expr",
+  "input": "synthetic division 2x³ + 3x² − x + 5 by x + 2",
+  "reference": "(2*x**3 + 3*x**2 - x + 5)/(x + 2) | divided",
+  "result": {
+   "problem": "synthetic division 2x³ + 3x² − x + 5 by x + 2",
+   "steps": [
+    "2x³ ÷ x = 2x². Multiply x + 2 by 2x² and take it away  |  (2x³ + 3x² − x + 5) − (2x³ + 4x²) = −x² − x + 5",
+    "−x² ÷ x = −x. Multiply x + 2 by −x and take it away  |  (−x² − x + 5) − (−x² − 2x) = x + 5",
+    "x ÷ x = 1. Multiply x + 2 by 1 and take it away  |  (x + 5) − (x + 2) = 3",
+    "Write it as quotient + remainder/divisor  |  2x² − x + 1 + 3/(x + 2)"
+   ],
+   "notes": [
+    "Quotient: 2x² − x + 1",
+    "Remainder: 3",
+    "Remainder theorem: the top at x = −2 is 3"
+   ],
+   "answer": "2x² − x + 1 + 3/(x + 2)",
+   "seconds": 0.011
+  },
+  "expected": "(2*x**3 + 3*x**2 - x + 5)/(x + 2)",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 489,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "use the remainder theorem to find the remainder when x⁴ − 3x³ + x − 5 is divided by x − 2",
+  "reference": "-11",
+  "result": {
+   "problem": "use the remainder theorem to find the remainder when x⁴ − 3x³ + x − 5 is divided by x − 2",
+   "error": "syntax(\"I don\\'t know “remainder”\")",
+   "seconds": 0.012
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “remainder”\")",
+  "expected": "-11"
+ },
+ {
+  "line": 490,
+  "tier": "9 more algebra",
+  "kind": "text",
+  "input": "is x − 2 a factor of x³ − 3x² + 4",
+  "reference": "^yes",
+  "result": {
+   "seconds": 0.011,
+   "problem": "is x − 2 a factor of x³ − 3x² + 4",
+   "error": "syntax(\"Write something on both sides of =\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write something on both sides of =\")",
+  "expected": "^yes"
+ },
+ {
+  "line": 491,
+  "tier": "9 more algebra",
+  "kind": "text",
+  "input": "is x + 1 a factor of x³ + 2x² − 5",
+  "reference": "^no",
+  "result": {
+   "error": "syntax(\"Write something on both sides of =\")",
+   "seconds": 0.011,
+   "problem": "is x + 1 a factor of x³ + 2x² − 5"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write something on both sides of =\")",
+  "expected": "^no"
+ },
+ {
+  "line": 492,
+  "tier": "9 more algebra",
+  "kind": "list",
+  "input": "possible rational roots of 2x³ − 3x² − 11x + 6",
+  "reference": "[1, -1, 2, -2, 3, -3, 6, -6, Rational(1, 2), Rational(-1, 2), Rational(3, 2), Rational(-3, 2)]",
+  "result": {
+   "problem": "possible rational roots of 2x³ − 3x² − 11x + 6",
+   "error": "syntax(\"I don\\'t know “possible”\")",
+   "seconds": 0.012
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “possible”\")",
+  "expected": "[1, -1, 2, -2, 3, -3, 6, -6, Rational(1, 2), Rational(-1, 2), Rational(3, 2), Rational(-3, 2)]"
+ },
+ {
+  "line": 493,
+  "tier": "9 more algebra",
+  "kind": "text",
+  "input": "Descartes' rule of signs for x³ − 2x² − x + 2",
+  "reference": "(?=.*positive[^;]*\\b2 or 0\\b)(?=.*negative[^;]*\\b1\\b)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “descartes”\")",
+   "problem": "Descartes' rule of signs for x³ − 2x² − x + 2",
+   "seconds": 0.012
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “descartes”\")",
+  "expected": "(?=.*positive[^;]*\\b2 or 0\\b)(?=.*negative[^;]*\\b1\\b)"
+ },
+ {
+  "line": 494,
+  "tier": "9 more algebra",
+  "kind": "text",
+  "input": "vertex form of y = 2x² − 8x + 3",
+  "reference": "2\\(x − 2\\)² − 5",
+  "result": {
+   "seconds": 0.012,
+   "error": "syntax(\"Unexpected “=”\")",
+   "problem": "vertex form of y = 2x² − 8x + 3"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “=”\")",
+  "expected": "2\\(x − 2\\)² − 5"
+ },
+ {
+  "line": 495,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "rationalize 3/(2 − √3)",
+  "reference": "6 + 3*sqrt(3) | rationalized",
+  "result": {
+   "error": "syntax(\"I don\\'t know “rationalize”\")",
+   "problem": "rationalize 3/(2 − √3)",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “rationalize”\")",
+  "expected": "6 + 3*sqrt(3) | rationalized"
+ },
+ {
+  "line": 496,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "rationalize 5/√2",
+  "reference": "5*sqrt(2)/2 | rationalized",
+  "result": {
+   "error": "syntax(\"I don\\'t know “rationalize”\")",
+   "seconds": 0.01,
+   "problem": "rationalize 5/√2"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “rationalize”\")",
+  "expected": "5*sqrt(2)/2 | rationalized"
+ },
+ {
+  "line": 497,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "y varies directly with x, and y = 12 when x = 4. find y when x = 7",
+  "reference": "21",
+  "result": {
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")",
+   "seconds": 0.011,
+   "problem": "y varies directly with x, and y = 12 when x = 4. find y when x = 7"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "21"
+ },
+ {
+  "line": 498,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "y varies inversely with x, and y = 6 when x = 2. find y when x = 3",
+  "reference": "4",
+  "result": {
+   "problem": "y varies inversely with x, and y = 6 when x = 2. find y when x = 3",
+   "seconds": 0.01,
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "4"
+ },
+ {
+  "line": 499,
+  "tier": "9 more algebra",
+  "kind": "val",
+  "input": "z varies jointly with x and y, and z = 24 when x = 2 and y = 3. find z when x = 5 and y = 4",
+  "reference": "80",
+  "result": {
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")",
+   "problem": "z varies jointly with x and y, and z = 24 when x = 2 and y = 3. find z when x = 5 and y = 4",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "80"
+ },
+ {
+  "line": 502,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "describe the transformation from f(x) = x² to g(x) = (x − 3)² + 2",
+  "reference": "(?=.*right 3)(?=.*up 2)",
+  "result": {
+   "answer": "g(x) = x² − 6x + 11",
+   "notes": [],
+   "steps": [
+    "Expand brackets and combine like terms  |  g(x) = x² − 6x + 11"
+   ],
+   "seconds": 0.011,
+   "problem": "describe the transformation from f(x) = x² to g(x) = (x − 3)² + 2"
+  },
+  "expected": "(?=.*right 3)(?=.*up 2)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 503,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "transformations of g(x) = −2|x + 1| − 4 from f(x) = |x|",
+  "reference": "(?=.*reflect)(?=.*(?:stretch|factor of 2))(?=.*left 1)(?=.*down 4)",
+  "result": {
+   "seconds": 0.011,
+   "problem": "transformations of g(x) = −2|x + 1| − 4 from f(x) = |x|",
+   "error": "syntax(\"Write it as an equation, like log(x) = 2\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write it as an equation, like log(x) = 2\")",
+  "expected": "(?=.*reflect)(?=.*(?:stretch|factor of 2))(?=.*left 1)(?=.*down 4)"
+ },
+ {
+  "line": 504,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "asymptotes of f(x) = (2x + 1)/(x − 3)",
+  "reference": "(?=.*x = 3)(?=.*y = 2)",
+  "result": {
+   "notes": [
+    "x ≠ 3",
+    "Inverse: f⁻¹(x) = (3x + 1)/(x − 2)"
+   ],
+   "seconds": 0.011,
+   "problem": "asymptotes of f(x) = (2x + 1)/(x − 3)",
+   "answer": "f(x) = (2x + 1)/(x − 3)",
+   "steps": []
+  },
+  "expected": "(?=.*x = 3)(?=.*y = 2)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 505,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "asymptotes of f(x) = (x² + 1)/(x − 1)",
+  "reference": "(?=.*x = 1)(?=.*y = x \\+ 1)",
+  "result": {
+   "answer": "f(x) = (x² + 1)/(x − 1)",
+   "seconds": 0.011,
+   "steps": [],
+   "notes": [
+    "x ≠ 1"
+   ],
+   "problem": "asymptotes of f(x) = (x² + 1)/(x − 1)"
+  },
+  "expected": "(?=.*x = 1)(?=.*y = x \\+ 1)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 506,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "holes of f(x) = (x² − 4)/(x − 2)",
+  "reference": "\\(2, 4\\)",
+  "result": {
+   "answer": "f(x) = x + 2",
+   "notes": [
+    "x ≠ 2"
+   ],
+   "steps": [
+    "Factor the top and the bottom  |  f(x) = ((x − 2)(x + 2))/(x − 2)",
+    "Cancel the common factor x − 2  |  f(x) = x + 2"
+   ],
+   "seconds": 0.011,
+   "problem": "holes of f(x) = (x² − 4)/(x − 2)"
+  },
+  "expected": "\\(2, 4\\)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 507,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "asymptotes and holes of f(x) = (x² − 1)/(x² − 3x + 2)",
+  "reference": "(?=.*\\(1, −2\\))(?=.*x = 2)(?=.*y = 1)",
+  "result": {
+   "steps": [
+    "Factor the top and the bottom  |  f(x) = ((x − 1)(x + 1))/((x − 1)(x − 2))",
+    "Cancel the common factor x − 1  |  f(x) = (x + 1)/(x − 2)"
+   ],
+   "notes": [
+    "x ≠ 1, x ≠ 2"
+   ],
+   "seconds": 0.011,
+   "problem": "asymptotes and holes of f(x) = (x² − 1)/(x² − 3x + 2)",
+   "answer": "f(x) = (x + 1)/(x − 2)"
+  },
+  "expected": "(?=.*\\(1, −2\\))(?=.*x = 2)(?=.*y = 1)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 508,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "end behavior of f(x) = −2x³ + x",
+  "reference": "(?=.*x → ∞.{0,12}→ −∞)(?=.*x → −∞.{0,12}→ ∞)",
+  "result": {
+   "answer": "f(x) = −x(2x² − 1)",
+   "problem": "end behavior of f(x) = −2x³ + x",
+   "steps": [
+    "Take out the common factor −x  |  f(x) = −x(2x² − 1)"
+   ],
+   "seconds": 0.011,
+   "notes": [
+    "Multiplied out: −2x³ + x"
+   ]
+  },
+  "expected": "(?=.*x → ∞.{0,12}→ −∞)(?=.*x → −∞.{0,12}→ ∞)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 509,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "end behavior of f(x) = 3x⁴ − x² + 5",
+  "reference": "(?=.*x → ∞.{0,12}→ ∞)(?=.*x → −∞.{0,12}→ ∞)",
+  "result": {
+   "problem": "end behavior of f(x) = 3x⁴ − x² + 5",
+   "answer": "f(x) = 3x⁴ − x² + 5",
+   "steps": [],
+   "seconds": 0.011,
+   "notes": []
+  },
+  "expected": "(?=.*x → ∞.{0,12}→ ∞)(?=.*x → −∞.{0,12}→ ∞)",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 510,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "is f(x) = x⁴ − 3x² even, odd or neither",
+  "reference": "^even",
+  "result": {
+   "steps": [
+    "Combine like terms  |  f(x) = −3x²e²vn + x⁴",
+    "Take out the common factor −x²  |  f(x) = −x²(3e²vn − x²)"
+   ],
+   "problem": "is f(x) = x⁴ − 3x² even, odd or neither",
+   "notes": [
+    "Multiplied out: −3x²e²vn + x⁴"
+   ],
+   "answer": "f(x) = −x²(3e²vn − x²)",
+   "seconds": 0.011
+  },
+  "expected": "^even",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 511,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "is f(x) = x³ + x even, odd or neither",
+  "reference": "^odd",
+  "result": {
+   "notes": [
+    "Multiplied out: xe²vn + x³"
+   ],
+   "answer": "f(x) = x(e²vn + x²)",
+   "steps": [
+    "Combine like terms  |  f(x) = xe²vn + x³",
+    "Take out the common factor x  |  f(x) = x(e²vn + x²)"
+   ],
+   "seconds": 0.011,
+   "problem": "is f(x) = x³ + x even, odd or neither"
+  },
+  "expected": "^odd",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 512,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "is f(x) = x² + x even, odd or neither",
+  "reference": "^neither",
+  "result": {
+   "answer": "f(x) = x(e²vn + x)",
+   "notes": [
+    "Multiplied out: xe²vn + x²"
+   ],
+   "seconds": 0.01,
+   "steps": [
+    "Combine like terms  |  f(x) = xe²vn + x²",
+    "Take out the common factor x  |  f(x) = x(e²vn + x)"
+   ],
+   "problem": "is f(x) = x² + x even, odd or neither"
+  },
+  "expected": "^neither",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 513,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "is f(x) = x³ + 1 one-to-one",
+  "reference": "^yes",
+  "result": {
+   "seconds": 0.011,
+   "steps": [
+    "Combine like terms  |  f(x) = x³ − ot"
+   ],
+   "notes": [],
+   "answer": "f(x) = x³ − ot",
+   "problem": "is f(x) = x³ + 1 one-to-one"
+  },
+  "expected": "^yes",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 514,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "is f(x) = x² one-to-one",
+  "reference": "^no",
+  "result": {
+   "notes": [
+    "Multiplied out: x²one − one − ot"
+   ],
+   "seconds": 0.01,
+   "problem": "is f(x) = x² one-to-one",
+   "answer": "f(x) = o(x²ne − ne − t)",
+   "steps": [
+    "Combine like terms  |  f(x) = x²one − one − ot",
+    "Take out the common factor o  |  f(x) = o(x²ne − ne − t)"
+   ]
+  },
+  "expected": "^no",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 515,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "graph y = x² − 4",
+  "reference": "(?=.*\\(−2, 0\\))(?=.*\\(2, 0\\))(?=.*\\(0, −4\\))",
+  "result": {
+   "error": "syntax(\"I don\\'t know “graph”\")",
+   "seconds": 0.01,
+   "problem": "graph y = x² − 4"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “graph”\")",
+  "expected": "(?=.*\\(−2, 0\\))(?=.*\\(2, 0\\))(?=.*\\(0, −4\\))"
+ },
+ {
+  "line": 516,
+  "tier": "9 functions",
+  "kind": "text",
+  "input": "graph f(x) = (x − 1)(x + 2)(x − 3)",
+  "reference": "(?=.*\\(−2, 0\\))(?=.*\\(1, 0\\))(?=.*\\(3, 0\\))(?=.*\\(0, 6\\))",
+  "result": {
+   "problem": "graph f(x) = (x − 1)(x + 2)(x − 3)",
+   "steps": [
+    "Expand brackets and combine like terms  |  f(x) = x³ − 2x² − 5x + 6"
+   ],
+   "notes": [],
+   "answer": "f(x) = x³ − 2x² − 5x + 6",
+   "seconds": 0.011
+  },
+  "expected": "(?=.*\\(−2, 0\\))(?=.*\\(1, 0\\))(?=.*\\(3, 0\\))(?=.*\\(0, 6\\))",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 519,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "sin(150°)",
+  "reference": "Rational(1, 2)",
+  "result": {
+   "problem": "sin(150°)",
+   "seconds": 0.01,
+   "error": "syntax(\"Unexpected “°”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “°”\")",
+  "expected": "Rational(1, 2)"
+ },
+ {
+  "line": 520,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "cos(5π/6)",
+  "reference": "-sqrt(3)/2",
+  "result": {
+   "steps": [
+    "Divide: 3.141592654 ÷ 6 = 0.5235987756  |  cos(5 × 0.5235987756)",
+    "Multiply: 5 × 0.5235987756 = 2.617993878  |  cos(2.617993878)",
+    "cos(2.617993878°) ≈ 0.9989562742  |  0.9989562742"
+   ],
+   "seconds": 0.011,
+   "notes": [],
+   "problem": "cos(5π/6)",
+   "answer": "0.9989562742"
+  },
+  "expected": "-sqrt(3)/2",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 521,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "tan(225°)",
+  "reference": "1",
+  "result": {
+   "problem": "tan(225°)",
+   "error": "syntax(\"Unexpected “°”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “°”\")",
+  "expected": "1"
+ },
+ {
+  "line": 522,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "sec(π/3)",
+  "reference": "2",
+  "result": {
+   "seconds": 0.01,
+   "steps": [
+    "Combine like terms  |  πsec/3"
+   ],
+   "notes": [],
+   "problem": "sec(π/3)",
+   "answer": "πsec/3"
+  },
+  "expected": "2",
+  "outcome": "wrong",
+  "detail": "answer not in a form the checker reads: can't read 'πsec/3' (' pi sec/3'): unsupported operand type(s) for *: 'Pi' and 'FunctionClass'"
+ },
+ {
+  "line": 523,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "csc(7π/4)",
+  "reference": "-sqrt(2)",
+  "result": {
+   "answer": "7πc²s/4",
+   "seconds": 0.01,
+   "problem": "csc(7π/4)",
+   "steps": [
+    "Combine like terms  |  7πc²s/4"
+   ],
+   "notes": []
+  },
+  "expected": "-sqrt(2)",
+  "outcome": "checker-error",
+  "detail": "TypeError: Cannot convert expression to float"
+ },
+ {
+  "line": 524,
+  "tier": "9 trig",
+  "kind": "expr",
+  "input": "simplify (1 − cos²(x))/sin(x)",
+  "reference": "sin(x)",
+  "result": {
+   "problem": "simplify (1 − cos²(x))/sin(x)",
+   "seconds": 0.01,
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "sin(x)"
+ },
+ {
+  "line": 525,
+  "tier": "9 trig",
+  "kind": "expr",
+  "input": "simplify tan(x)cos(x)",
+  "reference": "sin(x)",
+  "result": {
+   "seconds": 0.01,
+   "problem": "simplify tan(x)cos(x)",
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "sin(x)"
+ },
+ {
+  "line": 526,
+  "tier": "9 trig",
+  "kind": "expr",
+  "input": "simplify sec²(x) − tan²(x)",
+  "reference": "1",
+  "result": {
+   "error": "syntax(\"Check the problem\")",
+   "seconds": 0.01,
+   "problem": "simplify sec²(x) − tan²(x)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "1"
+ },
+ {
+  "line": 527,
+  "tier": "9 trig",
+  "kind": "text",
+  "input": "prove sin(x)tan(x) + cos(x) = sec(x)",
+  "reference": "proved|identity|true",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"Use one of sin, cos or tan at a time\")",
+   "problem": "prove sin(x)tan(x) + cos(x) = sec(x)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use one of sin, cos or tan at a time\")",
+  "expected": "proved|identity|true"
+ },
+ {
+  "line": 528,
+  "tier": "9 trig",
+  "kind": "list",
+  "input": "solve 2sin(x) = 1 on [0, 2π)",
+  "reference": "[pi/6, 5*pi/6]",
+  "result": {
+   "error": "syntax(\"Unexpected “,”\")",
+   "problem": "solve 2sin(x) = 1 on [0, 2π)",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "[pi/6, 5*pi/6]"
+ },
+ {
+  "line": 529,
+  "tier": "9 trig",
+  "kind": "list",
+  "input": "solve 2cos²(x) − 1 = 0 on [0, 2π)",
+  "reference": "[pi/4, 3*pi/4, 5*pi/4, 7*pi/4]",
+  "result": {
+   "error": "syntax(\"Check the problem\")",
+   "problem": "solve 2cos²(x) − 1 = 0 on [0, 2π)",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "[pi/4, 3*pi/4, 5*pi/4, 7*pi/4]"
+ },
+ {
+  "line": 530,
+  "tier": "9 trig",
+  "kind": "list",
+  "input": "solve tan(x) = √3 on [0°, 360°)",
+  "reference": "[60, 240]",
+  "result": {
+   "problem": "solve tan(x) = √3 on [0°, 360°)",
+   "seconds": 0.012,
+   "error": "syntax(\"Unexpected “°”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “°”\")",
+  "expected": "[60, 240]"
+ },
+ {
+  "line": 531,
+  "tier": "9 trig",
+  "kind": "text",
+  "input": "general solution of sin(x) = 1/2",
+  "reference": "(?=.*π/6 \\+ 2πk)(?=.*5π/6 \\+ 2πk)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “general”\")",
+   "seconds": 0.011,
+   "problem": "general solution of sin(x) = 1/2"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “general”\")",
+  "expected": "(?=.*π/6 \\+ 2πk)(?=.*5π/6 \\+ 2πk)"
+ },
+ {
+  "line": 532,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "in triangle ABC, A = 30°, B = 45° and a = 10. find b",
+  "reference": "10*sqrt(2)",
+  "result": {
+   "problem": "in triangle ABC, A = 30°, B = 45° and a = 10. find b",
+   "seconds": 0.01,
+   "error": "syntax(\"Unexpected “°”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “°”\")",
+  "expected": "10*sqrt(2)"
+ },
+ {
+  "line": 533,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "in triangle ABC, a = 5, b = 7 and C = 60°. find c",
+  "reference": "sqrt(39)",
+  "result": {
+   "seconds": 0.01,
+   "problem": "in triangle ABC, a = 5, b = 7 and C = 60°. find c",
+   "error": "syntax(\"Unexpected “°”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “°”\")",
+  "expected": "sqrt(39)"
+ },
+ {
+  "line": 534,
+  "tier": "9 trig",
+  "kind": "text",
+  "input": "a triangle has sides 7, 8 and 9. find the largest angle",
+  "reference": "73\\.4\\d*°",
+  "result": {
+   "problem": "a triangle has sides 7, 8 and 9. find the largest angle",
+   "error": "syntax(\"I don\\'t know “triangle”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “triangle”\")",
+  "expected": "73\\.4\\d*°"
+ },
+ {
+  "line": 535,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "arcsin(√3/2)",
+  "reference": "pi/3",
+  "result": {
+   "seconds": 0.011,
+   "problem": "arcsin(√3/2)",
+   "error": "syntax(\"I don\\'t know “arcsin”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “arcsin”\")",
+  "expected": "pi/3"
+ },
+ {
+  "line": 536,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "arctan(−1)",
+  "reference": "-pi/4",
+  "result": {
+   "seconds": 0.01,
+   "problem": "arctan(−1)",
+   "error": "syntax(\"I don\\'t know “arctan”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “arctan”\")",
+  "expected": "-pi/4"
+ },
+ {
+  "line": 537,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "cos(arcsin(3/5))",
+  "reference": "Rational(4, 5)",
+  "result": {
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "seconds": 0.01,
+   "problem": "cos(arcsin(3/5))"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "Rational(4, 5)"
+ },
+ {
+  "line": 538,
+  "tier": "9 trig",
+  "kind": "text",
+  "input": "convert (1, √3) to polar coordinates",
+  "reference": "\\(2, π/3\\)|r = 2, θ = π/3",
+  "result": {
+   "error": "syntax(\"I don\\'t know “convert”\")",
+   "problem": "convert (1, √3) to polar coordinates",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “convert”\")",
+  "expected": "\\(2, π/3\\)|r = 2, θ = π/3"
+ },
+ {
+  "line": 539,
+  "tier": "9 trig",
+  "kind": "text",
+  "input": "convert polar (4, 5π/6) to rectangular",
+  "reference": "\\(−2√3, 2\\)",
+  "result": {
+   "seconds": 0.011,
+   "problem": "convert polar (4, 5π/6) to rectangular",
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "\\(−2√3, 2\\)"
+ },
+ {
+  "line": 540,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "(√3 + i)⁶",
+  "reference": "-64",
+  "result": {
+   "problem": "(√3 + i)⁶",
+   "seconds": 0.011,
+   "steps": [
+    "Add the real parts, then the i parts  |  (1.732050808 + 0) + (0 + 1)i = 1.732050808 + i",
+    "Multiply 1.732050808 + i by itself 6 times, using i² = −1  |  (1.732050808 + i)⁶ = −64 − 1.421085e−14i"
+   ],
+   "notes": [
+    "Real part −64, imaginary part −1.421085e−14"
+   ],
+   "answer": "−64 − 1.421085e−14i"
+  },
+  "expected": "-64",
+  "outcome": "inexact",
+  "detail": ""
+ },
+ {
+  "line": 541,
+  "tier": "9 trig",
+  "kind": "val",
+  "input": "use De Moivre's theorem to find (1 + i)⁸",
+  "reference": "16",
+  "result": {
+   "problem": "use De Moivre's theorem to find (1 + i)⁸",
+   "error": "syntax(\"I don\\'t know “moivre”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “moivre”\")",
+  "expected": "16"
+ },
+ {
+  "line": 544,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "dot product of <3, −2> and <4, 5>",
+  "reference": "2",
+  "result": {
+   "problem": "dot product of <3, −2> and <4, 5>",
+   "seconds": 0.011,
+   "error": "syntax(\"Use one <, >, ≤ or ≥\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use one <, >, ≤ or ≥\")",
+  "expected": "2"
+ },
+ {
+  "line": 545,
+  "tier": "9 precalc",
+  "kind": "text",
+  "input": "cross product of <1, 2, 3> and <4, 5, 6>",
+  "reference": "[<⟨(\\[]\\s*−3,\\s*6,\\s*−3\\s*[>⟩)\\]]",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Use one <, >, ≤ or ≥\")",
+   "problem": "cross product of <1, 2, 3> and <4, 5, 6>"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use one <, >, ≤ or ≥\")",
+  "expected": "[<⟨(\\[]\\s*−3,\\s*6,\\s*−3\\s*[>⟩)\\]]"
+ },
+ {
+  "line": 546,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "magnitude of <3, −4>",
+  "reference": "5",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Both signs should point the same way, like −3 < 2x + 1 < 7\")",
+   "problem": "magnitude of <3, −4>"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Both signs should point the same way, like −3 < 2x + 1 < 7\")",
+  "expected": "5"
+ },
+ {
+  "line": 547,
+  "tier": "9 precalc",
+  "kind": "text",
+  "input": "angle between <1, 0> and <1, 1>",
+  "reference": "45°|π/4",
+  "result": {
+   "problem": "angle between <1, 0> and <1, 1>",
+   "seconds": 0.01,
+   "error": "syntax(\"Use one <, >, ≤ or ≥\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use one <, >, ≤ or ≥\")",
+  "expected": "45°|π/4"
+ },
+ {
+  "line": 548,
+  "tier": "9 precalc",
+  "kind": "text",
+  "input": "unit vector in the direction of <3, 4>",
+  "reference": "[<⟨(]\\s*3/5,\\s*4/5\\s*[>⟩)]",
+  "result": {
+   "seconds": 0.011,
+   "problem": "unit vector in the direction of <3, 4>",
+   "error": "syntax(\"Both signs should point the same way, like −3 < 2x + 1 < 7\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Both signs should point the same way, like −3 < 2x + 1 < 7\")",
+  "expected": "[<⟨(]\\s*3/5,\\s*4/5\\s*[>⟩)]"
+ },
+ {
+  "line": 549,
+  "tier": "9 precalc",
+  "kind": "expr",
+  "input": "eliminate the parameter: x = t + 1, y = t²",
+  "reference": "(x - 1)**2",
+  "result": {
+   "error": "syntax(\"I don\\'t know “eliminate”\")",
+   "problem": "eliminate the parameter: x = t + 1, y = t²",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eliminate”\")",
+  "expected": "(x - 1)**2"
+ },
+ {
+  "line": 550,
+  "tier": "9 precalc",
+  "kind": "text",
+  "input": "eliminate the parameter: x = 3cos(t), y = 3sin(t)",
+  "reference": "x² \\+ y² = 9",
+  "result": {
+   "error": "syntax(\"I don\\'t know “eliminate”\")",
+   "problem": "eliminate the parameter: x = 3cos(t), y = 3sin(t)",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “eliminate”\")",
+  "expected": "x² \\+ y² = 9"
+ },
+ {
+  "line": 551,
+  "tier": "9 precalc",
+  "kind": "expr",
+  "input": "expand (x + 2)⁴ using the binomial theorem",
+  "reference": "(x + 2)**4",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "problem": "expand (x + 2)⁴ using the binomial theorem"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "(x + 2)**4"
+ },
+ {
+  "line": 552,
+  "tier": "9 precalc",
+  "kind": "expr",
+  "input": "3rd term of (2x − 1)⁵",
+  "reference": "80*x**3",
+  "result": {
+   "seconds": 0.011,
+   "answer": "96termofx⁵ − 240termofx⁴ + 240termofx³ − 120termofx² + 30termofx − 3termof",
+   "steps": [
+    "Expand brackets and combine like terms  |  96termofx⁵ − 240termofx⁴ + 240termofx³ − 120termofx² + 30termofx − 3termof"
+   ],
+   "notes": [],
+   "problem": "3rd term of (2x − 1)⁵"
+  },
+  "expected": "80*x**3",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 553,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "coefficient of x³ in (x + 3)⁵",
+  "reference": "90",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “coefficient”\")",
+   "problem": "coefficient of x³ in (x + 3)⁵"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “coefficient”\")",
+  "expected": "90"
+ },
+ {
+  "line": 554,
+  "tier": "9 precalc",
+  "kind": "text",
+  "input": "prove by induction that 1 + 2 + ... + n = n(n + 1)/2",
+  "reference": "(?=.*base)(?=.*(?:inductive|assume))",
+  "result": {
+   "problem": "prove by induction that 1 + 2 + ... + n = n(n + 1)/2",
+   "error": "syntax(\"I don\\'t know “prove”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “prove”\")",
+  "expected": "(?=.*base)(?=.*(?:inductive|assume))"
+ },
+ {
+  "line": 555,
+  "tier": "9 precalc",
+  "kind": "text",
+  "input": "prove by induction that 1 + 3 + 5 + ... + (2n − 1) = n²",
+  "reference": "(?=.*base)(?=.*(?:inductive|assume))",
+  "result": {
+   "seconds": 0.011,
+   "problem": "prove by induction that 1 + 3 + 5 + ... + (2n − 1) = n²",
+   "error": "syntax(\"I don\\'t know “prove”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “prove”\")",
+  "expected": "(?=.*base)(?=.*(?:inductive|assume))"
+ },
+ {
+  "line": 556,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "limit as x → 2 of (x² − 4)/(x − 2)",
+  "reference": "4",
+  "result": {
+   "error": "syntax(\"I don\\'t know “limit”\")",
+   "seconds": 0.01,
+   "problem": "limit as x → 2 of (x² − 4)/(x − 2)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “limit”\")",
+  "expected": "4"
+ },
+ {
+  "line": 557,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "lim x→∞ (3x² + 1)/(x² − 5)",
+  "reference": "3",
+  "result": {
+   "error": "syntax(\"Unexpected “→”\")",
+   "seconds": 0.01,
+   "problem": "lim x→∞ (3x² + 1)/(x² − 5)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “→”\")",
+  "expected": "3"
+ },
+ {
+  "line": 558,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "lim x→0 sin(x)/x",
+  "reference": "1",
+  "result": {
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "seconds": 0.01,
+   "problem": "lim x→0 sin(x)/x"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "1"
+ },
+ {
+  "line": 559,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "lim x→0 (√(x + 4) − 2)/x",
+  "reference": "Rational(1, 4)",
+  "result": {
+   "problem": "lim x→0 (√(x + 4) − 2)/x",
+   "error": "syntax(\"Unexpected “→”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “→”\")",
+  "expected": "Rational(1, 4)"
+ },
+ {
+  "line": 560,
+  "tier": "9 precalc",
+  "kind": "val",
+  "input": "lim x→3 (x² + 1)",
+  "reference": "10",
+  "result": {
+   "problem": "lim x→3 (x² + 1)",
+   "seconds": 0.01,
+   "error": "syntax(\"Unexpected “→”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “→”\")",
+  "expected": "10"
+ },
+ {
+  "line": 563,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "d/dx x²sin(x)",
+  "reference": "diff(x**2*sin(x), x)",
+  "result": {
+   "error": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+   "problem": "d/dx x²sin(x)",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "diff(x**2*sin(x), x)"
+ },
+ {
+  "line": 564,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "derivative of (x² + 1)/(x − 1)",
+  "reference": "diff((x**2 + 1)/(x - 1), x)",
+  "result": {
+   "error": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+   "seconds": 0.01,
+   "problem": "derivative of (x² + 1)/(x − 1)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "diff((x**2 + 1)/(x - 1), x)"
+ },
+ {
+  "line": 565,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "d/dx (3x² + 1)⁵",
+  "reference": "diff((3*x**2 + 1)**5, x)",
+  "result": {
+   "seconds": 0.011,
+   "problem": "d/dx (3x² + 1)⁵",
+   "answer": "2430x⁹ + 3240x⁷ + 1620x⁵ + 360x³ + 30x",
+   "notes": [],
+   "steps": [
+    "Expand and combine like terms  |  243x¹⁰ + 405x⁸ + 270x⁶ + 90x⁴ + 15x² + 1",
+    "Power rule: bring the power down and lower it by 1; a plain number becomes 0. 243x¹⁰ → 2430x⁹, 405x⁸ → 3240x⁷, 270x⁶ → 1620x⁵, 90x⁴ → 360x³, 15x² → 30x, 1 → 0  |  d/dx = 2430x⁹ + 3240x⁷ + 1620x⁵ + 360x³ + 30x"
+   ]
+  },
+  "expected": "30*x*(3*x**2 + 1)**4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 566,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "d/dx e^(2x)",
+  "reference": "2*exp(2*x)",
+  "result": {
+   "error": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+   "seconds": 0.01,
+   "problem": "d/dx e^(2x)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "2*exp(2*x)"
+ },
+ {
+  "line": 567,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "d/dx ln(x² + 1)",
+  "reference": "2*x/(x**2 + 1)",
+  "result": {
+   "problem": "d/dx ln(x² + 1)",
+   "seconds": 0.01,
+   "error": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Differentiating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "2*x/(x**2 + 1)"
+ },
+ {
+  "line": 568,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "find dy/dx if x² + y² = 25",
+  "reference": "-x/y",
+  "result": {
+   "seconds": 0.01,
+   "answer": "y = (−dx³if ± √(d²x⁶i²f² + 100d²))/(2d)",
+   "problem": "find dy/dx if x² + y² = 25",
+   "steps": [
+    "Multiply both sides by the bottoms to clear the fractions  |  dyx³if + dy² = 25d",
+    "Move everything to one side  |  dyx³if + dy² − 25d = 0",
+    "It's a quadratic in y: use the formula with a = d, b = dx³if, c = −25d  |  y = (−dx³if ± √(d²x⁶i²f² + 100d²))/(2d)",
+    "Work out b² − 4ac = d²x⁶i²f² + 100d²  |  y = (−dx³if ± √(d²x⁶i²f² + 100d²))/(2d)"
+   ],
+   "notes": []
+  },
+  "expected": "-x/y",
+  "outcome": "wrong",
+  "detail": "answer not in a form the checker reads: can't read '(−dx³if ± √(d²x⁶i²f² + 100d²))/(2d)' ('(-dx**(3)if ±  sqrt(d**(2)x**(6)i**(2)f**(2) + 100d**(2)))/(2d)'): invalid syntax (<string>, line 1)"
+ },
+ {
+  "line": 569,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "find dy/dx if x³ + y³ = 6xy",
+  "reference": "(2*y - x**2)/(y**2 - 2*x)",
+  "result": {
+   "problem": "find dy/dx if x³ + y³ = 6xy",
+   "seconds": 0.011,
+   "error": "syntax(\"To solve for y here, give numbers for the other letters\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"To solve for y here, give numbers for the other letters\")",
+  "expected": "(2*y - x**2)/(y**2 - 2*x)"
+ },
+ {
+  "line": 570,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "integral of 2x(x² + 1)³ dx",
+  "reference": "(x**2 + 1)**4/4 | antiderivative",
+  "result": {
+   "answer": "x⁸/4 + x⁶ + 3x⁴/2 + x² + C",
+   "steps": [
+    "Expand and combine like terms  |  2x⁷ + 6x⁵ + 6x³ + 2x",
+    "Power rule for integrals: raise each power by 1, then divide by the new power  |  x⁸/4 + x⁶ + 3x⁴/2 + x² + C"
+   ],
+   "seconds": 0.01,
+   "notes": [],
+   "problem": "integral of 2x(x² + 1)³ dx"
+  },
+  "expected": "(x**2 + 1)**4/4",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 571,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "∫ x e^x dx",
+  "reference": "x*exp(x) - exp(x) | antiderivative",
+  "result": {
+   "error": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+   "seconds": 0.011,
+   "problem": "∫ x e^x dx"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "x*exp(x) - exp(x) | antiderivative"
+ },
+ {
+  "line": 572,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "∫ x cos(x) dx",
+  "reference": "x*sin(x) + cos(x) | antiderivative",
+  "result": {
+   "error": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+   "problem": "∫ x cos(x) dx",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "x*sin(x) + cos(x) | antiderivative"
+ },
+ {
+  "line": 573,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "∫ 1/(x² − 1) dx",
+  "reference": "log(x - 1)/2 - log(x + 1)/2 | antiderivative",
+  "result": {
+   "seconds": 0.01,
+   "problem": "∫ 1/(x² − 1) dx",
+   "error": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "log(x - 1)/2 - log(x + 1)/2 | antiderivative"
+ },
+ {
+  "line": 574,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "∫ (3x + 5)/(x² + 3x + 2) dx",
+  "reference": "2*log(x + 1) + log(x + 2) | antiderivative",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+   "problem": "∫ (3x + 5)/(x² + 3x + 2) dx"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "2*log(x + 1) + log(x + 2) | antiderivative"
+ },
+ {
+  "line": 575,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "integral of sin(x) from 0 to π",
+  "reference": "2",
+  "result": {
+   "problem": "integral of sin(x) from 0 to π",
+   "seconds": 0.01,
+   "error": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Integrating works for polynomials so far, like 3x² + 2x − 5\")",
+  "expected": "2"
+ },
+ {
+  "line": 576,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "∫ from 1 to e of 1/x dx",
+  "reference": "1",
+  "result": {
+   "error": "syntax(\"Check the problem\")",
+   "problem": "∫ from 1 to e of 1/x dx",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "1"
+ },
+ {
+  "line": 577,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "area between y = x² and y = x",
+  "reference": "Rational(1, 6)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “between”\")",
+   "problem": "area between y = x² and y = x",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “between”\")",
+  "expected": "Rational(1, 6)"
+ },
+ {
+  "line": 578,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "area between y = 4 − x² and y = 0",
+  "reference": "Rational(32, 3)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “between”\")",
+   "problem": "area between y = 4 − x² and y = 0",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “between”\")",
+  "expected": "Rational(32, 3)"
+ },
+ {
+  "line": 579,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "maximize A = x(100 − 2x)",
+  "reference": "1250",
+  "result": {
+   "problem": "maximize A = x(100 − 2x)",
+   "error": "syntax(\"Unexpected “=”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “=”\")",
+  "expected": "1250"
+ },
+ {
+  "line": 580,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "a rectangle has a perimeter of 40. what is its maximum area?",
+  "reference": "100",
+  "result": {
+   "problem": "a rectangle has a perimeter of 40. what is its maximum area?",
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "100"
+ },
+ {
+  "line": 581,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "A = πr², dr/dt = 3. find dA/dt when r = 5",
+  "reference": "30*pi",
+  "result": {
+   "problem": "A = πr², dr/dt = 3. find dA/dt when r = 5",
+   "seconds": 0.011,
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "30*pi"
+ },
+ {
+  "line": 582,
+  "tier": "9 calculus",
+  "kind": "val",
+  "input": "the radius of a sphere grows at 2 cm/s. how fast is the volume changing when r = 3 cm?",
+  "reference": "72*pi",
+  "result": {
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")",
+   "problem": "the radius of a sphere grows at 2 cm/s. how fast is the volume changing when r = 3 cm?",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "72*pi"
+ },
+ {
+  "line": 583,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "Maclaurin series of e^x up to x⁴",
+  "reference": "1 + x + x**2/2 + x**3/6 + x**4/24",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “maclaurin”\")",
+   "problem": "Maclaurin series of e^x up to x⁴"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “maclaurin”\")",
+  "expected": "1 + x + x**2/2 + x**3/6 + x**4/24"
+ },
+ {
+  "line": 584,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "Maclaurin series of sin(x) up to x⁵",
+  "reference": "x - x**3/6 + x**5/120",
+  "result": {
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "seconds": 0.01,
+   "problem": "Maclaurin series of sin(x) up to x⁵"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "x - x**3/6 + x**5/120"
+ },
+ {
+  "line": 585,
+  "tier": "9 calculus",
+  "kind": "expr",
+  "input": "Taylor series of ln(x) at x = 1 up to degree 3",
+  "reference": "(x - 1) - (x - 1)**2/2 + (x - 1)**3/3",
+  "result": {
+   "error": "syntax(\"I don\\'t know “taylor”\")",
+   "seconds": 0.011,
+   "problem": "Taylor series of ln(x) at x = 1 up to degree 3"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “taylor”\")",
+  "expected": "(x - 1) - (x - 1)**2/2 + (x - 1)**3/3"
+ },
+ {
+  "line": 586,
+  "tier": "9 calculus",
+  "kind": "ode",
+  "input": "solve dy/dx = 2xy",
+  "reference": "2*x*y",
+  "result": {
+   "notes": [],
+   "problem": "solve dy/dx = 2xy",
+   "steps": [
+    "Multiply both sides by the bottoms to clear the fractions  |  dyx = 2dyx",
+    "Move the y terms to one side and everything else to the other  |  dyx = 0",
+    "Divide both sides by dx  |  y = 0"
+   ],
+   "seconds": 0.011,
+   "answer": "y = 0"
+  },
+  "expected": "2*x*y",
+  "outcome": "wrong",
+  "detail": "no constant C"
+ },
+ {
+  "line": 587,
+  "tier": "9 calculus",
+  "kind": "ode",
+  "input": "solve dy/dx = y/x",
+  "reference": "y/x",
+  "result": {
+   "notes": [],
+   "steps": [
+    "Multiply both sides by the bottoms to clear the fractions  |  dyx² = dy",
+    "Move the y terms to one side and everything else to the other  |  dyx² − dy = 0",
+    "Take out y  |  (dx² − d)y = 0",
+    "Divide both sides by dx² − d  |  y = 0"
+   ],
+   "problem": "solve dy/dx = y/x",
+   "answer": "y = 0",
+   "seconds": 0.011
+  },
+  "expected": "y/x",
+  "outcome": "wrong",
+  "detail": "no constant C"
+ },
+ {
+  "line": 588,
+  "tier": "9 calculus",
+  "kind": "ode",
+  "input": "solve dy/dx + y = x",
+  "reference": "x - y",
+  "result": {
+   "steps": [
+    "Multiply both sides by the bottoms to clear the fractions  |  dyx + dy = dx",
+    "Take out y  |  (dx + d)y = dx",
+    "Divide both sides by dx + d  |  y = dx/(dx + d)"
+   ],
+   "seconds": 0.011,
+   "problem": "solve dy/dx + y = x",
+   "notes": [],
+   "answer": "y = dx/(dx + d)"
+  },
+  "expected": "x - y",
+  "outcome": "wrong",
+  "detail": "doesn't satisfy the equation"
+ },
+ {
+  "line": 589,
+  "tier": "9 calculus",
+  "kind": "ode",
+  "input": "solve dy/dx = 3x², y(0) = 2",
+  "reference": "3*x**2 | 0, 2",
+  "result": {
+   "error": "syntax(\"Use just two letters, like x and y\")",
+   "problem": "solve dy/dx = 3x², y(0) = 2",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just two letters, like x and y\")",
+  "expected": "3*x**2 | 0, 2"
+ },
+ {
+  "line": 592,
+  "tier": "9 linear algebra",
+  "kind": "sys",
+  "input": "solve by Gaussian elimination: x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2",
+  "reference": "[Eq(x + y + z, 6), Eq(2*x - y + z, 3), Eq(x + 2*y - z, 2)]",
+  "result": {
+   "error": "syntax(\"I don\\'t know “gaussian”\")",
+   "problem": "solve by Gaussian elimination: x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “gaussian”\")",
+  "expected": "[Eq(x + y + z, 6), Eq(2*x - y + z, 3), Eq(x + 2*y - z, 2)]"
+ },
+ {
+  "line": 593,
+  "tier": "9 linear algebra",
+  "kind": "sys",
+  "input": "Gaussian elimination: x + 2y = 3, 2x + 4y = 6",
+  "reference": "[Eq(x + 2*y, 3), Eq(2*x + 4*y, 6)]",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “gaussian”\")",
+   "problem": "Gaussian elimination: x + 2y = 3, 2x + 4y = 6"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “gaussian”\")",
+  "expected": "[Eq(x + 2*y, 3), Eq(2*x + 4*y, 6)]"
+ },
+ {
+  "line": 594,
+  "tier": "9 linear algebra",
+  "kind": "sys",
+  "input": "use Cramer's rule: 2x + 3y = 8, x − y = −1",
+  "reference": "[Eq(2*x + 3*y, 8), Eq(x - y, -1)]",
+  "result": {
+   "seconds": 0.011,
+   "problem": "use Cramer's rule: 2x + 3y = 8, x − y = −1",
+   "error": "syntax(\"I don\\'t know “cramer”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “cramer”\")",
+  "expected": "[Eq(2*x + 3*y, 8), Eq(x - y, -1)]"
+ },
+ {
+  "line": 595,
+  "tier": "9 linear algebra",
+  "kind": "sys",
+  "input": "Cramer's rule 2x + y − z = 3, x − y + 2z = 3, 3x + 2y + z = 10",
+  "reference": "[Eq(2*x + y - z, 3), Eq(x - y + 2*z, 3), Eq(3*x + 2*y + z, 10)]",
+  "result": {
+   "problem": "Cramer's rule 2x + y − z = 3, x − y + 2z = 3, 3x + 2y + z = 10",
+   "error": "syntax(\"I don\\'t know “cramer”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “cramer”\")",
+  "expected": "[Eq(2*x + y - z, 3), Eq(x - y + 2*z, 3), Eq(3*x + 2*y + z, 10)]"
+ },
+ {
+  "line": 596,
+  "tier": "9 linear algebra",
+  "kind": "mat",
+  "input": "rref of [[1, 2, −1, 3], [2, 5, 1, 8], [3, 7, 0, 11]]",
+  "reference": "Matrix([[1, 2, -1, 3], [2, 5, 1, 8], [3, 7, 0, 11]]).rref()[0]",
+  "result": {
+   "notes": [
+    "Size: 3 × 4"
+   ],
+   "answer": "[[1, 0, −7, −1], [0, 1, 3, 2], [0, 0, 0, 0]]",
+   "seconds": 0.01,
+   "steps": [
+    "Work column by column: make a leading 1, then clear the rest of its column  |  [[1, 2, −1, 3], [2, 5, 1, 8], [3, 7, 0, 11]]",
+    "Column 1: R2 − 2R1, R3 − 3R1  |  [[1, 2, −1, 3], [0, 1, 3, 2], [0, 1, 3, 2]]",
+    "Column 2: R1 − 2R2, R3 − R2  |  [[1, 0, −7, −1], [0, 1, 3, 2], [0, 0, 0, 0]]",
+    "Reduced row echelon form, with leading 1s in columns 1, 2  |  [[1, 0, −7, −1], [0, 1, 3, 2], [0, 0, 0, 0]]"
+   ],
+   "problem": "rref of [[1, 2, −1, 3], [2, 5, 1, 8], [3, 7, 0, 11]]"
+  },
+  "expected": "Matrix([[1, 0, -7, -1], [0, 1, 3, 2], [0, 0, 0, 0]])",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 597,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "is (1, 2, 3) in the span of (1, 0, 1) and (0, 1, 1)",
+  "reference": "^yes",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Write something on both sides of =\")",
+   "problem": "is (1, 2, 3) in the span of (1, 0, 1) and (0, 1, 1)"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write something on both sides of =\")",
+  "expected": "^yes"
+ },
+ {
+  "line": 598,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "is (1, 2, 4) in the span of (1, 0, 1) and (0, 1, 1)",
+  "reference": "^no",
+  "result": {
+   "error": "syntax(\"Write something on both sides of =\")",
+   "problem": "is (1, 2, 4) in the span of (1, 0, 1) and (0, 1, 1)",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write something on both sides of =\")",
+  "expected": "^no"
+ },
+ {
+  "line": 599,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "are (1, 2) and (2, 4) linearly independent",
+  "reference": "^no\\b",
+  "result": {
+   "notes": [
+    "Slope 2, y-intercept 0",
+    "Point-slope form: y − 2 = 2(x − 1)"
+   ],
+   "answer": "y = 2x",
+   "steps": [
+    "Find the slope: m = (y₂ − y₁)/(x₂ − x₁)  |  m = (4 − 2)/(2 − 1) = 2",
+    "Put the point (1, 2) into y = mx + b  |  2 = 2 × 1 + b",
+    "Solve for b  |  b = 0",
+    "Write the line: y = mx + b  |  y = 2x"
+   ],
+   "problem": "are (1, 2) and (2, 4) linearly independent",
+   "seconds": 0.01
+  },
+  "expected": "^no\\b",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 600,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "are (1, 0, 0), (1, 1, 0) and (1, 1, 1) linearly independent",
+  "reference": "^yes",
+  "result": {
+   "problem": "are (1, 0, 0), (1, 1, 0) and (1, 1, 1) linearly independent",
+   "error": "syntax(\"Unexpected “,”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "^yes"
+ },
+ {
+  "line": 601,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "basis for the column space of [[1, 2, 3], [2, 4, 6], [1, 1, 1]]",
+  "reference": "(?=.*\\(1, 2, 1\\))(?=.*\\(2, 4, 1\\))",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “basis”\")",
+   "problem": "basis for the column space of [[1, 2, 3], [2, 4, 6], [1, 1, 1]]"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “basis”\")",
+  "expected": "(?=.*\\(1, 2, 1\\))(?=.*\\(2, 4, 1\\))"
+ },
+ {
+  "line": 602,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "do (1, 2) and (3, 4) span R²",
+  "reference": "^yes",
+  "result": {
+   "seconds": 0.011,
+   "answer": "y = x + 1",
+   "problem": "do (1, 2) and (3, 4) span R²",
+   "notes": [
+    "Slope 1, y-intercept 1",
+    "Point-slope form: y − 2 = x − 1"
+   ],
+   "steps": [
+    "Find the slope: m = (y₂ − y₁)/(x₂ − x₁)  |  m = (4 − 2)/(3 − 1) = 1",
+    "Put the point (1, 2) into y = mx + b  |  2 = 1 × 1 + b",
+    "Solve for b  |  b = 1",
+    "Write the line: y = mx + b  |  y = x + 1"
+   ]
+  },
+  "expected": "^yes",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 603,
+  "tier": "9 linear algebra",
+  "kind": "text",
+  "input": "null space of [[1, 2], [2, 4]]",
+  "reference": "\\(−2, 1\\)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “space”\")",
+   "problem": "null space of [[1, 2], [2, 4]]",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “space”\")",
+  "expected": "\\(−2, 1\\)"
+ },
+ {
+  "line": 606,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "17 mod 5",
+  "reference": "2",
+  "result": {
+   "problem": "17 mod 5",
+   "error": "syntax(\"Check the problem\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "2"
+ },
+ {
+  "line": 607,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "3^100 mod 7",
+  "reference": "4",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"Check the problem\")",
+   "problem": "3^100 mod 7"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "4"
+ },
+ {
+  "line": 608,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "inverse of 3 mod 11",
+  "reference": "4",
+  "result": {
+   "seconds": 0.01,
+   "problem": "inverse of 3 mod 11",
+   "error": "syntax(\"I don\\'t know “inverse”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “inverse”\")",
+  "expected": "4"
+ },
+ {
+  "line": 609,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "solve 3x ≡ 4 (mod 7)",
+  "reference": "x ≡ 6 \\(mod 7\\)",
+  "result": {
+   "seconds": 0.011,
+   "problem": "solve 3x ≡ 4 (mod 7)",
+   "error": "syntax(\"Unexpected “≡”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “≡”\")",
+  "expected": "x ≡ 6 \\(mod 7\\)"
+ },
+ {
+  "line": 610,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "solve x ≡ 2 (mod 3), x ≡ 3 (mod 5)",
+  "reference": "x ≡ 8 \\(mod 15\\)",
+  "result": {
+   "problem": "solve x ≡ 2 (mod 3), x ≡ 3 (mod 5)",
+   "seconds": 0.01,
+   "error": "syntax(\"Unexpected “≡”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “≡”\")",
+  "expected": "x ≡ 8 \\(mod 15\\)"
+ },
+ {
+  "line": 611,
+  "tier": "9 discrete",
+  "kind": "dioph",
+  "input": "solve 3x + 5y = 1 in integers",
+  "reference": "3*x + 5*y - 1",
+  "result": {
+   "seconds": 0.01,
+   "problem": "solve 3x + 5y = 1 in integers",
+   "error": "syntax(\"I don\\'t know “integers”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “integers”\")",
+  "expected": "3*x + 5*y - 1"
+ },
+ {
+  "line": 612,
+  "tier": "9 discrete",
+  "kind": "dioph",
+  "input": "solve 6x + 9y = 21 in integers",
+  "reference": "6*x + 9*y - 21",
+  "result": {
+   "error": "syntax(\"I don\\'t know “integers”\")",
+   "problem": "solve 6x + 9y = 21 in integers",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “integers”\")",
+  "expected": "6*x + 9*y - 21"
+ },
+ {
+  "line": 613,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "solve 4x + 6y = 5 in integers",
+  "reference": "no (?:integer )?solutions?",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"I don\\'t know “integers”\")",
+   "problem": "solve 4x + 6y = 5 in integers"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “integers”\")",
+  "expected": "no (?:integer )?solutions?"
+ },
+ {
+  "line": 614,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "P(10, 3)",
+  "reference": "720",
+  "result": {
+   "problem": "P(10, 3)",
+   "seconds": 0.011,
+   "error": "syntax(\"Unexpected “,”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "720"
+ },
+ {
+  "line": 615,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "C(10, 3)",
+  "reference": "binomial(10, 3)",
+  "result": {
+   "seconds": 0.01,
+   "problem": "C(10, 3)",
+   "error": "syntax(\"Unexpected “,”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "binomial(10, 3)"
+ },
+ {
+  "line": 616,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "10 choose 3",
+  "reference": "120",
+  "result": {
+   "error": "syntax(\"I don\\'t know “choose”\")",
+   "seconds": 0.011,
+   "problem": "10 choose 3"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “choose”\")",
+  "expected": "120"
+ },
+ {
+  "line": 617,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "how many ways can the letters of BOOK be arranged",
+  "reference": "12",
+  "result": {
+   "error": "syntax(\"I don\\'t know “letters”\")",
+   "problem": "how many ways can the letters of BOOK be arranged",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “letters”\")",
+  "expected": "12"
+ },
+ {
+  "line": 618,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "how many ways can a committee of 3 be chosen from 8 people",
+  "reference": "56",
+  "result": {
+   "error": "syntax(\"I don\\'t know “committee”\")",
+   "problem": "how many ways can a committee of 3 be chosen from 8 people",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “committee”\")",
+  "expected": "56"
+ },
+ {
+  "line": 619,
+  "tier": "9 discrete",
+  "kind": "val",
+  "input": "a(n) = 2a(n − 1) + 1, a(1) = 1. find a(5)",
+  "reference": "31",
+  "result": {
+   "notes": [],
+   "seconds": 0.01,
+   "problem": "a(n) = 2a(n − 1) + 1, a(1) = 1. find a(5)",
+   "steps": [
+    "Start from the given term and use the rule again and again  |  aₙ = 2aₙ₋₁ + 1",
+    "n = 2  |  a₂ = 2 × 1 + 1 = 3",
+    "n = 3  |  a₃ = 2 × 3 + 1 = 7",
+    "n = 4  |  a₄ = 2 × 7 + 1 = 15",
+    "n = 5  |  a₅ = 2 × 15 + 1 = 31"
+   ],
+   "answer": "a₅ = 31"
+  },
+  "expected": "31",
+  "outcome": "pass",
+  "detail": ""
+ },
+ {
+  "line": 620,
+  "tier": "9 discrete",
+  "kind": "expr",
+  "input": "solve the recurrence a(n) = 5a(n − 1) − 6a(n − 2), a(0) = 1, a(1) = 4",
+  "reference": "2*3**n - 2**n",
+  "result": {
+   "error": "syntax(\"This rule needs a₁ and a₂\")",
+   "seconds": 0.01,
+   "problem": "solve the recurrence a(n) = 5a(n − 1) − 6a(n − 2), a(0) = 1, a(1) = 4"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"This rule needs a₁ and a₂\")",
+  "expected": "2*3**n - 2**n"
+ },
+ {
+  "line": 621,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "simplify (A and B) or (A and not B)",
+  "reference": "^\\s*a\\s*$",
+  "result": {
+   "seconds": 0.01,
+   "answer": "a⁴n³d²b²o²rt",
+   "problem": "simplify (A and B) or (A and not B)",
+   "steps": [
+    "Combine like terms  |  a⁴n³d²b²o²rt"
+   ],
+   "notes": []
+  },
+  "expected": "^\\s*a\\s*$",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 622,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "simplify not (A or B)",
+  "reference": "not a and not b|¬a ∧ ¬b",
+  "result": {
+   "seconds": 0.01,
+   "notes": [],
+   "steps": [
+    "Combine like terms  |  no²tarb"
+   ],
+   "answer": "no²tarb",
+   "problem": "simplify not (A or B)"
+  },
+  "expected": "not a and not b|¬a ∧ ¬b",
+  "outcome": "wrong",
+  "detail": ""
+ },
+ {
+  "line": 623,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "truth table for p → q",
+  "reference": "T, F, T, T",
+  "result": {
+   "error": "syntax(\"I don\\'t know “truth”\")",
+   "seconds": 0.011,
+   "problem": "truth table for p → q"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “truth”\")",
+  "expected": "T, F, T, T"
+ },
+ {
+  "line": 624,
+  "tier": "9 discrete",
+  "kind": "text",
+  "input": "truth table for (p or q) → not p",
+  "reference": "F, F, T, T",
+  "result": {
+   "problem": "truth table for (p or q) → not p",
+   "error": "syntax(\"I don\\'t know “truth”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “truth”\")",
+  "expected": "F, F, T, T"
+ },
+ {
+  "line": 627,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "mean of 4, 8, 15, 16, 23, 42",
+  "reference": "18",
+  "result": {
+   "problem": "mean of 4, 8, 15, 16, 23, 42",
+   "seconds": 0.011,
+   "error": "syntax(\"Unexpected “,”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "18"
+ },
+ {
+  "line": 628,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "median of 3, 1, 4, 1, 5, 9",
+  "reference": "Rational(7, 2)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “median”\")",
+   "seconds": 0.01,
+   "problem": "median of 3, 1, 4, 1, 5, 9"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “median”\")",
+  "expected": "Rational(7, 2)"
+ },
+ {
+  "line": 629,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "mode of 2, 3, 3, 5, 7, 7, 7, 9",
+  "reference": "7",
+  "result": {
+   "problem": "mode of 2, 3, 3, 5, 7, 7, 7, 9",
+   "seconds": 0.01,
+   "error": "syntax(\"Unexpected “,”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “,”\")",
+  "expected": "7"
+ },
+ {
+  "line": 630,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "standard deviation of 2, 4, 4, 4, 5, 5, 7, 9",
+  "reference": "2",
+  "result": {
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "seconds": 0.01,
+   "problem": "standard deviation of 2, 4, 4, 4, 5, 5, 7, 9"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "2"
+ },
+ {
+  "line": 631,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "sample standard deviation of 1, 2, 3, 4, 5",
+  "reference": "sqrt(10)/2",
+  "result": {
+   "seconds": 0.011,
+   "error": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+   "problem": "sample standard deviation of 1, 2, 3, 4, 5"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Write a trig equation like sin(x) = 0.5\")",
+  "expected": "sqrt(10)/2"
+ },
+ {
+  "line": 632,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "P(A) = 0.3, P(B) = 0.5 and P(A and B) = 0.1. find P(A or B)",
+  "reference": "Rational(7, 10)",
+  "result": {
+   "seconds": 0.011,
+   "problem": "P(A) = 0.3, P(B) = 0.5 and P(A and B) = 0.1. find P(A or B)",
+   "error": "syntax(\"Check the problem\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "Rational(7, 10)"
+ },
+ {
+  "line": 633,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "A and B are independent, P(A) = 1/3 and P(B) = 1/4. find P(A and B)",
+  "reference": "Rational(1, 12)",
+  "result": {
+   "error": "syntax(\"Use just two letters, like x and y\")",
+   "problem": "A and B are independent, P(A) = 1/3 and P(B) = 1/4. find P(A and B)",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just two letters, like x and y\")",
+  "expected": "Rational(1, 12)"
+ },
+ {
+  "line": 634,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "P(A and B) = 0.12 and P(B) = 0.4. find P(A | B)",
+  "reference": "Rational(3, 10)",
+  "result": {
+   "problem": "P(A and B) = 0.12 and P(B) = 0.4. find P(A | B)",
+   "seconds": 0.01,
+   "error": "syntax(\"Check the problem\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Check the problem\")",
+  "expected": "Rational(3, 10)"
+ },
+ {
+  "line": 635,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "binomial n = 10, p = 0.5, P(X = 3)",
+  "reference": "Rational(15, 128)",
+  "result": {
+   "problem": "binomial n = 10, p = 0.5, P(X = 3)",
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “binomial”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “binomial”\")",
+  "expected": "Rational(15, 128)"
+ },
+ {
+  "line": 636,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "binomial n = 5, p = 1/2, P(X ≤ 1)",
+  "reference": "Rational(3, 16)",
+  "result": {
+   "seconds": 0.01,
+   "problem": "binomial n = 5, p = 1/2, P(X ≤ 1)",
+   "error": "syntax(\"I don\\'t know “binomial”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “binomial”\")",
+  "expected": "Rational(3, 16)"
+ },
+ {
+  "line": 637,
+  "tier": "9 statistics",
+  "kind": "text",
+  "input": "normal distribution with mean 100 and standard deviation 15, P(X < 130)",
+  "reference": "0\\.977",
+  "result": {
+   "problem": "normal distribution with mean 100 and standard deviation 15, P(X < 130)",
+   "error": "syntax(\"I don\\'t know “normal”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “normal”\")",
+  "expected": "0\\.977"
+ },
+ {
+  "line": 638,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "z-score of 85 if the mean is 70 and the standard deviation is 10",
+  "reference": "Rational(3, 2)",
+  "result": {
+   "problem": "z-score of 85 if the mean is 70 and the standard deviation is 10",
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “score”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “score”\")",
+  "expected": "Rational(3, 2)"
+ },
+ {
+  "line": 639,
+  "tier": "9 statistics",
+  "kind": "expr",
+  "input": "linear regression for (1, 2), (2, 4), (3, 5), (4, 4), (5, 5)",
+  "reference": "Rational(3, 5)*x + Rational(11, 5)",
+  "result": {
+   "error": "syntax(\"I don\\'t know “linear”\")",
+   "problem": "linear regression for (1, 2), (2, 4), (3, 5), (4, 4), (5, 5)",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “linear”\")",
+  "expected": "Rational(3, 5)*x + Rational(11, 5)"
+ },
+ {
+  "line": 640,
+  "tier": "9 statistics",
+  "kind": "val",
+  "input": "a bag has 3 red and 5 blue marbles. what is the probability of drawing 2 red without replacement?",
+  "reference": "Rational(3, 28)",
+  "result": {
+   "problem": "a bag has 3 red and 5 blue marbles. what is the probability of drawing 2 red without replacement?",
+   "error": "syntax(\"I don\\'t know “marbles”\")",
+   "seconds": 0.011
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “marbles”\")",
+  "expected": "Rational(3, 28)"
+ },
+ {
+  "line": 643,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "how many liters of a 20% solution must be mixed with 10 liters of a 50% solution to make a 30% solution?",
+  "reference": "20",
+  "result": {
+   "error": "syntax(\"I don\\'t know “liters”\")",
+   "problem": "how many liters of a 20% solution must be mixed with 10 liters of a 50% solution to make a 30% solution?",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “liters”\")",
+  "expected": "20"
+ },
+ {
+  "line": 644,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "Alice can paint a room in 3 hours and Bob can paint it in 6 hours. how long will it take them working together?",
+  "reference": "2",
+  "result": {
+   "error": "syntax(\"I don\\'t know “alice”\")",
+   "seconds": 0.01,
+   "problem": "Alice can paint a room in 3 hours and Bob can paint it in 6 hours. how long will it take them working together?"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “alice”\")",
+  "expected": "2"
+ },
+ {
+  "line": 645,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "two trains leave the same station in opposite directions at 60 mph and 80 mph. how long until they are 420 miles apart?",
+  "reference": "3",
+  "result": {
+   "problem": "two trains leave the same station in opposite directions at 60 mph and 80 mph. how long until they are 420 miles apart?",
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “trains”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “trains”\")",
+  "expected": "3"
+ },
+ {
+  "line": 646,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "a car travels 150 miles at 50 mph. how long does the trip take?",
+  "reference": "3",
+  "result": {
+   "seconds": 0.01,
+   "problem": "a car travels 150 miles at 50 mph. how long does the trip take?",
+   "error": "syntax(\"I don\\'t know “travels”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “travels”\")",
+  "expected": "3"
+ },
+ {
+  "line": 647,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "find the simple interest on $2000 at 5% for 3 years",
+  "reference": "300",
+  "result": {
+   "problem": "find the simple interest on $2000 at 5% for 3 years",
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “simple”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “simple”\")",
+  "expected": "300"
+ },
+ {
+  "line": 648,
+  "tier": "9 word problems",
+  "kind": "text",
+  "input": "$1000 is invested at 6% compounded annually for 2 years. how much is it worth?",
+  "reference": "1,?123\\.6",
+  "result": {
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")",
+   "problem": "$1000 is invested at 6% compounded annually for 2 years. how much is it worth?",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "1,?123\\.6"
+ },
+ {
+  "line": 649,
+  "tier": "9 word problems",
+  "kind": "text",
+  "input": "$500 is invested at 4% compounded continuously for 10 years. find the amount",
+  "reference": "745\\.91",
+  "result": {
+   "problem": "$500 is invested at 4% compounded continuously for 10 years. find the amount",
+   "error": "syntax(\"Unexpected “$”\")",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Unexpected “$”\")",
+  "expected": "745\\.91"
+ },
+ {
+  "line": 650,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "John is 3 times as old as his son. in 10 years he will be twice as old as his son. how old is the son?",
+  "reference": "10",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"Use just one = sign, or a comma between equations\")",
+   "problem": "John is 3 times as old as his son. in 10 years he will be twice as old as his son. how old is the son?"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use just one = sign, or a comma between equations\")",
+  "expected": "10"
+ },
+ {
+  "line": 651,
+  "tier": "9 word problems",
+  "kind": "text",
+  "input": "the sum of two consecutive integers is 41. find the integers",
+  "reference": "20 and 21",
+  "result": {
+   "seconds": 0.01,
+   "problem": "the sum of two consecutive integers is 41. find the integers",
+   "error": "syntax(\"I don\\'t know “consecutive”\")"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “consecutive”\")",
+  "expected": "20 and 21"
+ },
+ {
+  "line": 652,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "a number increased by 7 is 19. what is the number?",
+  "reference": "12",
+  "result": {
+   "seconds": 0.01,
+   "error": "syntax(\"I don\\'t know “number”\")",
+   "problem": "a number increased by 7 is 19. what is the number?"
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"I don\\'t know “number”\")",
+  "expected": "12"
+ },
+ {
+  "line": 653,
+  "tier": "9 word problems",
+  "kind": "val",
+  "input": "the length of a rectangle is 3 more than its width. the perimeter is 26. find the width",
+  "reference": "5",
+  "result": {
+   "error": "syntax(\"Use one <, >, ≤ or ≥\")",
+   "problem": "the length of a rectangle is 3 more than its width. the perimeter is 26. find the width",
+   "seconds": 0.01
+  },
+  "outcome": "unsupported",
+  "detail": "syntax(\"Use one <, >, ≤ or ≥\")",
+  "expected": "5"
  }
 ]
