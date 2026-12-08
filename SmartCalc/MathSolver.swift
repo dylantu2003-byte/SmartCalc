@@ -247,6 +247,8 @@ enum MathSolver {
         let rules: [(String, String)] = [
             // Typed the textbook/LaTeX way: x^{3} → x^3, other {…} → (…).
             (#"\^\{\s*(\d+)\s*\}"#, "^$1"),
+            // Mixed numbers: 2 1/2 → (2 + 1/2).
+            (#"(?<![\d.,/)])(\d+)\s+(\d+)\s*/\s*(\d+)(?![\d.])"#, "($1 + $2/$3)"),
             (#"\{"#, "("),
             (#"\}"#, ")"),
             // Questions: "what is 2 + 2?", "find x if 2x + 3 = 11.", "solve for x: 2x + 3 = 11".
@@ -7059,6 +7061,7 @@ extension MathSolver {
     /// log rules, domain and range, and conic sections. Nil when the problem is none of these.
     fileprivate static func topicRequest(_ original: String, target: String?) throws -> MathSolution? {
         let text = topicText(original)
+        if let found = try preAlgebraRequest(text) { return found }
         if let found = try matrixRequest(text) { return found }
         if let found = try complexRequest(text) { return found }
         if let found = try divisionRequest(text) { return found }
@@ -11200,5 +11203,215 @@ extension MathSolver {
         }
         // shortcut: equations keep their exact answer (decimals are in the notes); round each solution if a class needs it.
         return worked
+    }
+}
+
+// MARK: - Pre-algebra: percents, ratios, scientific notation, GCF and LCM, prime factors, unit conversions
+
+extension MathSolver {
+
+    fileprivate static func preAlgebraRequest(_ text: String) throws -> MathSolution? {
+        let s = replacingMatches(of: #"\s*\b(?:per\s*cent|percentage|percent)\b"#, in: text, with: "%")
+        if let found = try percentRequest(s) { return found }
+        if let found = ratioRequest(s) { return found }
+        if let found = try scientificRequest(s) { return found }
+        if let found = factorsRequest(s) { return found }
+        if let found = unitRequest(s) { return found }
+        return nil
+    }
+
+    /// An exact answer with its steps.
+    private static func numberAnswer(_ problem: MathRow, _ steps: StepList, _ value: Num, shown: String? = nil) -> MathSolution {
+        let text = shown ?? value.plainText
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(text), answerText: text,
+                            value: value.double, number: value)
+    }
+
+    /// "15% of 80", "what % of 80 is 12", "12 is what % of 80", "30 is 20% of what", "increase 40 by 25%",
+    /// "% change from 50 to 75".
+    private static func percentRequest(_ s: String) throws -> MathSolution? {
+        let n = #"([−-]?\d+(?:\.\d+)?(?:/\d+)?)"#
+        let hundred = Num.integer(100)
+        if let g = groups("^" + n + #"\s*%\s*of\s+"# + n + "$", s), let p = plainNumber(g[0]), let whole = plainNumber(g[1]) {
+            let rate = try p.divided(by: hundred)
+            let result = rate.times(whole)
+            var steps = StepList()
+            steps.add("Write the percent as a fraction over 100", MathRow.text("\(p.plainText)% = \(p.plainText)/100 = \(rate.plainText)"))
+            steps.add("Multiply it by the number", MathRow.text("\(rate.plainText) × \(whole.plainText) = \(result.plainText)"))
+            return numberAnswer(MathRow.text("\(p.plainText)% of \(whole.plainText)"), steps, result)
+        }
+        let whatOf = groups(#"^what\s*%\s*of\s+"# + n + #"\s+is\s+"# + n + "$", s)
+            ?? groups("^" + n + #"\s+is\s+what\s*%\s*of\s+"# + n + "$", s).map { [$0[1], $0[0]] }
+        if let g = whatOf, let whole = plainNumber(g[0]), let part = plainNumber(g[1]), !whole.isZero {
+            let fraction = try part.divided(by: whole)
+            let result = fraction.times(hundred)
+            var steps = StepList()
+            steps.add("Divide the part by the whole", MathRow.text("\(part.plainText)/\(whole.plainText) = \(fraction.plainText)"))
+            steps.add("Multiply by 100 to make it a percent", MathRow.text("\(fraction.plainText) × 100 = \(result.plainText)%"))
+            return numberAnswer(MathRow.text("\(part.plainText) out of \(whole.plainText) as a percent"), steps, result, shown: result.plainText + "%")
+        }
+        if let g = groups("^" + n + #"\s+is\s+"# + n + #"\s*%\s*of\s+what(?:\s+number)?$"#, s),
+           let part = plainNumber(g[0]), let p = plainNumber(g[1]), !p.isZero {
+            let rate = try p.divided(by: hundred)
+            let result = try part.divided(by: rate)
+            var steps = StepList()
+            steps.add("\(p.plainText)% of the number is \(part.plainText)", MathRow.text("\(rate.plainText) × n = \(part.plainText)"))
+            steps.add("Divide both sides by \(rate.plainText)", MathRow.text("n = \(part.plainText) ÷ \(rate.plainText) = \(result.plainText)"))
+            return numberAnswer(MathRow.text("\(part.plainText) is \(p.plainText)% of what?"), steps, result)
+        }
+        if let g = groups(#"^(increase|decrease)\s+"# + n + #"\s+by\s+"# + n + #"\s*%$"#, s),
+           let start = plainNumber(g[1]), let p = plainNumber(g[2]) {
+            let change = try p.divided(by: hundred).times(start)
+            let up = g[0].lowercased() == "increase"
+            let result = up ? start.plus(change) : start.minus(change)
+            var steps = StepList()
+            steps.add("Find \(p.plainText)% of \(start.plainText)", MathRow.text("\(p.plainText)/100 × \(start.plainText) = \(change.plainText)"))
+            steps.add(up ? "Add it on" : "Take it away",
+                      MathRow.text("\(start.plainText) \(up ? "+" : "−") \(change.plainText) = \(result.plainText)"))
+            return numberAnswer(MathRow.text("\(up ? "Increase" : "Decrease") \(start.plainText) by \(p.plainText)%"), steps, result)
+        }
+        if let g = groups(#"^%?\s*(?:change|increase|decrease)\s+from\s+"# + n + #"\s+to\s+"# + n + "$", s),
+           let a = plainNumber(g[0]), let b = plainNumber(g[1]), !a.isZero {
+            let fraction = try b.minus(a).divided(by: a)
+            let result = fraction.times(hundred)
+            var steps = StepList()
+            steps.add("Find the change", MathRow.text("\(b.plainText) − \(a.plainText) = \(b.minus(a).plainText)"))
+            steps.add("Divide by where it started and multiply by 100",
+                      MathRow.text("\(b.minus(a).plainText)/\(a.plainText) × 100 = \(result.plainText)%"))
+            return numberAnswer(MathRow.text("Percent change from \(a.plainText) to \(b.plainText)"), steps, result,
+                                shown: result.plainText + "%")
+        }
+        return nil
+    }
+
+    /// "simplify the ratio 18:24" → 3 : 4.
+    private static func ratioRequest(_ s: String) -> MathSolution? {
+        guard has(#"\bratio\b|\bsimplify\b"#, s),
+              let g = groups(#"^(?:simplify\s+)?(?:the\s+)?(?:ratio\s+)?(\d+)\s*:\s*(\d+)(?:\s*:\s*(\d+))?$"#, s) else { return nil }
+        let numbers = g.compactMap { Int($0) }
+        guard numbers.count >= 2, !numbers.contains(0) else { return nil }
+        let divisor = numbers.reduce(0) { Rational.gcd($0, $1) }
+        let simplest = numbers.map { String($0 / divisor) }.joined(separator: " : ")
+        var steps = StepList()
+        steps.add("The greatest common factor of \(numbers.map(String.init).joined(separator: ", ")) is \(divisor)",
+                  MathRow.text("GCF = \(divisor)"))
+        steps.add("Divide each part by \(divisor)", MathRow.text(simplest))
+        return MathSolution(problem: MathRow.text("Ratio " + numbers.map(String.init).joined(separator: " : ")), steps: steps.steps,
+                            answer: MathRow.text(simplest), answerText: simplest)
+    }
+
+    /// 6000000000 → "6 × 10⁹", 0.00045 → "4.5 × 10⁻⁴".
+    static func scientificText(_ x: Double) -> String? {
+        guard x.isFinite, x != 0 else { return nil }
+        var exponent = Int(floor(log10(abs(x))))
+        var mantissa = (x / pow(10, Double(exponent)) * 1e9).rounded() / 1e9
+        if abs(mantissa) >= 10 {
+            mantissa /= 10
+            exponent += 1
+        }
+        return NumberFormat.display(mantissa) + " × 10" + (superscriptText(String(exponent)) ?? "^\(exponent)")
+    }
+
+    /// "0.00045 in scientific notation", "(3 × 10⁴)(2 × 10⁵)".
+    private static func scientificRequest(_ s: String) throws -> MathSolution? {
+        let asked = groups(#"^(?:write\s+|convert\s+|express\s+)?(.+?)\s+(?:in|to|into|as)\s+scientific(?:\s+notation)?$"#, s)?.first
+        let written = has(#"×\s*10\s*(?:\^|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻])"#, s) && !has(#"[a-df-z]"#, s)
+        guard let body = asked ?? (written ? s : nil) else { return nil }
+        let expression = try MathParser.parse(prepare(body))
+        guard expression.variables.isEmpty else { return nil }
+        let worked = try calculate(expression)
+        guard let value = worked.number, !value.isZero, let sci = scientificText(value.double) else { return nil }
+        var steps = StepList()
+        if written {
+            for step in worked.steps { steps.add(step.explanation, step.math) }
+        }
+        steps.add("Move the decimal point until one digit (not 0) is in front of it. The number of places is the power of 10",
+                  MathRow.text(NumberFormat.display(value.double) + " = " + sci))
+        return MathSolution(problem: expression.row, steps: steps.steps, answer: MathRow.text(sci), answerText: sci,
+                            notes: ["= " + NumberFormat.display(value.double)], value: value.double, number: value)
+    }
+
+    /// 360 → "2³ × 3² × 5".
+    private static func primeFactorText(_ n: Int) -> String {
+        primeFactors(n).sorted { $0.key < $1.key }
+            .map { $0.value == 1 ? "\($0.key)" : "\($0.key)" + (superscriptText(String($0.value)) ?? "^\($0.value)") }
+            .joined(separator: " × ")
+    }
+
+    /// "prime factorization of 360", "GCF of 24 and 36", "LCM of 4, 6 and 10".
+    private static func factorsRequest(_ s: String) -> MathSolution? {
+        if let g = groups(#"^(?:the\s+)?prime\s+factori[sz]ation\s+(?:of\s+)?(\d+)$"#, s), let n = Int(g[0]), n >= 2, n < 1_000_000_000 {
+            var steps = StepList()
+            var m = n
+            var p = 2
+            while m > 1 {
+                if p > m / p {
+                    steps.add("\(m) is prime, so stop", MathRow.text("\(m)"))
+                    break
+                }
+                if m % p == 0 {
+                    steps.add("Divide by the prime \(p)", MathRow.text("\(m) ÷ \(p) = \(m / p)"))
+                    m /= p
+                } else {
+                    p += 1
+                }
+            }
+            let answer = primeFactorText(n)
+            steps.add("Write the primes, with powers for repeats", MathRow.text("\(n) = " + answer))
+            return MathSolution(problem: MathRow.text("Prime factorization of \(n)"), steps: steps.steps,
+                                answer: MathRow.text(answer), answerText: answer)
+        }
+        let names = #"(gcf|gcd|hcf|greatest\s+common\s+(?:factor|divisor)|highest\s+common\s+factor|lcm|least\s+common\s+multiple|lowest\s+common\s+multiple)"#
+        guard let g = groups(#"^(?:the\s+)?"# + names + #"\s+(?:of\s+)?(\d+(?:\s*(?:,|and|&)\s*(?:and\s+)?\d+)+)$"#, s) else { return nil }
+        let numbers = g[1].components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) }
+        guard numbers.count >= 2, numbers.allSatisfy({ $0 > 0 && $0 < 1_000_000 }) else { return nil }
+        let isLCM = g[0].lowercased().hasPrefix("l")
+        var steps = StepList()
+        let factored = numbers.map { primeFactors($0) }
+        for n in numbers {
+            steps.add("Break \(n) into primes", MathRow.text("\(n) = " + (n == 1 ? "1" : primeFactorText(n))))
+        }
+        var chosen: [Int: Int] = [:]
+        for prime in Set(factored.flatMap { $0.keys }) {
+            let powers = factored.map { $0[prime] ?? 0 }
+            let power = isLCM ? powers.max() ?? 0 : powers.min() ?? 0
+            if power > 0 { chosen[prime] = power }
+        }
+        var result = 1
+        for (prime, power) in chosen {
+            for _ in 0..<power {
+                guard let next = Rational.checkedMultiply(result, prime) else { return nil }
+                result = next
+            }
+        }
+        let written = chosen.isEmpty ? "1" : chosen.sorted { $0.key < $1.key }
+            .map { $0.value == 1 ? "\($0.key)" : "\($0.key)" + (superscriptText(String($0.value)) ?? "^\($0.value)") }
+            .joined(separator: " × ")
+        steps.add(isLCM ? "Take every prime that appears, with its biggest power" : "Take the primes they all share, with the smallest power",
+                  MathRow.text(written + " = \(result)"))
+        let label = isLCM ? "LCM" : "GCF"
+        let answer = "\(label) = \(result)"
+        return MathSolution(problem: MathRow.text("\(label) of " + numbers.map(String.init).joined(separator: ", ")), steps: steps.steps,
+                            answer: MathRow.text(answer), answerText: answer, value: Double(result), number: .integer(result))
+    }
+
+    /// "5 miles to km", "convert 3.5 hours to minutes".
+    private static func unitRequest(_ s: String) -> MathSolution? {
+        guard let g = groups(#"^(?:convert\s+)?([−-]?\d+(?:\.\d+)?)\s*(.+?)\s+(?:to|in|into|as)\s+(.+)$"#, s),
+              let amount = Double(g[0].replacingOccurrences(of: "−", with: "-")),
+              let from = UnitConverter.unit(named: g[1]), let to = UnitConverter.unit(named: g[2]),
+              let result = UnitConverter.convert(amount, from: from, to: to) else { return nil }
+        var steps = StepList()
+        let shown = NumberFormat.display(result) + " " + to.symbol
+        if from.kind == .temperature {
+            steps.add("Use the temperature formula", MathRow.text("\(NumberFormat.display(amount)) \(from.symbol) = " + shown))
+        } else {
+            let factor = from.factor / to.factor
+            steps.add("One \(from.symbol) is \(NumberFormat.display(factor)) \(to.symbol)",
+                      MathRow.text("1 \(from.symbol) = \(NumberFormat.display(factor)) \(to.symbol)"))
+            steps.add("Multiply", MathRow.text("\(NumberFormat.display(amount)) × \(NumberFormat.display(factor)) = " + shown))
+        }
+        return MathSolution(problem: MathRow.text("\(NumberFormat.display(amount)) \(from.symbol) to \(to.symbol)"), steps: steps.steps,
+                            answer: MathRow.text(shown), answerText: shown, value: result)
     }
 }

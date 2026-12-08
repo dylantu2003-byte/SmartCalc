@@ -1202,6 +1202,18 @@ for problem in ["x-intercepts of f(x) = x² − x − 6", "name the smallest roo
     }
 }
 
+// MARK: Tier 9: pre-algebra
+for (problem, expected) in [
+    ("15% of 80", "12"), ("what percent of 80 is 12", "15%"), ("12 is what percent of 80", "15%"), ("increase 40 by 25%", "50"),
+    ("30 is 20% of what", "150"), ("simplify the ratio 18:24", "3 : 4"), ("0.00045 in scientific notation", "4.5 × 10⁻⁴"),
+    ("(3 × 10⁴)(2 × 10⁵)", "6 × 10⁹"), ("GCF of 24 and 36", "GCF = 12"), ("LCM of 4, 6 and 10", "LCM = 60"),
+    ("prime factorization of 360", "2³ × 3² × 5"), ("2 1/2 + 1 3/4", "17/4"), ("convert 3.5 hours to minutes", "210 min"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("pre-algebra \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("pre-algebra \(problem) has steps", got?.steps.isEmpty == false)
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
