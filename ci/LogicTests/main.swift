@@ -1250,6 +1250,35 @@ check("graph y = x² − 4 marks 4 points", graphed?.plot?.marks.count == 4 && g
 check("is x² one-to-one: no", (try? MathSolver.solve("is f(x) = x² one-to-one"))?.answerText.hasPrefix("No") == true)
 check("is x³ + 1 one-to-one: yes", (try? MathSolver.solve("is f(x) = x³ + 1 one-to-one"))?.answerText.hasPrefix("Yes") == true)
 
+// MARK: Tier 9: trigonometry
+for (problem, expected) in [
+    ("sin(150°)", "1/2"),
+    ("cos(5π/6)", "−√3/2"),
+    ("csc(7π/4)", "−√2"),
+    ("sec(π/3)", "2"),
+    ("arctan(−1)", "−π/4"),
+    ("cos(arcsin(3/5))", "4/5"),
+    ("simplify tan(x)cos(x)", "sin(x)"),
+    ("simplify sec²(x) − tan²(x)", "1"),
+    ("solve 2sin(x) = 1 on [0, 2π)", "x = π/6 or x = 5π/6"),
+    ("solve tan(x) = √3 on [0°, 360°)", "x = 60° or x = 240°"),
+    ("general solution of sin(x) = 1/2", "x = π/6 + 2πk or x = 5π/6 + 2πk"),
+    ("in triangle ABC, a = 5, b = 7 and C = 60°. find c", "c = √39"),
+    ("in triangle ABC, A = 30°, B = 45° and a = 10. find b", "b = 10√2"),
+    ("convert (1, √3) to polar coordinates", "(2, π/3)"),
+    ("convert polar (4, 5π/6) to rectangular", "(−2√3, 2)"),
+    ("(√3 + i)⁶", "−64"),
+    ("use De Moivre's theorem to find (1 + i)⁸", "16"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("trig \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("trig \(problem) has steps", got?.steps.isEmpty == false)
+}
+check("prove sin(x)tan(x) + cos(x) = sec(x)", (try? MathSolver.solve("prove sin(x)tan(x) + cos(x) = sec(x)"))?.answerText.hasPrefix("Proved") == true)
+check("prove sin(x) = cos(x) fails", (try? MathSolver.solve("prove sin(x) = cos(x)"))?.answerText.hasPrefix("Not an identity") == true)
+check("largest angle of 7, 8, 9", (try? MathSolver.solve("a triangle has sides 7, 8 and 9. find the largest angle"))?.answerText == "C ≈ 73.40°")
+check("sin(30) still in degrees", (try? MathSolver.solve("sin(30)"))?.answerText == "1/2")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

@@ -7084,6 +7084,7 @@ extension MathSolver {
         if let found = try preAlgebraRequest(text) { return found }
         if let found = try moreAlgebraRequest(text) { return found }
         if let found = try graphingRequest(text) { return found }
+        if let found = try trigRequest(text) { return found }
         if let found = try matrixRequest(text) { return found }
         if let found = try complexRequest(text) { return found }
         if let found = try divisionRequest(text) { return found }
@@ -7881,8 +7882,19 @@ extension MathSolver {
             var result = Gaussian.real(.one)
             for _ in 0..<abs(k) { result = result.times(x) }
             if k < 0 { result = try Gaussian.real(.one).divided(by: result) }
-            steps.add("Multiply \(x.expression.row.plainText) by itself \(abs(k)) times\(k < 0 ? ", then take 1 over it" : ""), using i² = −1",
-                      MathExpr.equationRow(.power(.group(x.expression), .number(.integer(k))), result.expression))
+            let size = max(abs(result.re.double), abs(result.im.double))
+            result = Gaussian(re: tidyPart(result.re, size: size), im: tidyPart(result.im, size: size))
+            let angle = atan2(x.im.double, x.re.double) * 180 / .pi
+            if abs(angle - angle.rounded()) < 1e-7 {
+                var r = rootForm(tidyPart(x.normSquared, size: 1)).row.plainText
+                if r.contains("√") { r = "(\(r))" }
+                let turned = angleText(angle * Double(k))
+                steps.add("De Moivre: \(a.row.plainText) has size r = \(r) and angle θ = \(angleText(angle)), so raise r to the power \(k) and multiply θ by \(k)",
+                          MathRow.text("\(r)\(superscriptText(String(k)) ?? "^\(k)")(cos \(turned) + i sin \(turned)) = ") + result.expression.row)
+            } else {
+                steps.add("Multiply \(x.expression.row.plainText) by itself \(abs(k)) times\(k < 0 ? ", then take 1 over it" : ""), using i² = −1",
+                          MathExpr.equationRow(.power(.group(x.expression), .number(.integer(k))), result.expression))
+            }
             return result
         case .root(let a):
             let x = try gaussian(a, &steps)
@@ -10998,6 +11010,8 @@ extension MathSolver {
     static func quizWording(_ text: String) -> String {
         // "x–intercepts" written with a long dash.
         var s = replacingMatches(of: #"\b([xy])\s*[‐‑–—]\s*(?=intercept)"#, in: text.trimmingCharacters(in: .whitespacesAndNewlines), with: "$1-")
+        // "use De Moivre's theorem to find (1 + i)⁸": powers of complex numbers already work that way.
+        s = replacingMatches(of: #"^use\s+de\s*moivre['’]?s?\s+(?:theorem|formula)\s+to\s+(?:find|compute|evaluate|calculate|simplify|work\s+out)\s+"#, in: s, with: "")
         if let rewritten = extremeWordProblem(s) { return rewritten }
         let lead = #"^\s*(?:please\s+)?(?:name|state|give|identify|find|determine|write\s+down|what\s+is|what's|whats|what\s+are)\s+(?:the\s+)?"#
         let feature = #"(?:vertex|turning\s+point|axis\s+of\s+symmetry|[xy]\s*-?\s*intercepts?|intercepts|zeros?|zeroes|roots?|solutions?|(?:smallest|largest|greatest|least|biggest|lowest|highest)\s+(?:real\s+)?(?:roots?|zeros?|zeroes|solutions?|x\s*-?\s*intercepts?)|maximum|minimum|max|min|domain|range)\b"#
@@ -12140,5 +12154,651 @@ extension MathSolver {
         let answer = parts.isEmpty ? "Graph of \(f.name)" : parts.joined(separator: "; ")
         return MathSolution(problem: MathRow.text("\(f.name) = ") + f.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
                             plot: Plot(xs: xs, ys: ys, marks: marks))
+    }
+}
+
+// MARK: - Trigonometry: exact values in degrees and radians, sec/csc/cot, inverse trig, identities, equations on an interval, triangles, polar points
+
+extension MathSolver {
+
+    fileprivate static func trigRequest(_ s: String) throws -> MathSolution? {
+        if let found = try trigValue(s) { return found }
+        if let found = try inverseTrig(s) { return found }
+        if let found = try trigIdentity(s) { return found }
+        if let found = try trigEquation(s) { return found }
+        if let found = try triangleRequest(s) { return found }
+        if let found = try polarPoint(s) { return found }
+        return nil
+    }
+
+    /// k·√s
+    private typealias RootTerm = (Rational, Int)
+
+    private static func rootTerm(_ n: Int) -> RootTerm? {
+        if n == 0 { return (Rational(0), 1) }
+        guard let root = simplifiedRoot(n) else { return nil }
+        return (Rational(root.outside), root.inside)
+    }
+
+    /// (a√p)/(b√q) = (a/(bq))·√(pq), simplified; nil when the bottom is 0.
+    private static func rootQuotient(_ top: RootTerm, _ bottom: RootTerm) -> RootTerm? {
+        guard bottom.0.numerator != 0 else { return nil }
+        if top.0.numerator == 0 { return (Rational(0), 1) }
+        guard let root = rootTerm(top.1 * bottom.1),
+              let k = try? Num.exact(top.0).times(.exact(root.0)).divided(by: Num.exact(bottom.0).times(.integer(bottom.1))),
+              let r = k.rational else { return nil }
+        return (r, root.1)
+    }
+
+    private static func rootText(_ t: RootTerm) -> String { surdTermText(t.0, t.1, imaginary: false) }
+
+    private static func rootValue(_ t: RootTerm) -> Double { t.0.doubleValue * Double(t.1).squareRoot() }
+
+    /// 1/2, √2/2 for 0.7071…, or a decimal.
+    private static func surdGuess(_ n: Num) -> String {
+        if n.rational != nil { return n.plainText }
+        let d = n.double
+        if let q = snappedRational(d * d), q.numerator > 0, q.denominator <= 100,
+           let t = rootQuotient((Rational(d < 0 ? -1 : 1), q.numerator), (Rational(1), q.denominator)) {
+            return rootText(t)
+        }
+        return NumberFormat.display(d)
+    }
+
+    /// −64 − 1.4e−14i from √3 written as a decimal → −64.
+    private static func tidyPart(_ n: Num, size: Double) -> Num {
+        guard case .approx(let d) = n else { return n }
+        if abs(d) < 1e-9 * max(1, size) { return .zero }
+        if let r = snappedRational(d), r.denominator <= 12 { return .exact(r) }
+        return n
+    }
+
+    /// The value of an expression with sin, cos and tan in radians.
+    private static func radianValue(_ e: MathExpr, _ v: String, _ x: Double) -> Double? {
+        let parts = e.children.map { radianValue($0, v, x) }
+        if parts.contains(where: { $0 == nil }) { return nil }
+        let a = parts.first.flatMap { $0 } ?? 0
+        let b = parts.count > 1 ? parts[1] ?? 0 : 0
+        switch e {
+        case .number(let n): return n.double
+        case .scaledFraction(let p, let q): return Double(p) / Double(q)
+        case .variable(let name): return name == v ? x : nil
+        case .constant(let c): return c == "π" ? Double.pi : exp(1.0)
+        case .add: return a + b
+        case .subtract: return a - b
+        case .multiply: return a * b
+        case .divide, .fraction: return a / b
+        case .power: return pow(a, b)
+        case .root: return a.squareRoot()
+        case .negate: return -a
+        case .group: return a
+        case .plusMinus: return nil
+        case .function(let name, _):
+            switch name {
+            case "sin": return sin(a)
+            case "cos": return cos(a)
+            case "tan": return tan(a)
+            case "ln": return log(a)
+            case "abs": return abs(a)
+            case "root_3": return cbrt(a)
+            default: return nil
+            }
+        }
+    }
+
+    /// "150°" → 150, "5π/6" → 150, "2π" → 360; nil for anything else.
+    private static func exactDegrees(_ text: String) -> Rational? {
+        if has(#"°|\bdeg"#, text) {
+            return plainNumber(replacingMatches(of: #"\s*(?:°|degrees?|deg)\s*"#, in: text, with: ""))?.rational
+        }
+        guard text.contains("π"), let e = try? MathParser.parse(text), e.variables.isEmpty,
+              let ratio = try? evaluate(replacing(e, part: .constant("π"), with: .number(.one))), let r = ratio.rational,
+              let value = radianValue(e, "", 0), abs(value - r.doubleValue * .pi) < 1e-9 * max(1, abs(value)) else { return nil }
+        return Num.exact(r).times(.integer(180)).rational
+    }
+
+    /// An angle in degrees: "360°", "2π", or a plain number taken as radians.
+    private static func degreesValue(_ text: String) -> Double? {
+        if let d = exactDegrees(text) { return d.doubleValue }
+        guard !has(#"°|\bdeg"#, text), let e = try? MathParser.parse(text), e.variables.isEmpty, let value = radianValue(e, "", 0) else { return nil }
+        return value * 180 / .pi
+    }
+
+    private static func degreeText(_ d: Int) -> String { Num.integer(d).plainText + "°" }
+
+    /// "sin(150°)", "cos(5π/6)", "sec(π/3)", "csc(7π/4)": exact values from the unit circle.
+    private static func trigValue(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(sin|cos|tan|sec|csc|cot)\s*\(\s*([^()]+?)\s*\)\s*[?.]?$"#, s) else { return nil }
+        let name = g[0], written = g[1]
+        let radians = written.contains("π")
+        guard radians || has(#"°|\bdeg"#, written) || ["sec", "csc", "cot"].contains(name),
+              !has(#"[a-z]"#, replacingMatches(of: #"deg(?:rees?)?"#, in: written, with: "")),
+              let degrees = exactDegrees(written) ?? plainNumber(written)?.rational else { return nil }
+        let problem = MathRow.text("\(name)(\(written))")
+        var steps = StepList()
+        guard let d = Num.exact(degrees).integer, let unit = exactCosSin(d) else {
+            let r = degrees.doubleValue * .pi / 180
+            let base = name == "sin" || name == "csc" ? sin(r) : (name == "cos" || name == "sec" ? cos(r) : sin(r) / cos(r))
+            let value = ["sec", "csc", "cot"].contains(name) ? 1 / base : base
+            guard value.isFinite, abs(value) < 1e12 else { throw CalcError.domain("\(name) isn't defined at \(Num.exact(degrees).plainText)°") }
+            let shown = NumberFormat.display(value)
+            steps.add("\(Num.exact(degrees).plainText)° isn't a multiple of 30° or 45°, so work it out as a decimal", MathRow.text("\(name)(\(written)) ≈ \(shown)"))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(shown), answerText: shown, value: value)
+        }
+        if radians { steps.add("Change to degrees: multiply by 180°/π", MathRow.text("\(written) = \(degreeText(d))")) }
+        let m = ((d % 360) + 360) % 360
+        if m % 90 == 0 {
+            steps.add("\(degreeText(d)) is on an axis", MathRow.text("the point (\(rootText(unit.cos)), \(rootText(unit.sin)))"))
+        } else {
+            let quadrant = m / 90 + 1
+            let reference = [m, 180 - m, m - 180, 360 - m][quadrant - 1]
+            steps.add("\(degreeText(d)) is in quadrant \(["I", "II", "III", "IV"][quadrant - 1]), \(reference)° from the x-axis",
+                      MathRow.text("reference angle \(reference)°"))
+            steps.add("On the unit circle that point is (cos, sin), with the signs of quadrant \(["I", "II", "III", "IV"][quadrant - 1])",
+                      MathRow.text("(\(rootText(unit.cos)), \(rootText(unit.sin)))"))
+        }
+        let one: RootTerm = (Rational(1), 1)
+        let value: RootTerm?
+        let rule: String
+        switch name {
+        case "sin":
+            value = unit.sin
+            rule = "sin is the y-coordinate"
+        case "cos":
+            value = unit.cos
+            rule = "cos is the x-coordinate"
+        case "tan":
+            value = rootQuotient(unit.sin, unit.cos)
+            rule = "tan = sin/cos"
+        case "cot":
+            value = rootQuotient(unit.cos, unit.sin)
+            rule = "cot = cos/sin"
+        case "sec":
+            value = rootQuotient(one, unit.cos)
+            rule = "sec = 1/cos"
+        default:
+            value = rootQuotient(one, unit.sin)
+            rule = "csc = 1/sin"
+        }
+        guard let v = value else {
+            throw CalcError.domain("\(name)(\(written)) isn't defined: \(name == "tan" || name == "sec" ? "cos" : "sin") is 0 there")
+        }
+        let answer = rootText(v)
+        steps.add(rule + (name.count == 3 && !["sin", "cos"].contains(name) ? ", with any root moved out of the bottom" : ""),
+                  MathRow.text("\(name)(\(written)) = \(answer)"))
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                            notes: v.1 == 1 ? [] : ["≈ " + NumberFormat.display(rootValue(v))], value: rootValue(v),
+                            number: v.1 == 1 ? .exact(v.0) : nil)
+    }
+
+    /// "arcsin(√3/2)", "arctan(−1)", "cos(arcsin(3/5))".
+    private static func inverseTrig(_ s: String) throws -> MathSolution? {
+        let arc = #"(?:arc(sin|cos|tan)|(sin|cos|tan)\s*⁻¹|a(sin|cos|tan))"#
+        if let g = groups(#"^(sin|cos|tan|sec|csc|cot)\s*\(\s*"# + arc + #"\s*\(\s*([^()]+?)\s*\)\s*\)\s*[?.]?$"#, s) {
+            return try trigOfInverse(g[0], g[1] + g[2] + g[3], g[4])
+        }
+        guard let g = groups("^" + arc + #"\s*\(\s*([^()]+?)\s*\)\s*[?.]?$"#, s) else { return nil }
+        let name = g[0] + g[1] + g[2]
+        let written = g[3]
+        guard let x = plainNumber(written) else { return nil }
+        let d = x.double
+        if name != "tan" && abs(d) > 1 { throw CalcError.domain("arc\(name) only takes numbers from −1 to 1") }
+        let angle = (name == "sin" ? asin(d) : (name == "cos" ? acos(d) : atan(d))) * 180 / .pi
+        let range = name == "cos" ? "from 0 to π" : "from −π/2 to π/2"
+        let problem = MathRow.text("arc\(name)(\(written))")
+        var steps = StepList()
+        let rounded = angle.rounded()
+        if abs(angle - rounded) < 1e-7, let whole = Int(exactly: rounded), let q = Rational(whole, 180), q.denominator <= 12 {
+            let answer = radianText(whole)
+            steps.add("arc\(name) gives the angle \(range) whose \(name) is \(written)", MathRow.text("\(name)(\(answer)) = \(written)"))
+            steps.add("So the angle is \(answer), which is \(angleText(angle))", MathRow.text("arc\(name)(\(written)) = \(answer)"))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                                notes: ["= " + angleText(angle)], value: angle * .pi / 180)
+        }
+        let value = angle * .pi / 180
+        let shown = NumberFormat.display(value)
+        steps.add("arc\(name) gives the angle \(range) whose \(name) is \(written). It isn't a standard angle, so work it out in radians",
+                  MathRow.text("arc\(name)(\(written)) ≈ \(shown)"))
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(shown), answerText: shown,
+                            notes: ["≈ " + angleText(angle)], value: value)
+    }
+
+    /// cos(arcsin(3/5)) from a right triangle with opposite 3 and hypotenuse 5.
+    private static func trigOfInverse(_ outer: String, _ inner: String, _ written: String) throws -> MathSolution? {
+        guard let x = plainNumber(written), let r = x.rational, abs(r.numerator) < 30000, r.denominator < 30000 else { return nil }
+        let p = r.numerator, q = r.denominator
+        if inner != "tan" && abs(p) > q { throw CalcError.domain("arc\(inner) only takes numbers from −1 to 1") }
+        func squared(_ k: Int) -> String { k < 0 ? "(\(Num.integer(k).plainText))²" : "\(k)²" }
+        let opposite: RootTerm, adjacent: RootTerm, hypotenuse: RootTerm
+        let given: (String, String)
+        let missing: String
+        let third: String
+        switch inner {
+        case "sin":
+            guard let a = rootTerm(q * q - p * p) else { return nil }
+            opposite = (Rational(p), 1)
+            adjacent = a
+            hypotenuse = (Rational(q), 1)
+            given = ("opposite", "hypotenuse")
+            missing = "adjacent"
+            third = "√(\(squared(q)) − \(squared(p)))"
+        case "cos":
+            guard let o = rootTerm(q * q - p * p) else { return nil }
+            opposite = o
+            adjacent = (Rational(p), 1)
+            hypotenuse = (Rational(q), 1)
+            given = ("adjacent", "hypotenuse")
+            missing = "opposite"
+            third = "√(\(squared(q)) − \(squared(p)))"
+        default:
+            guard let h = rootTerm(q * q + p * p) else { return nil }
+            opposite = (Rational(p), 1)
+            adjacent = (Rational(q), 1)
+            hypotenuse = h
+            given = ("opposite", "adjacent")
+            missing = "hypotenuse"
+            third = "√(\(squared(p)) + \(squared(q)))"
+        }
+        let sides: [String: RootTerm] = ["opposite": opposite, "adjacent": adjacent, "hypotenuse": hypotenuse]
+        let ratios: [String: (String, String)] = ["sin": ("opposite", "hypotenuse"), "cos": ("adjacent", "hypotenuse"), "tan": ("opposite", "adjacent"),
+                                                  "csc": ("hypotenuse", "opposite"), "sec": ("hypotenuse", "adjacent"), "cot": ("adjacent", "opposite")]
+        guard let ratio = ratios[outer], let top = sides[ratio.0], let bottom = sides[ratio.1] else { return nil }
+        guard let value = rootQuotient(top, bottom) else { throw CalcError.domain("\(outer) isn't defined there: the \(ratio.1) side is 0") }
+        var steps = StepList()
+        steps.add("Let θ = arc\(inner)(\(written)), so \(inner) θ = \(written) = \(given.0)/\(given.1) in a right triangle",
+                  MathRow.text("\(given.0) = \(rootText(sides[given.0]!)), \(given.1) = \(rootText(sides[given.1]!))"))
+        steps.add("Pythagoras gives the third side", MathRow.text("\(missing) = \(third) = \(rootText(sides[missing]!))"))
+        let answer = rootText(value)
+        steps.add("\(outer) θ = \(ratio.0)/\(ratio.1)", MathRow.text("\(outer)(arc\(inner)(\(written))) = \(answer)"))
+        return MathSolution(problem: MathRow.text("\(outer)(arc\(inner)(\(written)))"), steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                            value: rootValue(value), number: value.1 == 1 ? .exact(value.0) : nil)
+    }
+
+    /// sin²(x) → (sin(x))², sec(x) → (1/cos(x)), and tan(x) → (sin(x)/cos(x)) too unless keepTan.
+    private static func sinCosText(_ text: String, keepTan: Bool) -> String {
+        var t = replacingMatches(of: #"\b(sin|cos|tan|sec|csc|cot)\s*\^\s*(\d)\s*\(([^()]*)\)"#, in: text, with: "($1($3))^$2")
+        t = replacingMatches(of: #"\b(sin|cos|tan|sec|csc|cot)\s*([²³])\s*\(([^()]*)\)"#, in: t, with: "($1($3))$2")
+        t = replacingMatches(of: #"\bsec\s*\(([^()]*)\)"#, in: t, with: "(1/cos($1))")
+        t = replacingMatches(of: #"\bcsc\s*\(([^()]*)\)"#, in: t, with: "(1/sin($1))")
+        t = replacingMatches(of: #"\bcot\s*\(([^()]*)\)"#, in: t, with: "(cos($1)/sin($1))")
+        if !keepTan { t = replacingMatches(of: #"\btan\s*\(([^()]*)\)"#, in: t, with: "(sin($1)/cos($1))") }
+        return t
+    }
+
+    /// Simple answers an identity can simplify to.
+    private static let trigForms: [(String, (Double) -> Double)] = [
+        ("0", { _ in 0 }), ("1", { _ in 1 }), ("−1", { _ in -1 }), ("2", { _ in 2 }),
+        ("sin(x)", { sin($0) }), ("cos(x)", { cos($0) }), ("tan(x)", { tan($0) }), ("cot(x)", { 1 / tan($0) }),
+        ("sec(x)", { 1 / cos($0) }), ("csc(x)", { 1 / sin($0) }),
+        ("−sin(x)", { -sin($0) }), ("−cos(x)", { -cos($0) }), ("−tan(x)", { -tan($0) }), ("−cot(x)", { -1 / tan($0) }),
+        ("sin²(x)", { sin($0) * sin($0) }), ("cos²(x)", { cos($0) * cos($0) }), ("tan²(x)", { tan($0) * tan($0) }),
+        ("sec²(x)", { 1 / (cos($0) * cos($0)) }), ("csc²(x)", { 1 / (sin($0) * sin($0)) }), ("cot²(x)", { 1 / (tan($0) * tan($0)) }),
+        ("sin(2x)", { sin(2 * $0) }), ("cos(2x)", { cos(2 * $0) }), ("2sin(x)", { 2 * sin($0) }), ("2cos(x)", { 2 * cos($0) }),
+        ("1 + sin(x)", { 1 + sin($0) }), ("1 − sin(x)", { 1 - sin($0) }), ("1 + cos(x)", { 1 + cos($0) }), ("1 − cos(x)", { 1 - cos($0) }),
+        ("sin(x)cos(x)", { sin($0) * cos($0) }), ("sec(x)csc(x)", { 1 / (sin($0) * cos($0)) }),
+        ("2sec(x)", { 2 / cos($0) }), ("2csc(x)", { 2 / sin($0) }), ("2sec²(x)", { 2 / (cos($0) * cos($0)) }), ("2csc²(x)", { 2 / (sin($0) * sin($0)) }),
+    ]
+
+    private static let samplePoints = [0.37, 0.81, 1.23, 2.05, 2.71, 3.9, 4.6, 5.3]
+
+    private static func sameFunction(_ e: MathExpr, _ v: String, _ f: (Double) -> Double) -> Bool {
+        var checked = 0
+        for t in samplePoints {
+            guard let a = radianValue(e, v, t), a.isFinite, abs(a) < 1e8 else { continue }
+            let b = f(t)
+            guard b.isFinite else { continue }
+            if abs(a - b) > 1e-9 * max(1, abs(a)) { return false }
+            checked += 1
+        }
+        return checked >= 4
+    }
+
+    private static func simplestForm(_ e: MathExpr, _ v: String) -> String? {
+        trigForms.first { sameFunction(e, v, $0.1) }.map { $0.0.replacingOccurrences(of: "x", with: v) }
+    }
+
+    private static func pythagoreanHint(_ text: String, _ v: String) -> String? {
+        let t = text.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "-", with: "−")
+        let hint: String?
+        if t.contains("1−cos²") {
+            hint = "1 − cos²(x) = sin²(x)"
+        } else if t.contains("1−sin²") {
+            hint = "1 − sin²(x) = cos²(x)"
+        } else if t.contains("sec²") && t.contains("tan²") {
+            hint = "1 + tan²(x) = sec²(x)"
+        } else if t.contains("csc²") && t.contains("cot²") {
+            hint = "1 + cot²(x) = csc²(x)"
+        } else if t.contains("²") {
+            hint = "sin²(x) + cos²(x) = 1"
+        } else {
+            hint = nil
+        }
+        return hint?.replacingOccurrences(of: "(x)", with: "(\(v))")
+    }
+
+    /// "simplify (1 − cos²(x))/sin(x)", "prove sin(x)tan(x) + cos(x) = sec(x)".
+    private static func trigIdentity(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(simplify|prove|verify|show(?:\s+that)?)\s+(?:that\s+)?(.+?)\s*[?.]?$"#, s),
+              has(#"\b(?:sin|cos|tan|sec|csc|cot)\b"#, g[1]) else { return nil }
+        let body = g[1]
+        let sides = body.components(separatedBy: "=").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard sides.count <= 2 else { return nil }
+        var parsed: [MathExpr] = []
+        for side in sides {
+            guard let e = try? MathParser.parse(sinCosText(side, keepTan: false)) else { return nil }
+            parsed.append(e)
+        }
+        let names = parsed.reduce(Set<String>()) { $0.union($1.variables) }
+        guard names.count == 1, let v = names.first else { return nil }
+        let hint = pythagoreanHint(body, v)
+        let rewritten = has(#"\b(?:tan|sec|csc|cot)\b"#, sides[0])
+        var steps = StepList()
+        if sides.count == 1 {
+            guard g[0] == "simplify", let form = simplestForm(parsed[0], v) else { return nil }
+            if rewritten { steps.add("Write everything with sin and cos", parsed[0].row) }
+            if let hint = hint { steps.add("Use the identity " + hint, MathRow.text(hint)) }
+            steps.add("Cancel and simplify", MathRow.text(form))
+            return MathSolution(problem: MathRow.text(sides[0]), steps: steps.steps, answer: MathRow.text(form), answerText: form)
+        }
+        guard g[0] != "simplify" else { return nil }
+        let problem = MathRow.text("\(sides[0]) = \(sides[1])")
+        var tried = 0
+        for t in samplePoints {
+            guard let a = radianValue(parsed[0], v, t), let b = radianValue(parsed[1], v, t),
+                  a.isFinite, b.isFinite, abs(a) < 1e8, abs(b) < 1e8 else { continue }
+            if abs(a - b) > 1e-9 * max(1, abs(a)) {
+                let answer = "Not an identity: at \(v) = \(NumberFormat.display(t)) the left side is \(NumberFormat.display(a)) and the right side is \(NumberFormat.display(b))"
+                steps.add("Try a value of \(v) in both sides", MathRow.text(answer))
+                return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+            }
+            tried += 1
+        }
+        guard tried >= 4 else { return nil }
+        steps.add("Start with the left side and write it with sin and cos", parsed[0].row)
+        if let form = simplestForm(parsed[0], v) {
+            steps.add("Combine into one fraction and use " + (hint ?? "sin²(\(v)) + cos²(\(v)) = 1"), MathRow.text("\(sides[0]) = \(form)"))
+            if form.replacingOccurrences(of: " ", with: "") != sides[1].replacingOccurrences(of: " ", with: "") {
+                steps.add("That matches the right side", MathRow.text("\(form) = \(sides[1])"))
+            }
+        } else {
+            steps.add("Simplify both sides: they agree for every \(v) where they're defined", MathRow.text("\(sides[0]) = \(sides[1])"))
+        }
+        let answer = "Proved: \(sides[0]) = \(sides[1]) is an identity"
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// "solve 2sin(x) = 1 on [0, 2π)", "solve tan(x) = √3 on [0°, 360°)", "general solution of sin(x) = 1/2".
+    private static func trigEquation(_ s: String) throws -> MathSolution? {
+        var equation = ""
+        var low = 0.0, high = 360.0
+        var closedLow = true, closedHigh = false
+        var inDegrees = false
+        var general = false
+        var intervalText = "[0, 2π)"
+        if let g = groups(#"^(?:solve\s+)?(.+?=.+?)\s*,?\s+(?:on|in|over|for)\s+(?:the\s+)?(?:interval\s+)?([\[(])\s*([^,]+?)\s*,\s*([^,]+?)\s*([\])])\s*[?.]?$"#, s) {
+            equation = g[0]
+            guard var a = degreesValue(g[2]), var b = degreesValue(g[3]) else { return nil }
+            inDegrees = (g[2] + g[3]).contains("°")
+            if !inDegrees, !(g[2] + g[3]).contains("π"), let pa = plainNumber(g[2])?.double, let pb = plainNumber(g[3])?.double, pb >= 90 {
+                a = pa
+                b = pb
+                inDegrees = true
+            }
+            guard b > a, b - a <= 1440 else { return nil }
+            low = a
+            high = b
+            closedLow = g[1] == "["
+            closedHigh = g[4] == "]"
+            intervalText = "\(g[1])\(g[2]), \(g[3])\(g[4])"
+        } else if let g = groups(#"^(?:find\s+)?(?:the\s+)?general\s+solutions?\s+(?:of|to|for)\s+(?:the\s+equation\s+)?(.+?=.+?)\s*[?.]?$"#, s) {
+            equation = g[0]
+            general = true
+        } else {
+            return nil
+        }
+        guard has(#"\b(?:sin|cos|tan|sec|csc|cot)\b"#, equation), !equation.contains("°") else { return nil }
+        let halves = sinCosText(equation, keepTan: true).components(separatedBy: "=")
+        guard halves.count == 2, let l = try? MathParser.parse(halves[0]), let r = try? MathParser.parse(halves[1]) else { return nil }
+        let e = MathExpr.subtract(l, .group(r))
+        guard e.variables.count == 1, let v = e.variables.first else { return nil }
+        var kinds = Set<String>()
+        func collect(_ x: MathExpr) {
+            if case .function(let name, let inside) = x { kinds.insert(inside == .variable(v) ? name : "other") }
+            x.children.forEach(collect)
+        }
+        collect(e)
+        let period = kinds == ["tan"] ? 180.0 : 360.0
+        if general { high = period }
+        func f(_ degrees: Double) -> Double? {
+            guard let y = radianValue(e, v, degrees * .pi / 180), y.isFinite else { return nil }
+            return y
+        }
+        var roots: [Double] = []
+        var previous: (Double, Double)? = nil
+        var d = low
+        while d <= high + 1e-9 {
+            if let y = f(d) {
+                if abs(y) < 1e-9 {
+                    roots.append(d)
+                } else if let p = previous, abs(p.1) >= 1e-9, (p.1 < 0) != (y < 0) {
+                    var a = p.0, b = d, fa = p.1
+                    for _ in 0..<60 {
+                        let m = (a + b) / 2
+                        guard let fm = f(m) else { break }
+                        if (fm < 0) == (fa < 0) {
+                            a = m
+                            fa = fm
+                        } else {
+                            b = m
+                        }
+                    }
+                    // A sign change across a gap like tan at 90° isn't a solution.
+                    if let fm = f((a + b) / 2), abs(fm) < 1e-7 { roots.append((a + b) / 2) }
+                }
+                previous = (d, y)
+            } else {
+                previous = nil
+            }
+            d += 0.25
+        }
+        roots = roots.filter { (closedLow || abs($0 - low) > 1e-6) && ((closedHigh && !general) || abs($0 - high) > 1e-6) }.sorted()
+        var unique: [Double] = []
+        for x in roots where unique.last.map({ abs($0 - x) > 1e-6 }) ?? true { unique.append(x) }
+        guard unique.count <= 24 else { return nil }
+        func exactAngle(_ degrees: Double) -> String? {
+            let w = degrees.rounded()
+            guard abs(degrees - w) < 1e-6, let whole = Int(exactly: w) else { return nil }
+            if inDegrees { return degreeText(whole) }
+            guard let q = Rational(whole, 180), q.denominator <= 12 else { return nil }
+            return radianText(whole)
+        }
+        func angleWords(_ degrees: Double) -> String {
+            exactAngle(degrees) ?? (inDegrees ? angleText(degrees) : NumberFormat.display(degrees * .pi / 180))
+        }
+        func named(_ degrees: Double) -> String { (exactAngle(degrees) == nil ? "\(v) ≈ " : "\(v) = ") + angleWords(degrees) }
+        let span = general ? "in one turn" : "on \(intervalText)"
+        var steps = StepList()
+        if kinds.count == 1, let k = kinds.first, k != "other" {
+            let u = replacing(e, part: .function(k, .variable(v)), with: .variable("u"))
+            if u.variables == ["u"], let p = try? polynomial(u, variable: "u"), p.degree >= 1 {
+                steps.add("Let u = \(k)(\(v))", MathRow.text(polyText(p, "u") + " = 0"))
+                let us = realRoots(of: p)
+                steps.add(us.isEmpty ? "There's no real u" : "Solve for u",
+                          MathRow.text(us.isEmpty ? "no solution" : us.map { "u = " + surdGuess($0) }.joined(separator: " or ")))
+                for value in us {
+                    let uText = surdGuess(value)
+                    if k != "tan" && abs(value.double) > 1 + 1e-12 {
+                        steps.add("\(k)(\(v)) = \(uText) can't happen: \(k) stays between −1 and 1", MathRow.text("no angle"))
+                        continue
+                    }
+                    let matching = unique.filter { x in
+                        let t = x * .pi / 180
+                        return abs((k == "sin" ? sin(t) : (k == "cos" ? cos(t) : tan(t))) - value.double) < 1e-6
+                    }
+                    steps.add("\(k)(\(v)) = \(uText) \(span)", MathRow.text(matching.isEmpty ? "no angle here" : matching.map(named).joined(separator: " or ")))
+                }
+            }
+        }
+        if steps.steps.isEmpty {
+            steps.add("Find where the two sides are equal \(span)", MathRow.text(unique.isEmpty ? "none" : unique.map(named).joined(separator: " or ")))
+        }
+        let answer: String
+        var notes: [String] = []
+        if unique.isEmpty {
+            answer = general ? "No solution" : "No solution on \(intervalText)"
+        } else if general {
+            let turn = inDegrees ? (period == 180 ? "180°k" : "360°k") : (period == 180 ? "πk" : "2πk")
+            answer = unique.map { x -> String in
+                let a = angleWords(x)
+                return (exactAngle(x) == nil ? "\(v) ≈ " : "\(v) = ") + (a == "0" || a == "0°" ? turn : "\(a) + \(turn)")
+            }.joined(separator: " or ")
+            steps.add("The pattern repeats every \(inDegrees ? (period == 180 ? "180°" : "360°") : (period == 180 ? "π" : "2π")), so add any whole number of turns",
+                      MathRow.text(answer))
+            notes.append("k is any integer")
+        } else {
+            answer = unique.map(named).joined(separator: " or ")
+        }
+        return MathSolution(problem: MathRow.text(equation + (general ? "" : " on " + intervalText)), steps: steps.steps,
+                            answer: MathRow.text(answer), answerText: answer, notes: notes)
+    }
+
+    /// Law of sines and cosines: "in triangle ABC, A = 30°, B = 45° and a = 10. find b", "sides 7, 8 and 9: the largest angle".
+    private static func triangleRequest(_ s: String) throws -> MathSolution? {
+        guard has(#"\btriangle\b"#, s) else { return nil }
+        var sides: [String: Num] = [:]
+        var angles: [String: Int] = [:]
+        for g in allGroups(#"\b([abc])\s*=\s*(\d+(?:\.\d+)?)\s*(°|degrees?)?"#, s) {
+            guard let n = plainNumber(g[1]) else { continue }
+            if g[2].isEmpty {
+                sides[g[0]] = n
+            } else if let w = n.integer {
+                angles[g[0]] = w
+            }
+        }
+        if let g = groups(#"\bsides?\s+(?:of\s+)?(?:lengths?\s+)?(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,?\s*(?:and\s+)?(\d+(?:\.\d+)?)"#, s) {
+            for (letter, text) in zip(["a", "b", "c"], g) { sides[letter] = plainNumber(text) }
+        }
+        let letters = ["a", "b", "c"]
+        let wantsLargest = has(#"\b(?:largest|biggest|greatest)\s+angle"#, s)
+        let wantsSmallest = has(#"\b(?:smallest|least)\s+angle"#, s)
+        let target = groups(#"\bfind\s+(?:the\s+)?(?:length\s+of\s+|measure\s+of\s+)?(?:side\s+|angle\s+)?([abc])\b"#, s)?[0]
+        let wantsAngle = wantsLargest || wantsSmallest || has(#"\bfind\s+(?:the\s+)?(?:measure\s+of\s+)?angle\b"#, s)
+        var steps = StepList()
+        if wantsAngle {
+            guard sides.count == 3 else { return nil }
+            let t: String
+            if wantsLargest {
+                t = letters.max { sides[$0]!.double < sides[$1]!.double }!
+            } else if wantsSmallest {
+                t = letters.min { sides[$0]!.double < sides[$1]!.double }!
+            } else if let given = target {
+                t = given
+            } else {
+                return nil
+            }
+            let others = letters.filter { $0 != t }
+            let p = sides[others[0]]!, q = sides[others[1]]!, o = sides[t]!
+            let cosine = try p.times(p).plus(q.times(q)).minus(o.times(o)).divided(by: Num.integer(2).times(p).times(q))
+            guard abs(cosine.double) < 1 else { throw CalcError.domain("Those sides can't make a triangle") }
+            let angle = acos(cosine.double) * 180 / .pi
+            let big = t.uppercased()
+            if wantsLargest || wantsSmallest {
+                steps.add("The \(wantsLargest ? "largest" : "smallest") angle is opposite the \(wantsLargest ? "longest" : "shortest") side, \(o.plainText)",
+                          MathRow.text("find angle \(big)"))
+            }
+            steps.add("Law of cosines: cos \(big) = (\(others[0])² + \(others[1])² − \(t)²)/(2\(others[0])\(others[1]))",
+                      MathRow.text("cos \(big) = (\(p.plainText)² + \(q.plainText)² − \(o.plainText)²)/(2 · \(p.plainText) · \(q.plainText)) = \(cosine.plainText)"))
+            let whole = abs(angle - angle.rounded()) < 1e-7
+            let answer = "\(big) \(whole ? "=" : "≈") \(angleText(angle))"
+            steps.add("Undo cos", MathRow.text("\(big) = arccos(\(cosine.plainText)) \(whole ? "=" : "≈") \(angleText(angle))"))
+            return MathSolution(problem: MathRow.text("Triangle with sides " + letters.map { sides[$0]!.plainText }.joined(separator: ", ")),
+                                steps: steps.steps, answer: MathRow.text(answer), answerText: answer, value: angle)
+        }
+        guard let t = target, sides[t] == nil else { return nil }
+        let others = letters.filter { $0 != t }
+        let big = t.uppercased()
+        if let included = angles[t], let p = sides[others[0]], let q = sides[others[1]] {
+            let cosine: Num
+            if let unit = exactCosSin(included), unit.cos.1 == 1 {
+                cosine = .exact(unit.cos.0)
+            } else {
+                cosine = .approx(cos(Double(included) * .pi / 180))
+            }
+            let square = p.times(p).plus(q.times(q)).minus(Num.integer(2).times(p).times(q).times(cosine))
+            guard square.double > 0 else { return nil }
+            steps.add("Law of cosines: \(t)² = \(others[0])² + \(others[1])² − 2\(others[0])\(others[1]) cos \(big)",
+                      MathRow.text("\(t)² = \(p.plainText)² + \(q.plainText)² − 2(\(p.plainText))(\(q.plainText)) cos \(included)°"))
+            steps.add("cos \(included)° = \(cosine.plainText)", MathRow.text("\(t)² = \(square.plainText)"))
+            let answer = "\(t) \(square.rational != nil ? "=" : "≈") \(rootForm(square).row.plainText)"
+            steps.add("Take the square root", MathRow.text(answer))
+            return MathSolution(problem: MathRow.text("Find side \(t)"), steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                                value: square.double.squareRoot())
+        }
+        var known = angles
+        if known.count == 2, let missing = letters.first(where: { known[$0] == nil }) {
+            let given = letters.compactMap { known[$0] }
+            let third = 180 - given.reduce(0, +)
+            guard third > 0 else { throw CalcError.domain("The angles of a triangle add to 180°") }
+            known[missing] = third
+            steps.add("The angles add to 180°", MathRow.text("\(missing.uppercased()) = 180° − " + given.map { "\($0)°" }.joined(separator: " − ") + " = \(third)°"))
+        }
+        guard let opposite = known[t], let pair = letters.first(where: { $0 != t && sides[$0] != nil && known[$0] != nil }),
+              let side = sides[pair], let pairAngle = known[pair] else { return nil }
+        steps.add("Law of sines: \(t)/sin \(big) = \(pair)/sin \(pair.uppercased())", MathRow.text("\(t) = \(side.plainText) · sin \(opposite)°/sin \(pairAngle)°"))
+        let value = side.double * sin(Double(opposite) * .pi / 180) / sin(Double(pairAngle) * .pi / 180)
+        let answer: String
+        if let r = side.rational, let top = exactCosSin(opposite)?.sin, let bottom = exactCosSin(pairAngle)?.sin, let ratio = rootQuotient(top, bottom),
+           let k = Num.exact(r).times(.exact(ratio.0)).rational {
+            answer = "\(t) = \(rootText((k, ratio.1)))"
+            steps.add("sin \(opposite)° = \(rootText(top)) and sin \(pairAngle)° = \(rootText(bottom))", MathRow.text(answer))
+        } else {
+            answer = "\(t) ≈ \(NumberFormat.display(value))"
+            steps.add("Work it out", MathRow.text(answer))
+        }
+        return MathSolution(problem: MathRow.text("Find side \(t)"), steps: steps.steps, answer: MathRow.text(answer), answerText: answer, value: value)
+    }
+
+    /// "convert (1, √3) to polar coordinates", "convert polar (4, 5π/6) to rectangular".
+    private static func polarPoint(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^convert\s+(?:the\s+)?(?:(polar|rectangular)\s+)?(?:point\s+|coordinates\s+)?\(\s*([^,()]+?)\s*,\s*([^()]+?)\s*\)\s+(?:from\s+\w+\s+)?to\s+(polar|rectangular|cartesian)\b"#, s) else { return nil }
+        var steps = StepList()
+        let problem = MathRow.text("(\(g[1]), \(g[2]))")
+        if g[3] == "polar" {
+            guard let ex = try? MathParser.parse(g[1]), let ey = try? MathParser.parse(g[2]), let x = surd(ex), let y = surd(ey),
+                  x.a.isZero || x.b.isZero, y.a.isZero || y.b.isZero else { return nil }
+            let x2 = x.a.times(x.a).plus(x.b.times(x.b).times(.integer(x.n)))
+            let y2 = y.a.times(y.a).plus(y.b.times(y.b).times(.integer(y.n)))
+            let r = rootForm(x2.plus(y2)).row.plainText
+            let xd = x.a.double + x.b.double * Double(x.n).squareRoot()
+            let yd = y.a.double + y.b.double * Double(y.n).squareRoot()
+            guard xd != 0 || yd != 0 else { return nil }
+            var angle = atan2(yd, xd) * 180 / .pi
+            if angle < 0 { angle += 360 }
+            let w = angle.rounded()
+            let theta: String
+            if abs(angle - w) < 1e-7, let whole = Int(exactly: w), let q = Rational(whole, 180), q.denominator <= 12 {
+                theta = radianText(whole)
+            } else {
+                theta = NumberFormat.display(angle * .pi / 180)
+            }
+            steps.add("r = √(x² + y²)", MathRow.text("r = √(\(x2.plainText) + \(y2.plainText)) = \(r)"))
+            steps.add("θ is the angle from the positive x-axis, with tan θ = y/x in the point's quadrant", MathRow.text("θ = \(theta) (\(angleText(angle)))"))
+            let answer = "(\(r), \(theta))"
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer, notes: ["r = \(r), θ = \(theta)"])
+        }
+        guard let r = plainNumber(g[1]), let degrees = degreesValue(g[2]) else { return nil }
+        let answer: String
+        if let rq = r.rational, let exact = exactDegrees(g[2]), let d = Num.exact(exact).integer, let unit = exactCosSin(d),
+           let xk = Num.exact(rq).times(.exact(unit.cos.0)).rational, let yk = Num.exact(rq).times(.exact(unit.sin.0)).rational {
+            let x = rootText((xk, unit.cos.1)), y = rootText((yk, unit.sin.1))
+            steps.add("x = r cos θ", MathRow.text("x = \(g[1]) · (\(rootText(unit.cos))) = \(x)"))
+            steps.add("y = r sin θ", MathRow.text("y = \(g[1]) · (\(rootText(unit.sin))) = \(y)"))
+            answer = "(\(x), \(y))"
+        } else {
+            let t = degrees * .pi / 180
+            answer = "(\(NumberFormat.display(r.double * cos(t))), \(NumberFormat.display(r.double * sin(t))))"
+            steps.add("x = r cos θ and y = r sin θ", MathRow.text(answer))
+        }
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
     }
 }
