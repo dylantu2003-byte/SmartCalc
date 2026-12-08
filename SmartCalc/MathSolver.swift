@@ -7083,6 +7083,7 @@ extension MathSolver {
         let text = topicText(original)
         if let found = try linearAlgebraRequest(text) { return found }
         if let found = try discreteRequest(text, original: original) { return found }
+        if let found = try statisticsRequest(text) { return found }
         if let found = try preAlgebraRequest(text) { return found }
         if let found = try moreAlgebraRequest(text) { return found }
         if let found = try graphingRequest(text) { return found }
@@ -14581,5 +14582,346 @@ extension MathSolver {
             : terms.map { $0.size > 1 ? "(\($0.text))" : $0.text }.joined(separator: " ∨ ")
         steps.add("Group the true rows into as few blocks as possible. A letter that changes inside a block drops out", MathRow.text(answer))
         return plainSolution(s, steps, answer)
+    }
+}
+
+// MARK: - Probability and statistics
+
+extension MathSolver {
+
+    fileprivate static func statisticsRequest(_ s: String) throws -> MathSolution? {
+        let s = s.replacingOccurrences(of: "−", with: "-")
+        if let found = try dataSummary(s) { return found }
+        if let found = try regressionRequest(s) { return found }
+        if let found = try binomialProbability(s) { return found }
+        if let found = try normalProbability(s) { return found }
+        if let found = try zScore(s) { return found }
+        if let found = try drawProbability(s) { return found }
+        return try probabilityRules(s)
+    }
+
+    private static let statNumber = #"(-?\d+(?:\.\d+)?(?:/\d+)?)"#
+
+    /// 0.5 → 1/2, so probabilities come out exact.
+    private static func exactNum(_ n: Num) -> Num {
+        if n.rational == nil, let r = snappedRational(n.double) { return .exact(r) }
+        return n
+    }
+
+    private static func numberList(_ list: String) -> [Num]? {
+        let pieces = list.split(whereSeparator: { $0 == "," || $0 == ";" || $0 == " " }).map(String.init)
+            .filter { !$0.isEmpty && $0 != "and" }
+        guard pieces.count >= 2 else { return nil }
+        var values: [Num] = []
+        for piece in pieces {
+            guard let v = plainNumber(piece) else { return nil }
+            values.append(v)
+        }
+        return values
+    }
+
+    private static func statSolution(_ s: String, _ steps: StepList, _ answer: MathRow, notes: [String] = [], number: Num? = nil,
+                                     value: Double? = nil) -> MathSolution {
+        MathSolution(problem: MathRow.text(s), steps: steps.steps, answer: answer, answerText: answer.plainText,
+                     notes: notes, value: value ?? number?.double, number: number)
+    }
+
+    // MARK: Mean, median, mode, range, variance, standard deviation
+
+    private static func dataSummary(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:the\s+)?(mean|average|median|mode|range|(?:population\s+|sample\s+)?(?:variance|standard\s+deviation))\s+(?:of\s+)?(?:the\s+)?(?:data(?:\s+set)?|numbers|values|scores)?\s*:?\s*(.+)$"#, s),
+              let data = numberList(g[1]) else { return nil }
+        let kind = g[0].lowercased()
+        var steps = StepList()
+        let count = Num.integer(data.count)
+        let sum = data.reduce(Num.zero) { $0.plus($1) }
+        let mean = try sum.divided(by: count)
+        let sorted = data.sorted { $0.double < $1.double }
+        let list = { (v: [Num]) in v.map(\.plainText).joined(separator: ", ") }
+
+        switch kind {
+        case "mean", "average":
+            steps.add("Add the \(data.count) numbers", MathRow.text(data.map(\.plainText).joined(separator: " + ") + " = " + sum.plainText))
+            steps.add("Divide by \(data.count)", MathRow.text("\(sum.plainText)/\(data.count) = \(mean.plainText)"))
+            return statSolution(s, steps, MathExpr.number(mean).row, number: mean)
+        case "median":
+            steps.add("Put them in order", MathRow.text(list(sorted)))
+            let middle = data.count / 2
+            if data.count % 2 == 1 {
+                steps.add("The middle one (number \(middle + 1) of \(data.count))", MathRow.text(sorted[middle].plainText))
+                return statSolution(s, steps, MathExpr.number(sorted[middle]).row, number: sorted[middle])
+            }
+            let median = try sorted[middle - 1].plus(sorted[middle]).divided(by: .integer(2))
+            steps.add("An even count, so average the middle two",
+                      MathRow.text("(\(sorted[middle - 1].plainText) + \(sorted[middle].plainText))/2 = \(median.plainText)"))
+            return statSolution(s, steps, MathExpr.number(median).row, number: median)
+        case "mode":
+            var counts: [Num: Int] = [:]
+            for v in data { counts[v, default: 0] += 1 }
+            let most = counts.values.max() ?? 0
+            steps.add("Count each value", MathRow.text(sorted.reduce(into: [Num]()) { if !$0.contains($1) { $0.append($1) } }
+                .map { "\($0.plainText): \(counts[$0]!)" }.joined(separator: ", ")))
+            guard most > 1 else {
+                steps.add("Every value appears once", MathRow.text("No mode"))
+                return statSolution(s, steps, MathRow.text("No mode"))
+            }
+            let modes = sorted.reduce(into: [Num]()) { if counts[$1] == most && !$0.contains($1) { $0.append($1) } }
+            let text = modes.map(\.plainText).joined(separator: " and ")
+            steps.add("Most often (\(most) times)", MathRow.text(text))
+            return statSolution(s, steps, MathRow.text(text), number: modes.count == 1 ? modes[0] : nil)
+        case "range":
+            let range = sorted[sorted.count - 1].minus(sorted[0])
+            steps.add("Largest minus smallest", MathRow.text("\(sorted[sorted.count - 1].plainText) − \(factorText(sorted[0])) = \(range.plainText)"))
+            return statSolution(s, steps, MathExpr.number(range).row, number: range)
+        default:
+            let sample = kind.hasPrefix("sample")
+            steps.add("Mean = \(sum.plainText)/\(data.count)", MathRow.text("x̄ = \(mean.plainText)"))
+            let squares = data.map { $0.minus(mean).times($0.minus(mean)) }
+            let total = squares.reduce(Num.zero) { $0.plus($1) }
+            steps.add("Square each distance from the mean, then add", MathRow.text(list(squares) + " → \(total.plainText)"))
+            let divisor = sample ? data.count - 1 : data.count
+            let variance = try total.divided(by: .integer(divisor))
+            steps.add(sample ? "A sample: divide by n − 1 = \(divisor)" : "Divide by n = \(divisor)",
+                      MathRow.text("\(sample ? "s²" : "σ²") = \(total.plainText)/\(divisor) = \(variance.plainText)"))
+            if kind.hasSuffix("variance") { return statSolution(s, steps, MathExpr.number(variance).row, number: variance) }
+            let root = rootForm(variance)
+            steps.add("Take the square root", MathRow.text(sample ? "s = " : "σ = ") + root.row)
+            let value = variance.double.squareRoot()
+            return statSolution(s, steps, root.row, notes: ["≈ \(NumberFormat.display(value))"], value: value)
+        }
+    }
+
+    // MARK: Least-squares line
+
+    private static func regressionRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:the\s+)?(?:linear\s+regression(?:\s+line|\s+equation)?|least[\s-]+squares?(?:\s+regression)?(?:\s+line)?|(?:line|equation)\s+of\s+best\s+fit|best[\s-]+fit\s+line|regression\s+line)\s*(?:for|of|through|with)?\s*(?:the\s+(?:data|points)\s*:?\s*)?(.+)$"#, s),
+              let pts = points(in: g[0]), pts.count >= 2 else { return nil }
+        let n = Num.integer(pts.count)
+        func total(_ f: ((x: Num, y: Num)) -> Num) -> Num { pts.reduce(Num.zero) { $0.plus(f($1)) } }
+        let sx = total { $0.x }, sy = total { $0.y }, sxy = total { $0.x.times($0.y) }
+        let sxx = total { $0.x.times($0.x) }, syy = total { $0.y.times($0.y) }
+        let below = n.times(sxx).minus(sx.times(sx))
+        guard !below.isZero else { throw CalcError.syntax("Every x is the same, so the line would be vertical") }
+        let top = n.times(sxy).minus(sx.times(sy))
+        let m = try top.divided(by: below)
+        let b = try sy.minus(m.times(sx)).divided(by: n)
+        var steps = StepList()
+        steps.add("Add up what the formulas need", MathRow.text("n = \(pts.count), Σx = \(sx.plainText), Σy = \(sy.plainText), Σxy = \(sxy.plainText), Σx² = \(sxx.plainText)"))
+        steps.add("Slope m = (nΣxy − ΣxΣy)/(nΣx² − (Σx)²)", MathRow.text("m = \(top.plainText)/\(factorText(below)) = \(m.plainText)"))
+        steps.add("Intercept b = (Σy − mΣx)/n", MathRow.text("b = \(b.plainText)"))
+        let answer = MathExpr.equationRow(.variable("y"), linearExpression([(m, "x"), (b, nil)]))
+        let spread = n.times(syy).minus(sy.times(sy))
+        var notes = ["≈ y = \(NumberFormat.display(m.double))x \(b.isNegative ? "−" : "+") \(NumberFormat.display(abs(b.double)))"]
+        if spread.double > 0 { notes.append("r ≈ \(NumberFormat.display((top.double / (below.double * spread.double).squareRoot() * 10000).rounded() / 10000))") }
+        return statSolution(s, steps, answer, notes: notes)
+    }
+
+    // MARK: Binomial, normal and z-scores
+
+    private static func binomialProbability(_ s: String) throws -> MathSolution? {
+        guard s.contains("binomial"),
+              let nText = groups(#"\bn\s*=\s*(\d+)"#, s)?.first, let n = Int(nText), n <= 1000,
+              let pText = groups(#"\bp\s*=\s*"# + statNumber, s)?.first, let pRaw = plainNumber(pText),
+              let t = groups(#"p\(\s*x\s*(=|≤|<=|<|≥|>=|>)\s*(\d+)\s*\)"#, s), let k = Int(t[1]) else { return nil }
+        let p = exactNum(pRaw), q = Num.one.minus(p)
+        let op = t[0]
+        let ks = (0...n).filter { j in
+            switch op {
+            case "=": return j == k
+            case "≤", "<=": return j <= k
+            case "<": return j < k
+            case "≥", ">=": return j >= k
+            default: return j > k
+            }
+        }
+        var steps = StepList()
+        steps.add("P(X = k) = C(n, k)·pᵏ·(1 − p)ⁿ⁻ᵏ with n = \(n), p = \(p.plainText)", MathRow.text("1 − p = \(q.plainText)"))
+        var total = Num.zero
+        var shown: [String] = []
+        for j in ks {
+            guard let c = choose(n, j) else { throw CalcError.overflow }
+            let term = try Num.integer(c).times(p.raised(to: .integer(j))).times(q.raised(to: .integer(n - j)))
+            total = total.plus(term)
+            let (pt, qt) = (p.isExactNonInteger ? "(\(p.plainText))" : p.plainText, q.isExactNonInteger ? "(\(q.plainText))" : q.plainText)
+            if shown.count < 6 { shown.append("P(X = \(j)) = \(c) × \(pt)^\(j) × \(qt)^\(n - j) = \(term.plainText)") }
+        }
+        steps.add(ks.count == 1 ? "Put in k = \(k)" : "Add the cases k = " + ks.map(String.init).prefix(6).joined(separator: ", ") + (ks.count > 6 ? ", …" : ""),
+                  MathRow.text(shown.joined(separator: ";  ")))
+        let opText = ["<=": "≤", ">=": "≥"][op] ?? op
+        let answer = MathRow.text("P(X \(opText) \(k)) = ") + MathExpr.number(total).row
+        return statSolution(s, steps, answer, notes: ["≈ \(NumberFormat.display(total.double))"], number: total)
+    }
+
+    private static func normalProbability(_ s: String) throws -> MathSolution? {
+        guard s.contains("normal"),
+              let meanText = groups(#"(?:mean|μ|mu)\s*(?:of|is|=|:)?\s*"# + statNumber, s)?.first, let mu = plainNumber(meanText)?.double,
+              let sdText = groups(#"(?:standard\s+deviation|sd|σ|sigma)\s*(?:of|is|=|:)?\s*"# + statNumber, s)?.first,
+              let sigma = plainNumber(sdText)?.double, sigma > 0 else { return nil }
+        var low = -Double.infinity, high = Double.infinity
+        var label = ""
+        if let g = groups(#"p\(\s*"# + statNumber + #"\s*(?:<|≤|<=)\s*x\s*(?:<|≤|<=)\s*"# + statNumber + #"\s*\)"#, s),
+           let a = plainNumber(g[0])?.double, let b = plainNumber(g[1])?.double {
+            (low, high, label) = (a, b, "P(\(g[0]) < X < \(g[1]))")
+        } else if let g = groups(#"p\(\s*x\s*(<|≤|<=|>|≥|>=)\s*"# + statNumber + #"\s*\)"#, s), let a = plainNumber(g[1])?.double {
+            let below = g[0].hasPrefix("<") || g[0] == "≤"
+            if below { high = a } else { low = a }
+            label = "P(X \(below ? "<" : ">") \(g[1]))"
+        } else { return nil }
+        var steps = StepList()
+        func z(_ x: Double) -> Double {
+            let value = (x - mu) / sigma
+            steps.add("z = (x − μ)/σ", MathRow.text("z = (\(NumberFormat.display(x)) − \(NumberFormat.display(mu)))/\(NumberFormat.display(sigma)) = \(NumberFormat.display(value))"))
+            return value
+        }
+        func phi(_ z: Double) -> Double { 0.5 * (1 + erf(z / 2.0.squareRoot())) }
+        let lowPart = low.isFinite ? phi(z(low)) : 0
+        let highPart = high.isFinite ? phi(z(high)) : 1
+        let p = highPart - lowPart
+        let text = String(format: "%.4f", p)
+        steps.add(low.isFinite && high.isFinite ? "Area between the two z values under the bell curve"
+                  : high.isFinite ? "Area to the left of z under the bell curve" : "Area to the right of z: 1 minus the area to the left",
+                  MathRow.text("\(label) ≈ \(text)"))
+        return statSolution(s, steps, MathRow.text("\(label) ≈ \(text)"), value: p)
+    }
+
+    private static func zScore(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"z[\s-]*score\s+(?:of|for)\s+(?:x\s*=\s*)?"# + statNumber, s), let x = plainNumber(g[0]),
+              let mt = groups(#"(?:mean|μ)\s*(?:of|is|=|:)?\s*"# + statNumber, s)?.first, let mu = plainNumber(mt),
+              let st = groups(#"(?:standard\s+deviation|sd|σ)\s*(?:of|is|=|:)?\s*"# + statNumber, s)?.first, let sigma = plainNumber(st),
+              !sigma.isZero else { return nil }
+        let z = try x.minus(mu).divided(by: sigma)
+        var steps = StepList()
+        steps.add("z = (x − μ)/σ", MathRow.text("z = (\(x.plainText) − \(factorText(mu)))/\(sigma.plainText) = \(z.plainText)"))
+        let side = z.isNegative ? "below" : "above"
+        return statSolution(s, steps, MathRow.text("z = ") + MathExpr.number(z).row,
+                            notes: ["\(NumberFormat.display(abs(z.double))) standard deviations \(side) the mean"], number: z)
+    }
+
+    // MARK: Drawing from a bag, and the addition and multiplication rules
+
+    private static func drawProbability(_ s: String) throws -> MathSolution? {
+        let words = ["a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5]
+        guard let g = groups(#"\b(?:drawing|draw|drawn|picking|pick|choosing|choose|selecting|select|getting|get)\s+(a|an|one|two|three|four|five|\d+)\s+([a-z]+)"#, s),
+              let r = Int(g[0]) ?? words[g[0]], r >= 1,
+              let clause = groups(#"\b(?:has|contains|holds|there\s+are)\s+([^.]+)"#, s)?.first,
+              let regex = try? NSRegularExpression(pattern: #"(\d+)\s+([a-z]+)"#) else { return nil }
+        var counts: [(String, Int)] = []
+        for match in regex.matches(in: clause, range: NSRange(clause.startIndex..., in: clause)) {
+            guard let a = Range(match.range(at: 1), in: clause), let b = Range(match.range(at: 2), in: clause), let k = Int(clause[a]) else { continue }
+            counts.append((String(clause[b]), k))
+        }
+        let color = g[1].hasSuffix("s") && !counts.contains(where: { $0.0 == g[1] }) ? String(g[1].dropLast()) : g[1]
+        guard counts.count >= 2, let k = counts.first(where: { $0.0 == color })?.1 else { return nil }
+        let total = counts.reduce(0) { $0 + $1.1 }
+        let replaced = s.contains("with replacement") && !s.contains("without")
+        guard replaced || r <= k else { return nil }
+        var steps = StepList()
+        steps.add("\(total) in all, \(k) \(color)", MathRow.text(counts.map { "\($0.1) \($0.0)" }.joined(separator: " + ") + " = \(total)"))
+        var p = Num.one
+        var factors: [String] = []
+        for i in 0..<r {
+            let top = replaced ? k : k - i, bottom = replaced ? total : total - i
+            p = p.times(.exact(Rational(top, bottom) ?? Rational(0)))
+            factors.append("\(top)/\(bottom)")
+        }
+        steps.add(r == 1 ? "\(k) of the \(total) are \(color)"
+                  : replaced ? "Each draw goes back in, so every draw is \(k)/\(total); multiply"
+                  : "Each draw leaves one fewer \(color) and one fewer in all; multiply",
+                  MathRow.text(factors.joined(separator: " × ") + " = \(p.plainText)"))
+        return statSolution(s, steps, MathExpr.number(p).row, notes: ["≈ \(NumberFormat.display(p.double))"], number: p)
+    }
+
+    /// "a and b" → a∩b, "a or b" → a∪b, "a given b" → a|b, "not a" or a' → ¬a; a∩b and a∪b in letter order.
+    private static func eventKey(_ e: String) -> String {
+        var t = e.replacingOccurrences(of: " ", with: "")
+        for (word, symbol) in [("given", "|"), ("and", "∩"), ("or", "∪"), ("not", "¬"), ("&", "∩")] {
+            t = t.replacingOccurrences(of: word, with: symbol)
+        }
+        if let g = groups(#"^([a-z])['′ᶜ]$"#, t) { return "¬" + g[0] }
+        if let g = groups(#"^([a-z])([∩∪])([a-z])$"#, t), g[0] > g[2] { return g[2] + g[1] + g[0] }
+        return t
+    }
+
+    private static func probabilityRules(_ s: String) throws -> MathSolution? {
+        guard s.contains("p("), let target = groups(#"p\(([^)=]*)\)\s*$"#, s)?.first,
+              let regex = try? NSRegularExpression(pattern: #"p\(([^)]*)\)\s*=\s*"# + statNumber) else { return nil }
+        var known: [String: Num] = [:]
+        var decimals = false
+        for match in regex.matches(in: s, range: NSRange(s.startIndex..., in: s)) {
+            guard let a = Range(match.range(at: 1), in: s), let b = Range(match.range(at: 2), in: s),
+                  let v = plainNumber(String(s[b])) else { continue }
+            decimals = decimals || s[b].contains(".")
+            known[eventKey(String(s[a]))] = exactNum(v)
+        }
+        let goal = eventKey(target)
+        guard !known.isEmpty, known[goal] == nil else { return nil }
+        let independent = s.contains("independent")
+        let exclusive = s.contains("mutually exclusive") || s.contains("disjoint")
+        var steps = StepList()
+        func up(_ k: String) -> String { k.uppercased() }
+        func show(_ n: Num) -> String { decimals ? NumberFormat.display(n.double) : n.plainText }
+        func single(_ a: String) -> Num? {
+            if let v = known[a] { return v }
+            if let v = known["¬" + a] {
+                let value = Num.one.minus(v)
+                steps.add("P(\(up(a))) = 1 − P(not \(up(a)))", MathRow.text("1 − \(show(v)) = \(show(value))"))
+                return value
+            }
+            return nil
+        }
+        func both(_ a: String, _ b: String) -> Num? {
+            let key = a < b ? a + "∩" + b : b + "∩" + a
+            if let v = known[key] { return v }
+            if exclusive {
+                steps.add("Mutually exclusive, so they can't both happen", MathRow.text("P(\(up(a)) and \(up(b))) = 0"))
+                return .zero
+            }
+            if let pb = known["\(a)|\(b)"], let b0 = single(b) {
+                let v = pb.times(b0)
+                steps.add("P(\(up(a)) and \(up(b))) = P(\(up(a)) | \(up(b)))·P(\(up(b)))", MathRow.text("\(show(pb)) × \(show(b0)) = \(show(v))"))
+                return v
+            }
+            if let pa = known["\(b)|\(a)"], let a0 = single(a) {
+                let v = pa.times(a0)
+                steps.add("P(\(up(a)) and \(up(b))) = P(\(up(b)) | \(up(a)))·P(\(up(a)))", MathRow.text("\(show(pa)) × \(show(a0)) = \(show(v))"))
+                return v
+            }
+            if let union = known[a < b ? a + "∪" + b : b + "∪" + a], let a0 = single(a), let b0 = single(b) {
+                let v = a0.plus(b0).minus(union)
+                steps.add("P(\(up(a)) and \(up(b))) = P(\(up(a))) + P(\(up(b))) − P(\(up(a)) or \(up(b)))",
+                          MathRow.text("\(show(a0)) + \(show(b0)) − \(show(union)) = \(show(v))"))
+                return v
+            }
+            if independent, let a0 = single(a), let b0 = single(b) {
+                let v = a0.times(b0)
+                steps.add("Independent, so multiply", MathRow.text("P(\(up(a)) and \(up(b))) = \(show(a0)) × \(show(b0)) = \(show(v))"))
+                return v
+            }
+            return nil
+        }
+        var result: Num?
+        if let g = groups(#"^([a-z])∪([a-z])$"#, goal), let a0 = single(g[0]), let b0 = single(g[1]), let ab = both(g[0], g[1]) {
+            result = a0.plus(b0).minus(ab)
+            steps.add("Addition rule: P(\(up(g[0])) or \(up(g[1]))) = P(\(up(g[0]))) + P(\(up(g[1]))) − P(\(up(g[0])) and \(up(g[1])))",
+                      MathRow.text("\(show(a0)) + \(show(b0)) − \(show(ab)) = \(show(result!))"))
+        } else if let g = groups(#"^([a-z])∩([a-z])$"#, goal) {
+            result = both(g[0], g[1])
+        } else if let g = groups(#"^([a-z])\|([a-z])$"#, goal) {
+            if independent, let a0 = single(g[0]) {
+                steps.add("Independent, so knowing \(up(g[1])) doesn't change it", MathRow.text("P(\(up(g[0])) | \(up(g[1]))) = \(show(a0))"))
+                result = a0
+            } else if let ab = both(g[0], g[1]), let b0 = single(g[1]), !b0.isZero {
+                result = try ab.divided(by: b0)
+                steps.add("P(\(up(g[0])) | \(up(g[1]))) = P(\(up(g[0])) and \(up(g[1])))/P(\(up(g[1])))",
+                          MathRow.text("\(show(ab))/\(show(b0)) = \(show(result!))"))
+            }
+        } else if let g = groups(#"^¬([a-z])$"#, goal), let a0 = known[g[0]] {
+            result = Num.one.minus(a0)
+            steps.add("Complement: P(not \(up(g[0]))) = 1 − P(\(up(g[0])))", MathRow.text("1 − \(show(a0)) = \(show(result!))"))
+        } else if let a0 = single(goal), goal.count == 1 {
+            result = a0
+        }
+        guard let value = result else { return nil }
+        return statSolution(s, steps, MathRow.text(show(value)), number: value)
     }
 }

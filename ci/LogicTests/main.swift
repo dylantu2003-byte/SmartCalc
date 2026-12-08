@@ -1382,6 +1382,29 @@ for (problem, expected) in [
     check("discrete \(problem) has steps", got?.steps.isEmpty == false)
 }
 
+// MARK: Tier 9: statistics
+for (problem, expected) in [
+    ("mean of 4, 8, 15, 16, 23, 42", "18"),
+    ("median of 3, 1, 4, 1, 5, 9", "7/2"),
+    ("mode of 2, 3, 3, 5, 7, 7, 7, 9", "7"),
+    ("range of 3, 9, 4", "6"),
+    ("standard deviation of 2, 4, 4, 4, 5, 5, 7, 9", "2"),
+    ("sample standard deviation of 1, 2, 3, 4, 5", "√10/2"),
+    ("P(A) = 0.3, P(B) = 0.5 and P(A and B) = 0.1. find P(A or B)", "0.7"),
+    ("A and B are independent, P(A) = 1/3 and P(B) = 1/4. find P(A and B)", "1/12"),
+    ("P(A and B) = 0.12 and P(B) = 0.4. find P(A | B)", "0.3"),
+    ("binomial n = 10, p = 0.5, P(X = 3)", "P(X = 3) = 15/128"),
+    ("binomial n = 5, p = 1/2, P(X ≤ 1)", "P(X ≤ 1) = 3/16"),
+    ("normal distribution with mean 100 and standard deviation 15, P(X < 130)", "P(X < 130) ≈ 0.9772"),
+    ("z-score of 85 if the mean is 70 and the standard deviation is 10", "z = 3/2"),
+    ("linear regression for (1, 2), (2, 4), (3, 5), (4, 4), (5, 5)", "y = 3x/5 + 11/5"),
+    ("a bag has 3 red and 5 blue marbles. what is the probability of drawing 2 red without replacement?", "3/28"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("statistics \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("statistics \(problem) has steps", got?.steps.isEmpty == false)
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
