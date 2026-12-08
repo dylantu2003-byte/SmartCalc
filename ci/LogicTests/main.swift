@@ -1351,6 +1351,37 @@ for (problem, expected) in [
     check("linear algebra \(problem) has steps", got?.steps.isEmpty == false)
 }
 
+// MARK: Tier 9: discrete math
+for (problem, expected) in [
+    ("17 mod 5", "2"),
+    ("−7 mod 3", "2"),
+    ("3^100 mod 7", "4"),
+    ("inverse of 3 mod 11", "4"),
+    ("inverse of 4 mod 6", "No inverse"),
+    ("solve 3x ≡ 4 (mod 7)", "x ≡ 6 (mod 7)"),
+    ("solve 2x ≡ 3 (mod 4)", "No solution"),
+    ("solve x ≡ 2 (mod 3), x ≡ 3 (mod 5)", "x ≡ 8 (mod 15)"),
+    ("solve 3x + 5y = 1 in integers", "x = 2 + 5k, y = −1 − 3k"),
+    ("solve 6x + 9y = 21 in integers", "x = 2 + 3k, y = 1 − 2k"),
+    ("solve 4x + 6y = 5 in integers", "No integer solutions"),
+    ("P(10, 3)", "720"),
+    ("C(10, 3)", "120"),
+    ("10 choose 3", "120"),
+    ("how many ways can the letters of BOOK be arranged", "12"),
+    ("how many ways can a committee of 3 be chosen from 8 people", "56"),
+    ("solve the recurrence a(n) = 5a(n − 1) − 6a(n − 2), a(0) = 1, a(1) = 4", "a(n) = 2·3ⁿ − 2ⁿ"),
+    ("closed form for a(n) = 2a(n − 1) + 1, a(1) = 1", "a(n) = 2ⁿ − 1"),
+    ("solve the recurrence a(n) = 4a(n − 1) − 4a(n − 2), a(0) = 1, a(1) = 4", "a(n) = (1 + n)·2ⁿ"),
+    ("simplify (A and B) or (A and not B)", "A"),
+    ("simplify not (A or B)", "¬A ∧ ¬B"),
+    ("truth table for p → q", "T, F, T, T"),
+    ("truth table for (p or q) → not p", "F, F, T, T"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("discrete \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("discrete \(problem) has steps", got?.steps.isEmpty == false)
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

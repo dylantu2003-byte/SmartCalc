@@ -7082,6 +7082,7 @@ extension MathSolver {
     fileprivate static func topicRequest(_ original: String, target: String?) throws -> MathSolution? {
         let text = topicText(original)
         if let found = try linearAlgebraRequest(text) { return found }
+        if let found = try discreteRequest(text, original: original) { return found }
         if let found = try preAlgebraRequest(text) { return found }
         if let found = try moreAlgebraRequest(text) { return found }
         if let found = try graphingRequest(text) { return found }
@@ -14013,5 +14014,572 @@ extension MathSolver {
             return done("Basis: {" + basis.map(tupleText).joined(separator: ", ") + "}")
         }
         return nil
+    }
+}
+
+// MARK: - Discrete math and number theory: mod, congruences, Diophantine equations, counting, recurrences, logic
+
+extension MathSolver {
+
+    fileprivate static func discreteRequest(_ s: String, original: String) throws -> MathSolution? {
+        if let found = logicRequest(s, original: original) { return found }
+        if let found = try modRequest(s) { return found }
+        if let found = try congruenceRequest(s) { return found }
+        if let found = try diophantineRequest(s) { return found }
+        if let found = try countingRequest(s) { return found }
+        return try recurrenceRequest(s)
+    }
+
+    private static func plainSolution(_ problem: String, _ steps: StepList, _ answer: String, notes: [String] = [],
+                                      number: Num? = nil) -> MathSolution {
+        MathSolution(problem: MathRow.text(problem), steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                     notes: notes, value: number?.double, number: number)
+    }
+
+    /// ((a mod m) + m) mod m: never negative.
+    private static func mod(_ a: Int, _ m: Int) -> Int { ((a % m) + m) % m }
+
+    /// gcd(a, b) with a·s + b·t = gcd, for a, b ≥ 0.
+    private static func extendedGCD(_ a: Int, _ b: Int) -> (g: Int, s: Int, t: Int) {
+        if b == 0 { return (a, 1, 0) }
+        let next = extendedGCD(b, a % b)
+        return (next.g, next.t, next.s - (a / b) * next.t)
+    }
+
+    /// The divisions of Euclid's algorithm, as one step.
+    private static func euclidSteps(_ a: Int, _ b: Int, _ steps: inout StepList) {
+        var (x, y) = (a, b)
+        var lines: [String] = []
+        while y != 0 {
+            lines.append("\(x) = \(x / y) × \(y) + \(x % y)")
+            (x, y) = (y, x % y)
+        }
+        steps.add("Euclid's algorithm: divide, then divide the divisor by the remainder until it's 0", MathRow.text(lines.joined(separator: ";  ")))
+    }
+
+    /// The inverse of a mod m, with steps. Nil when gcd(a, m) isn't 1.
+    private static func inverseSteps(_ a: Int, _ m: Int, _ steps: inout StepList) -> Int? {
+        let a = mod(a, m)
+        euclidSteps(m, a, &steps)
+        let e = extendedGCD(a, m)
+        guard e.g == 1 else {
+            steps.add("gcd(\(a), \(m)) = \(e.g), not 1, so there's no inverse", MathRow.text("No inverse"))
+            return nil
+        }
+        let inverse = mod(e.s, m)
+        steps.add("Work back up the divisions", MathRow.text("\(a) × \(factorText(.integer(e.s))) + \(m) × \(factorText(.integer(e.t))) = 1"))
+        steps.add("So \(a) × \(inverse) leaves 1 when divided by \(m)", MathRow.text("\(a) × \(inverse) = \(a * inverse) ≡ 1 (mod \(m))"))
+        return inverse
+    }
+
+    // MARK: Remainders, powers and inverses mod m
+
+    private static func modRequest(_ s: String) throws -> MathSolution? {
+        let digits = Dictionary(uniqueKeysWithValues: zip("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789"))
+        var t = ""
+        var lastWasSuperscript = false
+        for c in s.replacingOccurrences(of: "⁻¹", with: "^(-1)") {
+            if let d = digits[c] {
+                t += lastWasSuperscript ? String(d) : "^" + String(d)
+                lastWasSuperscript = true
+            } else {
+                t.append(c)
+                lastWasSuperscript = false
+            }
+        }
+        t = t.replacingOccurrences(of: "−", with: "-")
+        var steps = StepList()
+        if let g = groups(#"^(?:the\s+)?(?:modular\s+|multiplicative\s+)?inverse\s+of\s+(-?\d+)\s+(?:mod(?:ulo)?\s*|\(\s*mod\s*)(\d+)\s*\)?$"#, t)
+            ?? groups(#"^(-?\d+)\s*(?:\^\s*\(?\s*-\s*1\s*\)?|⁻¹)\s*(?:mod(?:ulo)?\s*|\(\s*mod\s*)(\d+)\s*\)?$"#, t),
+           let a = Int(g[0]), let m = Int(g[1]), m > 1 {
+            guard let inverse = inverseSteps(a, m, &steps) else {
+                return plainSolution(s, steps, "No inverse", notes: ["\(a) and \(m) share a factor"])
+            }
+            return plainSolution(s, steps, String(inverse), notes: ["\(a)⁻¹ ≡ \(inverse) (mod \(m))"], number: .integer(inverse))
+        }
+        if let g = groups(#"^(-?\d+)\s*\^\s*\(?(\d+)\)?\s*(?:mod(?:ulo)?|%)\s*(\d+)$"#, t),
+           let a = Int(g[0]), let k = Int(g[1]), let m = Int(g[2]), m > 0, m <= 3_000_000_000 {
+            // Square again and again: a, a², a⁴, a⁸, … mod m, then multiply the powers that add up to k.
+            func power(_ p: Int) -> String { "\(a)" + (superscriptText(String(p)) ?? "^\(p)") }
+            var square = mod(a, m)
+            var p = 1
+            var lines: [String] = []
+            var used: [(Int, Int)] = []
+            while p <= k {
+                lines.append("\(power(p)) ≡ \(square)")
+                if k & p != 0 { used.append((p, square)) }
+                square = square * square % m
+                if p > k / 2 { break }
+                p *= 2
+            }
+            var result = 1 % m
+            for (_, value) in used { result = result * value % m }
+            if k == 0 {
+                steps.add("Anything to the power 0 is 1", MathRow.text("\(power(0)) = 1"))
+            } else {
+                steps.add("Square again and again, taking the remainder mod \(m) each time", MathRow.text(lines.joined(separator: ",  ")))
+                steps.add("\(k) = " + used.map { String($0.0) }.joined(separator: " + "),
+                          MathRow.text("\(power(k)) ≡ " + used.map { String($0.1) }.joined(separator: " × ") + " ≡ \(result) (mod \(m))"))
+            }
+            return plainSolution(s, steps, String(result), notes: ["\(power(k)) ≡ \(result) (mod \(m))"], number: .integer(result))
+        }
+        if let g = groups(#"^(-?\d+)\s*(?:mod(?:ulo)?|%)\s*(\d+)$"#, t), let a = Int(g[0]), let m = Int(g[1]), m > 0 {
+            let r = mod(a, m)
+            let q = (a - r) / m
+            steps.add("Divide by \(m) and keep the remainder", MathRow.text("\(a) = \(q) × \(m) + \(r)"))
+            return plainSolution(s, steps, String(r), number: .integer(r))
+        }
+        return nil
+    }
+
+    // MARK: Linear congruences and the Chinese remainder theorem
+
+    private static func congruenceRequest(_ s: String) throws -> MathSolution? {
+        let t = replacingMatches(of: #"\s+(?:is\s+)?congruent\s+to\s+"#, in: s, with: " ≡ ")
+        guard t.contains("≡"),
+              let body = groups(#"^(?:solve\s+)?(?:the\s+)?(?:system\s+|congruences?\s+)?:?\s*(.+)$"#, t)?.first
+        else { return nil }
+        let pieces = replacingMatches(of: #"(\)|mod\s*\d+)\s*(?:,|;|\band\b)\s*"#, in: body, with: "$1\u{1}")
+            .replacingOccurrences(of: ";", with: "\u{1}")
+            .split(separator: "\u{1}").map(String.init)
+        var steps = StepList()
+        var name: String?
+        var reduced: [(r: Int, m: Int)] = []
+        for piece in pieces {
+            guard let g = groups(#"^\s*(.+?)\s*≡\s*(.+?)\s*\(?\s*mod(?:ulo)?\s*(\d+)\s*\)?\s*$"#, piece), let m = Int(g[2]), m > 1 else { return nil }
+            let form = try linear(MathParser.parse(g[0])).plus(linear(MathParser.parse(g[1])).scaled(by: Num.integer(-1)))
+            let letters = form.terms.filter { !$0.value.isZero }.map(\.key)
+            guard letters.count == 1, name == nil || name == letters[0],
+                  let a = form.coefficient(letters[0]).integer, let c = form.constant.integer else { return nil }
+            name = letters[0]
+            let x = letters[0]
+            let (a0, b0) = (mod(a, m), mod(-c, m))
+            steps.add("Tidy up mod \(m)", MathRow.text("\(a0 == 1 ? "" : String(a0))\(x) ≡ \(b0) (mod \(m))"))
+            let g0 = Rational.gcd(a0, m)
+            guard g0 != 0, b0 % g0 == 0 else {
+                steps.add("gcd(\(a0), \(m)) = \(g0) doesn't divide \(b0)", MathRow.text("No solution"))
+                return plainSolution(s, steps, "No solution")
+            }
+            let (a1, b1, m1) = (a0 / g0, b0 / g0, m / g0)
+            if g0 > 1 { steps.add("Divide everything by gcd = \(g0)", MathRow.text("\(a1 == 1 ? "" : String(a1))\(x) ≡ \(b1) (mod \(m1))")) }
+            var r = mod(b1, m1)
+            if a1 % m1 != 1 % m1, m1 > 1 {
+                guard let inverse = inverseSteps(a1, m1, &steps) else { return nil }
+                r = mod(b1 * inverse, m1)
+                steps.add("Multiply both sides by \(inverse)", MathRow.text("\(x) ≡ \(b1) × \(inverse) ≡ \(r) (mod \(m1))"))
+            }
+            reduced.append((r, m1))
+        }
+        guard let x = name, var current = reduced.first else { return nil }
+        for next in reduced.dropFirst() {
+            // x = r₁ + m₁t, then pick t so it also fits the next one.
+            let g0 = Rational.gcd(current.m, next.m)
+            let difference = next.r - current.r
+            steps.add("From \(x) ≡ \(current.r) (mod \(current.m)), write \(x) = \(current.r) + \(current.m)t and put it in \(x) ≡ \(next.r) (mod \(next.m))",
+                      MathRow.text("\(current.m)t ≡ \(mod(difference, next.m)) (mod \(next.m))"))
+            let step = next.m / g0
+            let e = extendedGCD(mod(current.m / g0, step), step)
+            guard difference % g0 == 0, e.g == 1 else {
+                steps.add("These can't both hold", MathRow.text("No solution"))
+                return plainSolution(s, steps, "No solution")
+            }
+            let tValue = mod((difference / g0) * mod(e.s, step), step)
+            let lcm = current.m / g0 * next.m
+            let value = mod(current.r + current.m * tValue, lcm)
+            steps.add("t ≡ \(tValue) (mod \(step)), so \(x) = \(current.r) + \(current.m) × \(tValue)", MathRow.text("\(x) ≡ \(value) (mod \(lcm))"))
+            current = (value, lcm)
+        }
+        if current.m == 1 { return plainSolution(s, steps, "Every integer works") }
+        return plainSolution(s, steps, "\(x) ≡ \(current.r) (mod \(current.m))")
+    }
+
+    // MARK: Linear Diophantine equations
+
+    private static func diophantineRequest(_ s: String) throws -> MathSolution? {
+        guard let body = groups(#"^(?:solve\s+)?(?:the\s+diophantine\s+equation\s+)?(.+=.+?)\s+(?:in|over|for)\s+(?:the\s+)?integers$"#, s)?.first
+                ?? groups(#"^(?:all\s+)?integer\s+solutions?\s+(?:of|to|for)\s+(.+=.+)$"#, s)?.first
+                ?? groups(#"^(?:solve\s+)?(?:the\s+)?diophantine\s+(?:equation\s+)?:?\s*(.+=.+)$"#, s)?.first
+        else { return nil }
+        let sides = body.components(separatedBy: "=")
+        guard sides.count == 2 else { return nil }
+        let form = try linear(MathParser.parse(sides[0])).plus(linear(MathParser.parse(sides[1])).scaled(by: Num.integer(-1)))
+        let names = form.terms.filter { !$0.value.isZero }.map(\.key).sorted()
+        guard names.count == 2, let a = form.coefficient(names[0]).integer, let b = form.coefficient(names[1]).integer,
+              let c = form.constant.negated.integer else { return nil }
+        let (x, y) = (names[0], names[1])
+        var steps = StepList()
+        let e = extendedGCD(abs(a), abs(b))
+        guard c % e.g == 0 else {
+            steps.add("gcd(\(abs(a)), \(abs(b))) = \(e.g), and \(e.g) doesn't divide \(c)", MathRow.text("No integer solutions"))
+            return plainSolution(s, steps, "No integer solutions", notes: ["The left side is always a multiple of \(e.g)"])
+        }
+        steps.add("gcd(\(abs(a)), \(abs(b))) = \(e.g), which divides \(c), so there are integer solutions", MathRow.text("gcd = \(e.g)"))
+        euclidSteps(max(abs(a), abs(b)), min(abs(a), abs(b)), &steps)
+        let (s0, t0) = (a < 0 ? -e.s : e.s, b < 0 ? -e.t : e.t)
+        steps.add("Work back up the divisions", MathRow.text("\(a) × \(factorText(.integer(s0))) + \(factorText(.integer(b))) × \(factorText(.integer(t0))) = \(e.g)"))
+        let scale = c / e.g
+        let (stepX, stepY) = (b / e.g, a / e.g)
+        var x0 = s0 * scale, y0 = t0 * scale
+        if scale != 1 {
+            steps.add("Multiply by \(scale)", MathRow.text("\(x) = \(x0), \(y) = \(y0) works"))
+        }
+        // Smallest x ≥ 0 makes the answer tidy.
+        let shift = (mod(x0, abs(stepX)) - x0) / stepX
+        x0 += stepX * shift
+        y0 -= stepY * shift
+        let xText = linearExpression([(.integer(x0), nil), (.integer(abs(stepX)), "k")]).row.plainText
+        let yText = linearExpression([(.integer(y0), nil), (.integer(stepX < 0 ? stepY : -stepY), "k")]).row.plainText
+        steps.add("Adding \(abs(stepX)) to \(x) and taking \(stepX < 0 ? -stepY : stepY) from \(y) keeps the total the same",
+                  MathRow.text("\(x) = \(xText), \(y) = \(yText)"))
+        return plainSolution(s, steps, "\(x) = \(xText), \(y) = \(yText)", notes: ["k is any integer"])
+    }
+
+    // MARK: Permutations, combinations and arrangements
+
+    private static func countingRequest(_ s: String) throws -> MathSolution? {
+        var steps = StepList()
+        func product(_ from: Int, _ count: Int) throws -> Int {
+            var result = 1
+            for k in 0..<count {
+                let (next, overflow) = result.multipliedReportingOverflow(by: from - k)
+                guard !overflow else { throw CalcError.overflow }
+                result = next
+            }
+            return result
+        }
+        func factors(_ from: Int, _ count: Int) -> String {
+            count <= 8 ? (0..<count).map { String(from - $0) }.joined(separator: " × ") : "\(from) × \(from - 1) × … × \(from - count + 1)"
+        }
+        if let g = groups(#"^(?:p|npr)\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)$"#, s) ?? groups(#"^(\d+)\s*p\s*(\d+)$"#, s),
+           let n = Int(g[0]), let r = Int(g[1]), r <= n {
+            let value = try product(n, r)
+            steps.add("P(n, r) = n!/(n − r)!: multiply \(r) numbers counting down from \(n)", MathRow.text(r == 0 ? "1" : "\(factors(n, r)) = \(value)"))
+            return plainSolution(s, steps, String(value), number: .integer(value))
+        }
+        var chosen: (n: Int, r: Int)?
+        if let g = groups(#"^(?:c|ncr|binomial)\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)$"#, s) ?? groups(#"^(\d+)\s*c\s*(\d+)$"#, s)
+            ?? groups(#"^\(?\s*(\d+)\s+choose\s+(\d+)\s*\)?$"#, s), let n = Int(g[0]), let r = Int(g[1]) {
+            chosen = (n, r)
+        } else if let g = groups(#"^(?:in\s+)?how\s+many\b.*?\b(?:committee|team|group|panel|subset|selection|hand)s?\s+of\s+(\d+)\b.*?\b(?:from|out\s+of)\s+(?:a\s+(?:group|class|set|pool|team)\s+of\s+)?(\d+)\b"#, s),
+                  let r = Int(g[0]), let n = Int(g[1]) {
+            chosen = (n, r)
+            steps.add("Order doesn't matter in a group, so this is a combination", MathRow.text("C(\(n), \(r))"))
+        }
+        if let pair = chosen, pair.r <= pair.n {
+            let (n, r) = pair
+            guard let value = choose(n, r) else { throw CalcError.overflow }
+            let k = min(r, n - r)
+            steps.add("C(n, r) = n!/(r!(n − r)!)", MathRow.text(k == 0 ? "1" : "(\(factors(n, k)))/(\(factors(k, k))) = \(value)"))
+            return plainSolution(s, steps, String(value), number: .integer(value))
+        }
+        if let g = groups(#"^(?:in\s+)?how\s+many\b.*?\bletters\s+(?:of|in)\s+(?:the\s+word\s+)?["“']?([a-z]+)["”']?"#, s) {
+            let word = g[0].uppercased()
+            var counts: [(Character, Int)] = []
+            for c in word {
+                if let i = counts.firstIndex(where: { $0.0 == c }) { counts[i].1 += 1 } else { counts.append((c, 1)) }
+            }
+            var value = 1
+            var left = word.count
+            for (_, k) in counts {
+                guard let ways = choose(left, k) else { throw CalcError.overflow }
+                let (next, overflow) = value.multipliedReportingOverflow(by: ways)
+                guard !overflow else { throw CalcError.overflow }
+                value = next
+                left -= k
+            }
+            let repeats = counts.filter { $0.1 > 1 }
+            let below = repeats.map { "\($0.1)!" }.joined(separator: " × ")
+            steps.add("\(word.count) letters" + (repeats.isEmpty ? ", all different" : ", with " + repeats.map { "\($0.0) \($0.1) times" }.joined(separator: ", ")),
+                      MathRow.text(repeats.isEmpty ? "\(word.count)! = \(value)" : "\(word.count)!/\(repeats.count == 1 ? below : "(\(below))") = \(value)"))
+            if !repeats.isEmpty { steps.add("Divide because swapping the same letters gives the same word", MathRow.text("= \(value)")) }
+            return plainSolution(s, steps, String(value), number: .integer(value))
+        }
+        return nil
+    }
+
+    // MARK: Recurrences
+
+    /// 2·3ⁿ − 2ⁿ from (coefficient, "3ⁿ") pairs; an empty body is a plain number.
+    private static func powerSum(_ terms: [(Num, String)]) -> String {
+        var text = ""
+        for (k, body) in terms where !k.isZero {
+            let size = k.isNegative ? k.negated : k
+            let term = body.isEmpty ? size.plainText : size.isOne ? body
+                : (size.isExactNonInteger ? "(\(size.plainText))" : size.plainText) + "·" + body
+            text += text.isEmpty ? (k.isNegative ? "−" : "") + term : (k.isNegative ? " − " : " + ") + term
+        }
+        return text.isEmpty ? "0" : text
+    }
+
+    private static func powerBody(_ r: Num) -> String {
+        if r.isOne { return "" }
+        return (r.isNegative || r.isExactNonInteger ? "(\(r.plainText))" : r.plainText) + "ⁿ"
+    }
+
+    private static func recurrenceRequest(_ s: String) throws -> MathSolution? {
+        guard let body = groups(#"^(?:solve\s+(?:the\s+)?recurrence(?:\s+relation)?|(?:a\s+)?(?:closed[\s-]+form|explicit\s+formula|general\s+term)\s+(?:for|of))\s*:?\s*(.+)$"#, s)?.first
+        else { return nil }
+        let map = Dictionary(uniqueKeysWithValues: zip("₀₁₂₃₄₅₆₇₈₉ₙ₋", "0123456789n-"))
+        let parts = replacingMatches(of: #"\s*(?:,|;|\band\b|\bwith\b|\bwhere\b)\s*"#, in: body, with: "\u{1}")
+            .split(separator: "\u{1}").map { part -> String in
+                let plain = String(part.map { map[$0] ?? $0 })
+                return replacingMatches(of: #"([a-z])_?\{?(n(?:\s*[−-]\s*\d)?|\d+)\}?(?![a-z(])"#, in: plain, with: "$1($2)")
+            }
+        guard let rule = parts.compactMap({ groups(#"^([a-z])\s*\(\s*n\s*\)\s*=\s*(.+)$"#, $0) }).first else { return nil }
+        let letter = rule[0]
+        let starts: [(Int, Num)] = parts.compactMap { part in
+            guard let g = groups(#"^([a-z])\s*\(\s*(\d+)\s*\)\s*=\s*(.+)$"#, part), g[0] == letter, let i = Int(g[1]),
+                  let v = plainNumber(g[2]) else { return nil }
+            return (i, v)
+        }
+        var right = replacingMatches(of: letter + #"\s*\(\s*n\s*[−-]\s*1\s*\)"#, in: rule[1], with: "(u)")
+        right = replacingMatches(of: letter + #"\s*\(\s*n\s*[−-]\s*2\s*\)"#, in: right, with: "(v)")
+        let form = try linear(MathParser.parse(right))
+        guard form.terms.keys.allSatisfy({ $0 == "u" || $0 == "v" || form.terms[$0]?.isZero == true }) else {
+            throw CalcError.syntax("Closed forms work for rules like a(n) = 5a(n − 1) − 6a(n − 2)")
+        }
+        let (p, q, c) = (form.coefficient("u"), form.coefficient("v"), form.constant)
+        let name = "\(letter)(n)"
+        var steps = StepList()
+        func done(_ text: String) -> MathSolution { plainSolution(s, steps, "\(name) = \(text)") }
+
+        if q.isZero {
+            guard let first = starts.first else { throw CalcError.syntax("Give a starting value, like \(letter)(0) = 1") }
+            let (i, start) = first
+            if p.isOne {
+                // Adds c each time.
+                let text = linearExpression([(c, "n"), (start.minus(c.times(.integer(i))), nil)]).row.plainText
+                steps.add("Each term adds \(c.plainText), so it's arithmetic", MathRow.text("\(name) = \(text)"))
+                return done(text)
+            }
+            let fixed = try c.divided(by: Num.one.minus(p))
+            let k = try start.minus(fixed).divided(by: p.raised(to: .integer(i)))
+            if !c.isZero {
+                steps.add("The number that stays put: L = \(c.plainText) + \(p.plainText)L", MathRow.text("L = \(fixed.plainText)"))
+            }
+            steps.add("So \(name) = A·\(p.plainText)ⁿ\(c.isZero ? "" : " + L"). Use \(letter)(\(i)) = \(start.plainText)", MathRow.text("A = \(k.plainText)"))
+            return done(powerSum([(k, powerBody(p)), (fixed, "")]))
+        }
+
+        guard c.isZero else { throw CalcError.syntax("Closed forms with a constant added need one earlier term only, like a(n) = 2a(n − 1) + 1") }
+        guard starts.count >= 2 else { throw CalcError.syntax("Give two starting values, like \(letter)(0) = 1, \(letter)(1) = 4") }
+        let (i, ai) = starts[0], (j, aj) = starts[1]
+        steps.add("Try rⁿ: the characteristic equation is r² = \(linearExpression([(p, "r"), (q, nil)]).row.plainText)",
+                  MathRow.text(linearExpression([(.one, "r²"), (p.negated, "r"), (q.negated, nil)]).row.plainText + " = 0"))
+        let discriminant = p.times(p).plus(q.times(.integer(4)))
+        guard let d = discriminant.rational, d.numerator >= 0, let root = d.squareRoot else {
+            // shortcut: roots must be rational; irrational or complex roots (Fibonacci-style) would need surds.
+            throw CalcError.syntax("The characteristic equation's roots aren't whole numbers or fractions")
+        }
+        let two = Num.integer(2)
+        let r1 = try p.plus(.exact(root)).divided(by: two)
+        let r2 = try p.minus(.exact(root)).divided(by: two)
+        if r1 == r2 {
+            steps.add("One repeated root r = \(r1.plainText), so \(name) = (A + Bn)·\(powerBody(r1))", MathRow.text("r = \(r1.plainText)"))
+            let u = try ai.divided(by: r1.raised(to: .integer(i)))
+            let w = try aj.divided(by: r1.raised(to: .integer(j)))
+            let b = try w.minus(u).divided(by: .integer(j - i))
+            let a = u.minus(b.times(.integer(i)))
+            steps.add("Use \(letter)(\(i)) = \(ai.plainText) and \(letter)(\(j)) = \(aj.plainText)", MathRow.text("A = \(a.plainText), B = \(b.plainText)"))
+            let inner = linearExpression([(a, nil), (b, "n")]).row.plainText
+            let body = powerBody(r1)
+            return done(b.isZero ? powerSum([(a, body)]) : body.isEmpty ? inner : "(\(inner))·\(body)")
+        }
+        steps.add("Roots r = \(r1.plainText) and r = \(r2.plainText), so \(name) = A·\(powerBody(r1)) + B·\(powerBody(r2))",
+                  MathRow.text("r = \(r1.plainText), \(r2.plainText)"))
+        let x1 = try r1.raised(to: .integer(i)), y1 = try r2.raised(to: .integer(i))
+        let x2 = try r1.raised(to: .integer(j)), y2 = try r2.raised(to: .integer(j))
+        let det = x1.times(y2).minus(x2.times(y1))
+        let a = try ai.times(y2).minus(aj.times(y1)).divided(by: det)
+        let b = try x1.times(aj).minus(x2.times(ai)).divided(by: det)
+        steps.add("Use \(letter)(\(i)) = \(ai.plainText) and \(letter)(\(j)) = \(aj.plainText)",
+                  MathRow.text("\(x1.plainText)A + \(y1.plainText)B = \(ai.plainText),  \(x2.plainText)A + \(y2.plainText)B = \(aj.plainText)"))
+        steps.add("Solve the pair", MathRow.text("A = \(a.plainText), B = \(b.plainText)"))
+        return done(powerSum([(a, powerBody(r1)), (b, powerBody(r2))]))
+    }
+
+    // MARK: Logic: truth tables and simplifying
+
+    private indirect enum Logic {
+        case letter(String), not(Logic), and(Logic, Logic), or(Logic, Logic), xor(Logic, Logic), implies(Logic, Logic), iff(Logic, Logic)
+
+        func value(_ v: [String: Bool]) -> Bool {
+            switch self {
+            case .letter(let n): return v[n] ?? false
+            case .not(let a): return !a.value(v)
+            case .and(let a, let b): return a.value(v) && b.value(v)
+            case .or(let a, let b): return a.value(v) || b.value(v)
+            case .xor(let a, let b): return a.value(v) != b.value(v)
+            case .implies(let a, let b): return !a.value(v) || b.value(v)
+            case .iff(let a, let b): return a.value(v) == b.value(v)
+            }
+        }
+
+        var letters: Set<String> {
+            switch self {
+            case .letter(let n): return [n]
+            case .not(let a): return a.letters
+            case .and(let a, let b), .or(let a, let b), .xor(let a, let b), .implies(let a, let b), .iff(let a, let b):
+                return a.letters.union(b.letters)
+            }
+        }
+
+        /// 0 ↔, 1 →, 2 ∨, 3 ⊕, 4 ∧, 5 ¬ and letters.
+        var level: Int {
+            switch self {
+            case .iff: return 0
+            case .implies: return 1
+            case .or: return 2
+            case .xor: return 3
+            case .and: return 4
+            default: return 5
+            }
+        }
+
+        private func side(_ e: Logic, _ least: Int, _ show: (String) -> String) -> String {
+            e.level < least ? "(" + e.text(show) + ")" : e.text(show)
+        }
+
+        func text(_ show: (String) -> String) -> String {
+            switch self {
+            case .letter(let n): return show(n)
+            case .not(let a): return "¬" + side(a, 5, show)
+            case .and(let a, let b): return side(a, 4, show) + " ∧ " + side(b, 5, show)
+            case .or(let a, let b): return side(a, 2, show) + " ∨ " + side(b, 3, show)
+            case .xor(let a, let b): return side(a, 3, show) + " ⊕ " + side(b, 4, show)
+            case .implies(let a, let b): return side(a, 2, show) + " → " + side(b, 1, show)
+            case .iff(let a, let b): return side(a, 0, show) + " ↔ " + side(b, 1, show)
+            }
+        }
+    }
+
+    private static func logicExpression(_ text: String) -> Logic? {
+        var s = " " + text + " "
+        for (pattern, symbol) in [(#"\bif\s+and\s+only\s+if\b|\biff\b|<->|<=>|⇔"#, "↔"), (#"\bimplies\b|->|=>|⇒"#, "→"), (#"\bxor\b"#, "⊕"),
+                                  (#"\band\b|&&?"#, "∧"), (#"\bor\b|\|\|?"#, "∨"), (#"\bnot\b|!|~"#, "¬")] {
+            s = replacingMatches(of: pattern, in: s, with: " \(symbol) ")
+        }
+        guard s.contains(where: { "↔→⊕∧∨¬".contains($0) }) else { return nil }
+        let tokens = Array(s.filter { !$0.isWhitespace })
+        var i = 0
+        func peek() -> Character? { i < tokens.count ? tokens[i] : nil }
+        func parse(_ level: Int) -> Logic? {
+            if level == 5 {
+                guard let c = peek() else { return nil }
+                i += 1
+                if c == "¬" { return parse(5).map { Logic.not($0) } }
+                if c == "(" {
+                    guard let inner = parse(0), peek() == ")" else { return nil }
+                    i += 1
+                    return inner
+                }
+                guard c.isASCII, c.isLetter, !(peek()?.isLetter ?? false) else { return nil }
+                return .letter(String(c))
+            }
+            let symbols: [Character] = ["↔", "→", "∨", "⊕", "∧"]
+            guard var left = parse(level + 1) else { return nil }
+            while peek() == symbols[level] {
+                i += 1
+                if level == 1 {
+                    // p → q → r means p → (q → r).
+                    guard let right = parse(1) else { return nil }
+                    return .implies(left, right)
+                }
+                guard let right = parse(level + 1) else { return nil }
+                switch level {
+                case 0: left = .iff(left, right)
+                case 2: left = .or(left, right)
+                case 3: left = .xor(left, right)
+                default: left = .and(left, right)
+                }
+            }
+            return left
+        }
+        guard let e = parse(0), i == tokens.count else { return nil }
+        return e
+    }
+
+    /// Letters as the person typed them: A stays A even though the text was lowered.
+    private static func letterCase(_ original: String) -> (String) -> String {
+        var shown: [String: String] = [:]
+        if let regex = try? NSRegularExpression(pattern: #"(?<![A-Za-z])[A-Za-z](?![A-Za-z])"#) {
+            for match in regex.matches(in: original, range: NSRange(original.startIndex..., in: original)) {
+                guard let range = Range(match.range, in: original) else { continue }
+                let c = String(original[range])
+                if shown[c.lowercased()] == nil { shown[c.lowercased()] = c }
+            }
+        }
+        return { shown[$0] ?? $0 }
+    }
+
+    private static func logicRequest(_ s: String, original: String) -> MathSolution? {
+        let table = groups(#"^(?:a\s+|the\s+)?truth\s+table\s+(?:for|of)\s+(.+)$"#, s)?.first
+        let simplify = table == nil
+            ? groups(#"^(?:simplify|minimi[sz]e|reduce)\s+(?:the\s+)?(?:boolean\s+|logical?\s+)?(?:expression\s+)?:?\s*(.+)$"#, s)?.first : nil
+        guard let body = table ?? simplify, let e = logicExpression(body) else { return nil }
+        let show = letterCase(original)
+        let names = e.letters.sorted()
+        let n = names.count
+        guard n <= 4 else { return nil }  // shortcut: 16 rows at most, more needs a smarter simplifier
+        func assignment(_ v: Int) -> [String: Bool] {
+            Dictionary(uniqueKeysWithValues: names.enumerated().map { ($0.element, (v >> (n - 1 - $0.offset)) & 1 == 1) })
+        }
+        let rows = (0..<(1 << n)).reversed().map { $0 }  // TT…T first
+        let values = Dictionary(uniqueKeysWithValues: rows.map { ($0, e.value(assignment($0))) })
+        let mark = { (b: Bool) in b ? "T" : "F" }
+        let header = e.text(show)
+        var steps = StepList()
+
+        if table != nil {
+            for v in rows {
+                let a = assignment(v)
+                steps.add(names.map { "\(show($0)) = \(mark(a[$0]!))" }.joined(separator: ", "), MathRow.text("\(header) is \(mark(values[v]!))"))
+            }
+            let answer = rows.map { mark(values[$0]!) }.joined(separator: ", ")
+            let order = rows.map { v in names.map { mark(assignment(v)[$0]!) }.joined() }.joined(separator: ", ")
+            return plainSolution(s, steps, answer, notes: ["Rows in order \(names.map(show).joined(separator: " ")) = \(order)"])
+        }
+
+        let ones = rows.filter { values[$0]! }
+        steps.add("Truth table, rows " + names.map(show).joined(separator: " ") + " from all T to all F",
+                  MathRow.text(rows.map { v in names.map { mark(assignment(v)[$0]!) }.joined() + " → " + mark(values[v]!) }.joined(separator: ",  ")))
+        if ones.isEmpty {
+            steps.add("False in every row: a contradiction", MathRow.text("F"))
+            return plainSolution(s, steps, "F")
+        }
+        if ones.count == rows.count {
+            steps.add("True in every row: a tautology", MathRow.text("T"))
+            return plainSolution(s, steps, "T")
+        }
+        // Blocks of true rows (mask = letters that are fixed, bits = their values); keep the largest ones, then the fewest that cover.
+        var blocks: [(mask: Int, bits: Int)] = []
+        for mask in 0..<(1 << n) {
+            for bits in 0..<(1 << n) where bits & ~mask == 0 {
+                if (0..<(1 << n)).allSatisfy({ $0 & mask != bits || values[$0]! }) { blocks.append((mask, bits)) }
+            }
+        }
+        let primes = blocks.filter { b in
+            !blocks.contains { o in o.mask != b.mask && o.mask & ~b.mask == 0 && b.bits & o.mask == o.bits }
+        }
+        func covers(_ b: (mask: Int, bits: Int), _ v: Int) -> Bool { v & b.mask == b.bits }
+        var best: [(mask: Int, bits: Int)] = primes
+        if primes.count <= 16 {  // shortcut: past 16 blocks keep them all; still right, maybe not the shortest
+            var bestCost = Int.max
+            for subset in 1..<(1 << primes.count) {
+                let chosen = primes.indices.filter { subset & (1 << $0) != 0 }.map { primes[$0] }
+                guard ones.allSatisfy({ v in chosen.contains { covers($0, v) } }) else { continue }
+                let cost = chosen.count * 100 + chosen.map { $0.mask.nonzeroBitCount }.reduce(0, +)
+                if cost < bestCost { (best, bestCost) = (chosen, cost) }
+            }
+        }
+        let terms = best.map { b -> (text: String, size: Int) in
+            let literals = names.indices.filter { b.mask & (1 << (n - 1 - $0)) != 0 }
+                .map { (b.bits & (1 << (n - 1 - $0)) != 0 ? "" : "¬") + show(names[$0]) }
+            return (literals.joined(separator: " ∧ "), literals.count)
+        }
+        let answer = terms.count == 1 ? terms[0].text
+            : terms.map { $0.size > 1 ? "(\($0.text))" : $0.text }.joined(separator: " ∨ ")
+        steps.add("Group the true rows into as few blocks as possible. A letter that changes inside a block drops out", MathRow.text(answer))
+        return plainSolution(s, steps, answer)
     }
 }
