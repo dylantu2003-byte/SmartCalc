@@ -448,3 +448,206 @@
 8 inverses ;; text ;; are f(x) = −6x + 8 and g(x) = (8 − x)/6 inverses of each other? ;; ^yes
 8 inverses ;; text ;; are f(x) = 4x + 15 and g(x) = 1/4x − 15 inverses of each other? ;; ^no
 8 inverses ;; text ;; f(x) = 4x + 15 and g(x) = 1/4x − 15, show (f∘g)(x) = x and (g∘f)(x) = x ;; ^no
+
+# Tier 9: the topic groups from the expanded task, one group at a time.
+# New kinds: list (a set of values, any order), ode (reference f(x, y) for dy/dx = f [| x0, y0]),
+# dioph (reference a·x + b·y − c; every integer solution in k). New forms: ineq | interval needs interval
+# notation, val | rationalized needs no root underneath, expr | antiderivative compares derivatives.
+
+# Pre-algebra
+9 pre-algebra ;; val ;; 2(3 + (4 − 6)²) − 5 ;; 9
+9 pre-algebra ;; val ;; [2 + 3(4 − 1)] ÷ 11 ;; 1
+9 pre-algebra ;; val ;; 18 ÷ 3 × 2 + 4² ;; 28
+9 pre-algebra ;; val ;; 3/4 + 5/6 − 1/3 ;; Rational(5, 4)
+9 pre-algebra ;; val ;; 2 1/2 + 1 3/4 ;; Rational(17, 4)
+9 pre-algebra ;; val ;; (2/3) ÷ (4/9) ;; Rational(3, 2)
+9 pre-algebra ;; val ;; 0.25 × 1.6 + 0.3 ;; Rational(7, 10)
+9 pre-algebra ;; val ;; 15% of 80 ;; 12
+9 pre-algebra ;; val ;; what percent of 80 is 12 ;; 15
+9 pre-algebra ;; val ;; increase 40 by 25% ;; 50
+9 pre-algebra ;; text ;; simplify the ratio 18:24 ;; \b3\s*:\s*4\b
+9 pre-algebra ;; text ;; (3 × 10⁴)(2 × 10⁵) ;; 6\s*×\s*10⁹
+9 pre-algebra ;; text ;; 0.00045 in scientific notation ;; 4\.5\s*×\s*10⁻⁴
+9 pre-algebra ;; val ;; GCF of 24 and 36 ;; gcd(24, 36)
+9 pre-algebra ;; val ;; LCM of 4, 6 and 10 ;; lcm(lcm(4, 6), 10)
+9 pre-algebra ;; text ;; prime factorization of 360 ;; 2³\s*×\s*3²\s*×\s*5
+9 pre-algebra ;; eq ;; x/12 = 3/4 ;; Eq(x/12, Rational(3, 4))
+9 pre-algebra ;; text ;; 5 miles to km ;; 8\.0467
+9 pre-algebra ;; val ;; convert 3.5 hours to minutes ;; 210
+
+# More algebra
+9 more algebra ;; param ;; solve v = πr²h for h ;; Eq(v, pi*r**2*h) | h
+9 more algebra ;; param ;; solve 3x − 2y = 6 for y ;; Eq(3*x - 2*y, 6) | y
+9 more algebra ;; ineq ;; x² − x − 6 > 0 ;; x**2 - x - 6 > 0 | interval
+9 more algebra ;; ineq ;; (x + 1)/(x − 3) ≤ 0 ;; (x + 1)/(x - 3) <= 0 | interval
+9 more algebra ;; ineq ;; |2x − 1| ≥ 5 ;; Abs(2*x - 1) >= 5 | interval
+9 more algebra ;; ineq ;; x³ − 4x < 0 ;; x**3 - 4*x < 0 | interval
+9 more algebra ;; val ;; f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(−3) ;; 9
+9 more algebra ;; val ;; f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(2) ;; 5
+9 more algebra ;; expr ;; synthetic division (x³ − 2x² − 5x + 6) ÷ (x − 3) ;; x**2 + x - 2 | divided
+9 more algebra ;; expr ;; synthetic division 2x³ + 3x² − x + 5 by x + 2 ;; (2*x**3 + 3*x**2 - x + 5)/(x + 2) | divided
+9 more algebra ;; val ;; use the remainder theorem to find the remainder when x⁴ − 3x³ + x − 5 is divided by x − 2 ;; -11
+9 more algebra ;; text ;; is x − 2 a factor of x³ − 3x² + 4 ;; ^yes
+9 more algebra ;; text ;; is x + 1 a factor of x³ + 2x² − 5 ;; ^no
+9 more algebra ;; list ;; possible rational roots of 2x³ − 3x² − 11x + 6 ;; [1, -1, 2, -2, 3, -3, 6, -6, Rational(1, 2), Rational(-1, 2), Rational(3, 2), Rational(-3, 2)]
+9 more algebra ;; text ;; Descartes' rule of signs for x³ − 2x² − x + 2 ;; (?=.*positive[^;]*\b2 or 0\b)(?=.*negative[^;]*\b1\b)
+9 more algebra ;; text ;; vertex form of y = 2x² − 8x + 3 ;; 2\(x − 2\)² − 5
+9 more algebra ;; val ;; rationalize 3/(2 − √3) ;; 6 + 3*sqrt(3) | rationalized
+9 more algebra ;; val ;; rationalize 5/√2 ;; 5*sqrt(2)/2 | rationalized
+9 more algebra ;; val ;; y varies directly with x, and y = 12 when x = 4. find y when x = 7 ;; 21
+9 more algebra ;; val ;; y varies inversely with x, and y = 6 when x = 2. find y when x = 3 ;; 4
+9 more algebra ;; val ;; z varies jointly with x and y, and z = 24 when x = 2 and y = 3. find z when x = 5 and y = 4 ;; 80
+
+# Functions and graphing
+9 functions ;; text ;; describe the transformation from f(x) = x² to g(x) = (x − 3)² + 2 ;; (?=.*right 3)(?=.*up 2)
+9 functions ;; text ;; transformations of g(x) = −2|x + 1| − 4 from f(x) = |x| ;; (?=.*reflect)(?=.*(?:stretch|factor of 2))(?=.*left 1)(?=.*down 4)
+9 functions ;; text ;; asymptotes of f(x) = (2x + 1)/(x − 3) ;; (?=.*x = 3)(?=.*y = 2)
+9 functions ;; text ;; asymptotes of f(x) = (x² + 1)/(x − 1) ;; (?=.*x = 1)(?=.*y = x \+ 1)
+9 functions ;; text ;; holes of f(x) = (x² − 4)/(x − 2) ;; \(2, 4\)
+9 functions ;; text ;; asymptotes and holes of f(x) = (x² − 1)/(x² − 3x + 2) ;; (?=.*\(1, −2\))(?=.*x = 2)(?=.*y = 1)
+9 functions ;; text ;; end behavior of f(x) = −2x³ + x ;; (?=.*x → ∞.{0,12}→ −∞)(?=.*x → −∞.{0,12}→ ∞)
+9 functions ;; text ;; end behavior of f(x) = 3x⁴ − x² + 5 ;; (?=.*x → ∞.{0,12}→ ∞)(?=.*x → −∞.{0,12}→ ∞)
+9 functions ;; text ;; is f(x) = x⁴ − 3x² even, odd or neither ;; ^even
+9 functions ;; text ;; is f(x) = x³ + x even, odd or neither ;; ^odd
+9 functions ;; text ;; is f(x) = x² + x even, odd or neither ;; ^neither
+9 functions ;; text ;; is f(x) = x³ + 1 one-to-one ;; ^yes
+9 functions ;; text ;; is f(x) = x² one-to-one ;; ^no
+9 functions ;; text ;; graph y = x² − 4 ;; (?=.*\(−2, 0\))(?=.*\(2, 0\))(?=.*\(0, −4\))
+9 functions ;; text ;; graph f(x) = (x − 1)(x + 2)(x − 3) ;; (?=.*\(−2, 0\))(?=.*\(1, 0\))(?=.*\(3, 0\))(?=.*\(0, 6\))
+
+# Trigonometry
+9 trig ;; val ;; sin(150°) ;; Rational(1, 2)
+9 trig ;; val ;; cos(5π/6) ;; -sqrt(3)/2
+9 trig ;; val ;; tan(225°) ;; 1
+9 trig ;; val ;; sec(π/3) ;; 2
+9 trig ;; val ;; csc(7π/4) ;; -sqrt(2)
+9 trig ;; expr ;; simplify (1 − cos²(x))/sin(x) ;; sin(x)
+9 trig ;; expr ;; simplify tan(x)cos(x) ;; sin(x)
+9 trig ;; expr ;; simplify sec²(x) − tan²(x) ;; 1
+9 trig ;; text ;; prove sin(x)tan(x) + cos(x) = sec(x) ;; proved|identity|true
+9 trig ;; list ;; solve 2sin(x) = 1 on [0, 2π) ;; [pi/6, 5*pi/6]
+9 trig ;; list ;; solve 2cos²(x) − 1 = 0 on [0, 2π) ;; [pi/4, 3*pi/4, 5*pi/4, 7*pi/4]
+9 trig ;; list ;; solve tan(x) = √3 on [0°, 360°) ;; [60, 240]
+9 trig ;; text ;; general solution of sin(x) = 1/2 ;; (?=.*π/6 \+ 2πk)(?=.*5π/6 \+ 2πk)
+9 trig ;; val ;; in triangle ABC, A = 30°, B = 45° and a = 10. find b ;; 10*sqrt(2)
+9 trig ;; val ;; in triangle ABC, a = 5, b = 7 and C = 60°. find c ;; sqrt(39)
+9 trig ;; text ;; a triangle has sides 7, 8 and 9. find the largest angle ;; 73\.4\d*°
+9 trig ;; val ;; arcsin(√3/2) ;; pi/3
+9 trig ;; val ;; arctan(−1) ;; -pi/4
+9 trig ;; val ;; cos(arcsin(3/5)) ;; Rational(4, 5)
+9 trig ;; text ;; convert (1, √3) to polar coordinates ;; \(2, π/3\)|r = 2, θ = π/3
+9 trig ;; text ;; convert polar (4, 5π/6) to rectangular ;; \(−2√3, 2\)
+9 trig ;; val ;; (√3 + i)⁶ ;; -64
+9 trig ;; val ;; use De Moivre's theorem to find (1 + i)⁸ ;; 16
+
+# Precalculus
+9 precalc ;; val ;; dot product of <3, −2> and <4, 5> ;; 2
+9 precalc ;; text ;; cross product of <1, 2, 3> and <4, 5, 6> ;; [<⟨(\[]\s*−3,\s*6,\s*−3\s*[>⟩)\]]
+9 precalc ;; val ;; magnitude of <3, −4> ;; 5
+9 precalc ;; text ;; angle between <1, 0> and <1, 1> ;; 45°|π/4
+9 precalc ;; text ;; unit vector in the direction of <3, 4> ;; [<⟨(]\s*3/5,\s*4/5\s*[>⟩)]
+9 precalc ;; expr ;; eliminate the parameter: x = t + 1, y = t² ;; (x - 1)**2
+9 precalc ;; text ;; eliminate the parameter: x = 3cos(t), y = 3sin(t) ;; x² \+ y² = 9
+9 precalc ;; expr ;; expand (x + 2)⁴ using the binomial theorem ;; (x + 2)**4
+9 precalc ;; expr ;; 3rd term of (2x − 1)⁵ ;; 80*x**3
+9 precalc ;; val ;; coefficient of x³ in (x + 3)⁵ ;; 90
+9 precalc ;; text ;; prove by induction that 1 + 2 + ... + n = n(n + 1)/2 ;; (?=.*base)(?=.*(?:inductive|assume))
+9 precalc ;; text ;; prove by induction that 1 + 3 + 5 + ... + (2n − 1) = n² ;; (?=.*base)(?=.*(?:inductive|assume))
+9 precalc ;; val ;; limit as x → 2 of (x² − 4)/(x − 2) ;; 4
+9 precalc ;; val ;; lim x→∞ (3x² + 1)/(x² − 5) ;; 3
+9 precalc ;; val ;; lim x→0 sin(x)/x ;; 1
+9 precalc ;; val ;; lim x→0 (√(x + 4) − 2)/x ;; Rational(1, 4)
+9 precalc ;; val ;; lim x→3 (x² + 1) ;; 10
+
+# Calculus
+9 calculus ;; expr ;; d/dx x²sin(x) ;; diff(x**2*sin(x), x)
+9 calculus ;; expr ;; derivative of (x² + 1)/(x − 1) ;; diff((x**2 + 1)/(x - 1), x)
+9 calculus ;; expr ;; d/dx (3x² + 1)⁵ ;; diff((3*x**2 + 1)**5, x)
+9 calculus ;; expr ;; d/dx e^(2x) ;; 2*exp(2*x)
+9 calculus ;; expr ;; d/dx ln(x² + 1) ;; 2*x/(x**2 + 1)
+9 calculus ;; expr ;; find dy/dx if x² + y² = 25 ;; -x/y
+9 calculus ;; expr ;; find dy/dx if x³ + y³ = 6xy ;; (2*y - x**2)/(y**2 - 2*x)
+9 calculus ;; expr ;; integral of 2x(x² + 1)³ dx ;; (x**2 + 1)**4/4 | antiderivative
+9 calculus ;; expr ;; ∫ x e^x dx ;; x*exp(x) - exp(x) | antiderivative
+9 calculus ;; expr ;; ∫ x cos(x) dx ;; x*sin(x) + cos(x) | antiderivative
+9 calculus ;; expr ;; ∫ 1/(x² − 1) dx ;; log(x - 1)/2 - log(x + 1)/2 | antiderivative
+9 calculus ;; expr ;; ∫ (3x + 5)/(x² + 3x + 2) dx ;; 2*log(x + 1) + log(x + 2) | antiderivative
+9 calculus ;; val ;; integral of sin(x) from 0 to π ;; 2
+9 calculus ;; val ;; ∫ from 1 to e of 1/x dx ;; 1
+9 calculus ;; val ;; area between y = x² and y = x ;; Rational(1, 6)
+9 calculus ;; val ;; area between y = 4 − x² and y = 0 ;; Rational(32, 3)
+9 calculus ;; val ;; maximize A = x(100 − 2x) ;; 1250
+9 calculus ;; val ;; a rectangle has a perimeter of 40. what is its maximum area? ;; 100
+9 calculus ;; val ;; A = πr², dr/dt = 3. find dA/dt when r = 5 ;; 30*pi
+9 calculus ;; val ;; the radius of a sphere grows at 2 cm/s. how fast is the volume changing when r = 3 cm? ;; 72*pi
+9 calculus ;; expr ;; Maclaurin series of e^x up to x⁴ ;; 1 + x + x**2/2 + x**3/6 + x**4/24
+9 calculus ;; expr ;; Maclaurin series of sin(x) up to x⁵ ;; x - x**3/6 + x**5/120
+9 calculus ;; expr ;; Taylor series of ln(x) at x = 1 up to degree 3 ;; (x - 1) - (x - 1)**2/2 + (x - 1)**3/3
+9 calculus ;; ode ;; solve dy/dx = 2xy ;; 2*x*y
+9 calculus ;; ode ;; solve dy/dx = y/x ;; y/x
+9 calculus ;; ode ;; solve dy/dx + y = x ;; x - y
+9 calculus ;; ode ;; solve dy/dx = 3x², y(0) = 2 ;; 3*x**2 | 0, 2
+
+# Linear algebra
+9 linear algebra ;; sys ;; solve by Gaussian elimination: x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2 ;; [Eq(x + y + z, 6), Eq(2*x - y + z, 3), Eq(x + 2*y - z, 2)]
+9 linear algebra ;; sys ;; Gaussian elimination: x + 2y = 3, 2x + 4y = 6 ;; [Eq(x + 2*y, 3), Eq(2*x + 4*y, 6)]
+9 linear algebra ;; sys ;; use Cramer's rule: 2x + 3y = 8, x − y = −1 ;; [Eq(2*x + 3*y, 8), Eq(x - y, -1)]
+9 linear algebra ;; sys ;; Cramer's rule 2x + y − z = 3, x − y + 2z = 3, 3x + 2y + z = 10 ;; [Eq(2*x + y - z, 3), Eq(x - y + 2*z, 3), Eq(3*x + 2*y + z, 10)]
+9 linear algebra ;; mat ;; rref of [[1, 2, −1, 3], [2, 5, 1, 8], [3, 7, 0, 11]] ;; Matrix([[1, 2, -1, 3], [2, 5, 1, 8], [3, 7, 0, 11]]).rref()[0]
+9 linear algebra ;; text ;; is (1, 2, 3) in the span of (1, 0, 1) and (0, 1, 1) ;; ^yes
+9 linear algebra ;; text ;; is (1, 2, 4) in the span of (1, 0, 1) and (0, 1, 1) ;; ^no
+9 linear algebra ;; text ;; are (1, 2) and (2, 4) linearly independent ;; ^no\b
+9 linear algebra ;; text ;; are (1, 0, 0), (1, 1, 0) and (1, 1, 1) linearly independent ;; ^yes
+9 linear algebra ;; text ;; basis for the column space of [[1, 2, 3], [2, 4, 6], [1, 1, 1]] ;; (?=.*\(1, 2, 1\))(?=.*\(2, 4, 1\))
+9 linear algebra ;; text ;; do (1, 2) and (3, 4) span R² ;; ^yes
+9 linear algebra ;; text ;; null space of [[1, 2], [2, 4]] ;; \(−2, 1\)
+
+# Discrete math and number theory
+9 discrete ;; val ;; 17 mod 5 ;; 2
+9 discrete ;; val ;; 3^100 mod 7 ;; 4
+9 discrete ;; val ;; inverse of 3 mod 11 ;; 4
+9 discrete ;; text ;; solve 3x ≡ 4 (mod 7) ;; x ≡ 6 \(mod 7\)
+9 discrete ;; text ;; solve x ≡ 2 (mod 3), x ≡ 3 (mod 5) ;; x ≡ 8 \(mod 15\)
+9 discrete ;; dioph ;; solve 3x + 5y = 1 in integers ;; 3*x + 5*y - 1
+9 discrete ;; dioph ;; solve 6x + 9y = 21 in integers ;; 6*x + 9*y - 21
+9 discrete ;; text ;; solve 4x + 6y = 5 in integers ;; no (?:integer )?solutions?
+9 discrete ;; val ;; P(10, 3) ;; 720
+9 discrete ;; val ;; C(10, 3) ;; binomial(10, 3)
+9 discrete ;; val ;; 10 choose 3 ;; 120
+9 discrete ;; val ;; how many ways can the letters of BOOK be arranged ;; 12
+9 discrete ;; val ;; how many ways can a committee of 3 be chosen from 8 people ;; 56
+9 discrete ;; val ;; a(n) = 2a(n − 1) + 1, a(1) = 1. find a(5) ;; 31
+9 discrete ;; expr ;; solve the recurrence a(n) = 5a(n − 1) − 6a(n − 2), a(0) = 1, a(1) = 4 ;; 2*3**n - 2**n
+9 discrete ;; text ;; simplify (A and B) or (A and not B) ;; ^\s*a\s*$
+9 discrete ;; text ;; simplify not (A or B) ;; not a and not b|¬a ∧ ¬b
+9 discrete ;; text ;; truth table for p → q ;; T, F, T, T
+9 discrete ;; text ;; truth table for (p or q) → not p ;; F, F, T, T
+
+# Probability and statistics
+9 statistics ;; val ;; mean of 4, 8, 15, 16, 23, 42 ;; 18
+9 statistics ;; val ;; median of 3, 1, 4, 1, 5, 9 ;; Rational(7, 2)
+9 statistics ;; val ;; mode of 2, 3, 3, 5, 7, 7, 7, 9 ;; 7
+9 statistics ;; val ;; standard deviation of 2, 4, 4, 4, 5, 5, 7, 9 ;; 2
+9 statistics ;; val ;; sample standard deviation of 1, 2, 3, 4, 5 ;; sqrt(10)/2
+9 statistics ;; val ;; P(A) = 0.3, P(B) = 0.5 and P(A and B) = 0.1. find P(A or B) ;; Rational(7, 10)
+9 statistics ;; val ;; A and B are independent, P(A) = 1/3 and P(B) = 1/4. find P(A and B) ;; Rational(1, 12)
+9 statistics ;; val ;; P(A and B) = 0.12 and P(B) = 0.4. find P(A | B) ;; Rational(3, 10)
+9 statistics ;; val ;; binomial n = 10, p = 0.5, P(X = 3) ;; Rational(15, 128)
+9 statistics ;; val ;; binomial n = 5, p = 1/2, P(X ≤ 1) ;; Rational(3, 16)
+9 statistics ;; text ;; normal distribution with mean 100 and standard deviation 15, P(X < 130) ;; 0\.977
+9 statistics ;; val ;; z-score of 85 if the mean is 70 and the standard deviation is 10 ;; Rational(3, 2)
+9 statistics ;; expr ;; linear regression for (1, 2), (2, 4), (3, 5), (4, 4), (5, 5) ;; Rational(3, 5)*x + Rational(11, 5)
+9 statistics ;; val ;; a bag has 3 red and 5 blue marbles. what is the probability of drawing 2 red without replacement? ;; Rational(3, 28)
+
+# Word problems
+9 word problems ;; val ;; how many liters of a 20% solution must be mixed with 10 liters of a 50% solution to make a 30% solution? ;; 20
+9 word problems ;; val ;; Alice can paint a room in 3 hours and Bob can paint it in 6 hours. how long will it take them working together? ;; 2
+9 word problems ;; val ;; two trains leave the same station in opposite directions at 60 mph and 80 mph. how long until they are 420 miles apart? ;; 3
+9 word problems ;; val ;; a car travels 150 miles at 50 mph. how long does the trip take? ;; 3
+9 word problems ;; val ;; find the simple interest on $2000 at 5% for 3 years ;; 300
+9 word problems ;; text ;; $1000 is invested at 6% compounded annually for 2 years. how much is it worth? ;; 1,?123\.6
+9 word problems ;; text ;; $500 is invested at 4% compounded continuously for 10 years. find the amount ;; 745\.91
+9 word problems ;; val ;; John is 3 times as old as his son. in 10 years he will be twice as old as his son. how old is the son? ;; 10
+9 word problems ;; text ;; the sum of two consecutive integers is 41. find the integers ;; 20 and 21
+9 word problems ;; val ;; a number increased by 7 is 19. what is the number? ;; 12
+9 word problems ;; val ;; the length of a rectangle is 3 more than its width. the perimeter is 26. find the width ;; 5

@@ -19,14 +19,15 @@ from collections import OrderedDict
 from sympy import (Abs, And, E, Eq, FiniteSet, I, Interval, Matrix, Mul, Pow, Rational, S, Symbol, Union, apart,
                    cbrt, conjugate, exp, factor_list, log, oo, pi, real_root, root,
                    solve, solveset, sqrt, summation, sympify, Add, Complement, Intersection, EmptySet, nsimplify,
-                   sin, cos, tan)
+                   sin, cos, tan, asin, acos, atan, sec, csc, cot, diff, integrate, limit, series, binomial, factorial,
+                   gcd, lcm, expand, simplify)
 from sympy.calculus.util import continuous_domain, function_range
 from sympy.sets.conditionset import ConditionSet
 from sympy.parsing.sympy_parser import (convert_xor, implicit_multiplication_application, parse_expr,
                                         standard_transformations)
 
 TIMEOUT = 10
-SYMBOLS = {name: Symbol(name) for name in "abcdghkmnprstvxyz"}
+SYMBOLS = {name: Symbol(name) for name in "abcdghklmnprstvwxyz"}
 x, y = SYMBOLS["x"], SYMBOLS["y"]
 def unevaluated_eq(left, right):
     return Eq(left, right, evaluate=False)
@@ -35,7 +36,9 @@ def unevaluated_eq(left, right):
 REF_NAMESPACE = dict(SYMBOLS, Eq=unevaluated_eq, Rational=Rational, sqrt=sqrt, cbrt=cbrt, Abs=Abs, exp=exp, log=log, pi=pi, I=I,
                      And=And, Matrix=Matrix, conjugate=conjugate, summation=summation, oo=oo, S=S,
                      continuous_domain=continuous_domain, function_range=function_range, Interval=Interval,
-                     Union=Union, E=E, FiniteSet=FiniteSet, Complement=Complement, sin=sin, cos=cos, tan=tan)
+                     Union=Union, E=E, FiniteSet=FiniteSet, Complement=Complement, sin=sin, cos=cos, tan=tan,
+                     asin=asin, acos=acos, atan=atan, sec=sec, csc=csc, cot=cot, diff=diff, integrate=integrate,
+                     limit=limit, series=series, binomial=binomial, factorial=factorial, gcd=gcd, lcm=lcm)
 TRANSFORMS = standard_transformations + (implicit_multiplication_application, convert_xor)
 SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ", "0123456789-+n")
 SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
@@ -60,6 +63,7 @@ def sympy_text(s):
     """SmartCalc's math text → text SymPy can parse: 2√3 → 2sqrt(3), x² → x**(2), log₂(x) → logb(2,x)."""
     s = (s.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
          .replace("π", " pi ").replace("∞", "oo").replace("√_⟦", "√"))
+    s = re.sub(r"\|([^|]+)\|", r"(Abs(\1))", s)  # ln|x − 1| → ln(Abs(x − 1))
     out = ""
     i = 0
     while i < len(s):
@@ -149,6 +153,22 @@ def strip_label(answer):
     if m:
         return m.group(1)
     return answer.split(" = ")[-1] if " = " in answer else answer
+
+
+def without_units(text):
+    """'20 liters' → '20', '72π cm³/s' → '72π', '15%' → '15', '45°' → '45'."""
+    text = re.sub(r"\s*[%°]\s*$", "", text.strip())
+    return re.sub(r"(?<=[\dπ)])\s+[A-Za-z$][A-Za-z²³/. ]*$", "", text)
+
+
+def listed_values(answer):
+    """'x = π/6 or x = 5π/6', '±1, ±2, ±1/2', 'x = 60° or x = 240°' → the values."""
+    values = []
+    for piece in re.split(r"\s+or\s+|,\s*", answer.strip()):
+        piece = re.sub(r"^\s*[a-zθ]\s*=\s*", "", piece).replace("°", "").strip()
+        if piece:
+            values += [read_math(t) for t in plus_minus(piece)]
+    return values
 
 
 def solution_values(answer, var_names):
@@ -494,6 +514,7 @@ def grade(case, result):
     asked_decimals = has_decimal(case["input"])
     form = None
     var = None
+    extra = None
     if " | " in ref_text:
         ref_text, extra = [t.strip() for t in ref_text.rsplit(" | ", 1)]
         form = var = extra
@@ -542,7 +563,11 @@ def grade(case, result):
         for part in parts:
             expected = Intersection(expected, solveset(part, v, S.Reals))
         case["expected"] = str(expected)
-        return ("pass", "") if same_set(answer_set(answer, str(v)), expected) else ("wrong", "")
+        if not same_set(answer_set(answer, str(v)), expected):
+            return "wrong", ""
+        if form == "interval" and not re.search(r"[\[(]\s*[^,\[\]()]+,\s*[^,\[\]()]+[\])]|∅", answer + " " + " ".join(notes)):
+            return "wrong", "no interval notation"
+        return "pass", ""
 
     if kind == "set":
         case["expected"] = str(reference)
@@ -602,7 +627,9 @@ def grade(case, result):
             num, den = plain.as_numer_denom()
             if i_symbol in den.free_symbols or (plain.as_poly(i_symbol) is not None and plain.as_poly(i_symbol).degree() > 1)                     or plain.as_poly(i_symbol) is None and i_symbol in plain.free_symbols:
                 return "wrong", "not in the form a + bi"
-        got = read_math(strip_label(answer), complex_unit=True)
+        if form == "rationalized" and re.search(r"/\s*\(?[^()]*√", strip_label(answer)):
+            return "wrong", "a root is still underneath"
+        got = read_math(without_units(strip_label(answer)), complex_unit=True)
         if not close(numeric(got), numeric(reference)):
             return "wrong", ""
         if has_decimal(answer) and not asked_decimals and nsimplify(reference) == reference:
@@ -610,7 +637,10 @@ def grade(case, result):
         return "pass", ""
 
     if kind == "expr":
-        got = read_math(strip_label(answer))
+        got = read_math(re.sub(r"\s*\+\s*C\s*$", "", strip_label(answer)))
+        if form == "antiderivative":
+            # Antiderivatives can differ by a constant, so compare their derivatives.
+            return ("pass", "") if equivalent(diff(got, x), diff(reference, x)) else ("wrong", "")
         positive = form in ("logexpanded", "logcondensed") or reference.has(log) or reference.has(sqrt)
         if not equivalent(got, reference, positive=positive):
             return "wrong", ""
@@ -655,6 +685,45 @@ def grade(case, result):
 
     if kind == "text":
         return ("pass", "") if re.search(ref_text, answer + " " + " ".join(notes), re.I) else ("wrong", "")
+
+    if kind == "list":
+        expected = list(reference)
+        case["expected"] = ", ".join(str(v) for v in expected)
+        if not same_numbers([numeric(v) for v in listed_values(answer)], [numeric(v) for v in expected]):
+            return "wrong", ""
+        return "pass", ""
+
+    if kind == "ode":
+        # reference: f(x, y) for dy/dx = f, with "| x0, y0" for a starting value.
+        got = read_math(strip_label(answer))
+        c = Symbol("C")
+        rng = random.Random(3)
+        for _ in range(4):
+            point = {x: Rational(rng.randint(55, 190), 100), c: Rational(rng.randint(-200, 200), 100)}
+            slope = numeric(diff(got, x).subs(point))
+            want = numeric(reference.subs(y, got).subs(point))
+            if not close(slope, want):
+                return "wrong", "doesn't satisfy the equation"
+        if extra:
+            x0, y0 = [read_math(t) for t in extra.split(",")]
+            if c in got.free_symbols or not close(numeric(got.subs(x, x0)), numeric(y0)):
+                return "wrong", f"should pass through ({x0}, {y0})"
+        elif c not in got.free_symbols:
+            return "wrong", "no constant C"
+        return "pass", ""
+
+    if kind == "dioph":
+        k = SYMBOLS["k"]
+        values = dict(re.findall(r"([xy])\s*=\s*([^,;]+)", answer))
+        if set(values) != {"x", "y"}:
+            raise Unreadable(answer)
+        gx, gy = read_math(values["x"]), read_math(values["y"])
+        if expand(reference.subs({x: gx, y: gy})) != 0:
+            return "wrong", "doesn't satisfy the equation"
+        a, b = reference.coeff(x), reference.coeff(y)
+        if abs(gx.coeff(k)) != abs(b / gcd(a, b)):
+            return "wrong", "not every solution"
+        return "pass", ""
 
     raise RuntimeError(f"unknown kind {kind}")
 
