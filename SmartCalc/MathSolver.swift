@@ -189,6 +189,11 @@ enum MathSolver {
         if let between = try compoundInequality(prepared) { return between }
         if let inequalitySolution = try inequality(prepared) { return inequalitySolution }
         if let trigSolution = try trig(prepared) { return trigSolution }
+        // "y = x² − x − 6" on its own: y is already by itself, so give where the curve crosses the x-axis.
+        if target == nil, has(#"^\s*y\s*=[^=]+$"#, prepared), (polynomialToSolve(prepared)?.p.degree ?? 0) >= 2,
+           let crossings = try interceptPoints(prepared) {
+            return crossings
+        }
         let sides = prepared.split(separator: "=", omittingEmptySubsequences: false).map(String.init)
         switch sides.count {
         case 1:

@@ -1135,6 +1135,10 @@ for (problem, expected) in [
     ("largest root of f(x) = (x + 4)(x + 8)", "x = −4"),
     ("x-intercepts of f(x) = x² − x − 6", "(−2, 0) and (3, 0)"),
     ("x-intercepts of y = x² + 1", "No x-intercepts"),
+    ("y = x² − x − 6", "(−2, 0) and (3, 0)"),
+    ("y=x^2-x-6", "(−2, 0) and (3, 0)"),
+    ("y = x² + 1", "No x-intercepts"),
+    ("y = 2x + 3", "y = 2x + 3"),
     ("∛548 to the nearest hundredth", "8.18"),
     ("⁶√(5673²) to the nearest hundredth", "17.83"),
     ("⁵√(−4382) to the nearest hundredth", "−5.35"),
@@ -1160,6 +1164,12 @@ check("quiz domain is all real numbers", quizDomain?.answerText.lowercased().con
 let quizFormula = try? MathSolver.solve("r = ∛(V/π), find r when V = 500")
 check("quiz formula r = ∛(V/π) at V = 500", quizFormula?.answerText.hasPrefix("r = ") == true
       && close(quizFormula?.value, 5.419260701), "got \(String(describing: quizFormula?.answerText)) \(String(describing: quizFormula?.value))")
+calculator.reset()
+calculator.type("y~x^2>-x-6=")
+check("keypad y = x² − x − 6 gives the x-intercepts", calculator.solution?.answerText == "(−2, 0) and (3, 0)",
+      "got \(String(describing: calculator.solution?.answerText))")
+check("y = x² + 3x for x still solves for x", (try? MathSolver.solve("y = x² + 3x for x"))?.answerText.contains("x = ") == true,
+      "got \(String(describing: (try? MathSolver.solve("y = x² + 3x for x"))?.answerText))")
 let quizIrrational = try? MathSolver.solve("smallest root of x² − 2x − 1")
 check("quiz smallest root keeps the exact form", quizIrrational?.answerText.contains("√") == true
       && close(quizIrrational?.value, 1 - 2.0.squareRoot()), "got \(String(describing: quizIrrational?.answerText))")
