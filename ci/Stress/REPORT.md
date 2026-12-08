@@ -65,7 +65,7 @@
 | **Total** | **574** | **45% (260)** | **100% (574)** |
 
 - After the changes there are no crashes or timeouts, and all 574 answers come with worked steps.
-- The 999 logic tests pass. That includes all 707 from before tier 9, so nothing regressed.
+- The 1,001 logic tests pass. That includes all 707 from before tier 9, so nothing regressed.
 - Tier 7 was added after the first round. Its "before" column is the solver as it was then (`3e35c79`), which passed 18 of 68.
 - Tier 8 was added after tier 7. Its "before" column is the solver at `838229a`, which passed 35 of 55.
 - Tier 9 was added after tier 8. Its "before" column is the solver at `cb80ffd`, which passed 20 of 178. Each group was added, tested and run against the full suite before the next one started.
@@ -182,7 +182,7 @@ None of the 574 test problems fail. These are known limits beyond the suite:
 | Differential equations: dy/dx = f(x), y′ = p(x)y, and y′ + py = polynomial with p a constant. | Other first-order and second-order equations need methods the solver doesn't have. |
 | Cramer's rule goes up to 3 letters and Gaussian elimination up to 4. Vectors must be numbers. | Bigger systems don't fit the watch screen. |
 | Recurrence closed forms need order 1 or 2 with fraction roots. Fibonacci-style rules (irrational roots) aren't written in closed form. | Those need surds in powers. |
-| Boolean simplification goes up to 4 letters. Powers mod m need m ≤ 3·10⁹. | Bigger cases need more than a brute-force search, or overflow 64-bit math. |
+| Boolean simplification goes up to 4 letters. Number theory works in the watch's 32-bit whole numbers: answers that don't fit say "too big" instead of crashing. | Bigger cases need more than a brute-force search or bigger numbers. |
 | Normal-distribution answers are 4-place decimals. | There is no exact form. |
 | Word problems follow the patterns listed above. Age problems give the child's age. Rectangles need the perimeter, not the area. Other wordings get "I don't know" instead of a guess. | Free-form word problems need a language model, which the watch doesn't have. |
 | The graph on the answer card was checked in tests, not on a watch. | It needs a build on a device. |

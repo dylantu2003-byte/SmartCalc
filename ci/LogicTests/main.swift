@@ -1356,6 +1356,7 @@ for (problem, expected) in [
     ("17 mod 5", "2"),
     ("−7 mod 3", "2"),
     ("3^100 mod 7", "4"),
+    ("3^1000000006 mod 1000000007", "1"),  // Fermat; squares pass 32 bits, so this checks mulmod
     ("inverse of 3 mod 11", "4"),
     ("inverse of 4 mod 6", "No inverse"),
     ("solve 3x ≡ 4 (mod 7)", "x ≡ 6 (mod 7)"),

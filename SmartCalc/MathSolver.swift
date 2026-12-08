@@ -14041,6 +14041,18 @@ extension MathSolver {
     /// ((a mod m) + m) mod m: never negative.
     private static func mod(_ a: Int, _ m: Int) -> Int { ((a % m) + m) % m }
 
+    /// a·b mod m in double width, so it can't overflow: the watch's Int is 32-bit.
+    private static func mulmod(_ a: Int, _ b: Int, _ m: Int) -> Int {
+        m.dividingFullWidth(mod(a, m).multipliedFullWidth(by: mod(b, m))).remainder
+    }
+
+    /// a·b, or a "too big" error instead of a crash.
+    private static func checkedTimes(_ a: Int, _ b: Int) throws -> Int {
+        let (p, overflow) = a.multipliedReportingOverflow(by: b)
+        guard !overflow else { throw CalcError.overflow }
+        return p
+    }
+
     /// gcd(a, b) with a·s + b·t = gcd, for a, b ≥ 0.
     private static func extendedGCD(_ a: Int, _ b: Int) -> (g: Int, s: Int, t: Int) {
         if b == 0 { return (a, 1, 0) }
@@ -14070,7 +14082,7 @@ extension MathSolver {
         }
         let inverse = mod(e.s, m)
         steps.add("Work back up the divisions", MathRow.text("\(a) × \(factorText(.integer(e.s))) + \(m) × \(factorText(.integer(e.t))) = 1"))
-        steps.add("So \(a) × \(inverse) leaves 1 when divided by \(m)", MathRow.text("\(a) × \(inverse) = \(a * inverse) ≡ 1 (mod \(m))"))
+        steps.add("So \(a) × \(inverse) leaves 1 when divided by \(m)", MathRow.text("\(a) × \(inverse) ≡ 1 (mod \(m))"))
         return inverse
     }
 
@@ -14100,7 +14112,7 @@ extension MathSolver {
             return plainSolution(s, steps, String(inverse), notes: ["\(a)⁻¹ ≡ \(inverse) (mod \(m))"], number: .integer(inverse))
         }
         if let g = groups(#"^(-?\d+)\s*\^\s*\(?(\d+)\)?\s*(?:mod(?:ulo)?|%)\s*(\d+)$"#, t),
-           let a = Int(g[0]), let k = Int(g[1]), let m = Int(g[2]), m > 0, m <= 3_000_000_000 {
+           let a = Int(g[0]), let k = Int(g[1]), let m = Int(g[2]), m > 0 {
             // Square again and again: a, a², a⁴, a⁸, … mod m, then multiply the powers that add up to k.
             func power(_ p: Int) -> String { "\(a)" + (superscriptText(String(p)) ?? "^\(p)") }
             var square = mod(a, m)
@@ -14110,12 +14122,12 @@ extension MathSolver {
             while p <= k {
                 lines.append("\(power(p)) ≡ \(square)")
                 if k & p != 0 { used.append((p, square)) }
-                square = square * square % m
+                square = mulmod(square, square, m)
                 if p > k / 2 { break }
                 p *= 2
             }
             var result = 1 % m
-            for (_, value) in used { result = result * value % m }
+            for (_, value) in used { result = mulmod(result, value, m) }
             if k == 0 {
                 steps.add("Anything to the power 0 is 1", MathRow.text("\(power(0)) = 1"))
             } else {
@@ -14167,7 +14179,7 @@ extension MathSolver {
             var r = mod(b1, m1)
             if a1 % m1 != 1 % m1, m1 > 1 {
                 guard let inverse = inverseSteps(a1, m1, &steps) else { return nil }
-                r = mod(b1 * inverse, m1)
+                r = mulmod(b1, inverse, m1)
                 steps.add("Multiply both sides by \(inverse)", MathRow.text("\(x) ≡ \(b1) × \(inverse) ≡ \(r) (mod \(m1))"))
             }
             reduced.append((r, m1))
@@ -14185,8 +14197,8 @@ extension MathSolver {
                 steps.add("These can't both hold", MathRow.text("No solution"))
                 return plainSolution(s, steps, "No solution")
             }
-            let tValue = mod((difference / g0) * mod(e.s, step), step)
-            let lcm = current.m / g0 * next.m
+            let tValue = mulmod(difference / g0, e.s, step)
+            let lcm = try checkedTimes(current.m / g0, next.m)
             let value = mod(current.r + current.m * tValue, lcm)
             steps.add("t ≡ \(tValue) (mod \(step)), so \(x) = \(current.r) + \(current.m) × \(tValue)", MathRow.text("\(x) ≡ \(value) (mod \(lcm))"))
             current = (value, lcm)
@@ -14221,14 +14233,14 @@ extension MathSolver {
         steps.add("Work back up the divisions", MathRow.text("\(a) × \(factorText(.integer(s0))) + \(factorText(.integer(b))) × \(factorText(.integer(t0))) = \(e.g)"))
         let scale = c / e.g
         let (stepX, stepY) = (b / e.g, a / e.g)
-        var x0 = s0 * scale, y0 = t0 * scale
+        var x0 = try checkedTimes(s0, scale), y0 = try checkedTimes(t0, scale)
         if scale != 1 {
             steps.add("Multiply by \(scale)", MathRow.text("\(x) = \(x0), \(y) = \(y0) works"))
         }
         // Smallest x ≥ 0 makes the answer tidy.
         let shift = (mod(x0, abs(stepX)) - x0) / stepX
         x0 += stepX * shift
-        y0 -= stepY * shift
+        y0 -= try checkedTimes(stepY, shift)
         let xText = linearExpression([(.integer(x0), nil), (.integer(abs(stepX)), "k")]).row.plainText
         let yText = linearExpression([(.integer(y0), nil), (.integer(stepX < 0 ? stepY : -stepY), "k")]).row.plainText
         steps.add("Adding \(abs(stepX)) to \(x) and taking \(stepX < 0 ? -stepY : stepY) from \(y) keeps the total the same",
