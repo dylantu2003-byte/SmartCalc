@@ -182,7 +182,64 @@ struct AnswerCard: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            if let plot = solution.plot {
+                GraphView(plot: plot)
+            }
         }
+    }
+}
+
+/// A small graph of a curve with its key points marked.
+struct GraphView: View {
+    let plot: Plot
+
+    var body: some View {
+        Canvas { context, size in
+            guard let minX = plot.xs.min(), let maxX = plot.xs.max(), maxX > minX else { return }
+            let markYs = plot.marks.map(\.y)
+            let curveYs = plot.ys.filter { $0.isFinite }
+            let base = markYs.isEmpty ? curveYs : markYs
+            guard var minY = base.min(), var maxY = base.max() else { return }
+            let pad = max(2, (maxY - minY) * 0.6)
+            minY -= pad
+            maxY += pad
+            func point(_ x: Double, _ y: Double) -> CGPoint {
+                CGPoint(x: (x - minX) / (maxX - minX) * size.width, y: size.height - (y - minY) / (maxY - minY) * size.height)
+            }
+            var axes = Path()
+            if minY <= 0 && maxY >= 0 {
+                axes.move(to: point(minX, 0))
+                axes.addLine(to: point(maxX, 0))
+            }
+            if minX <= 0 && maxX >= 0 {
+                axes.move(to: point(0, minY))
+                axes.addLine(to: point(0, maxY))
+            }
+            context.stroke(axes, with: .color(.gray), lineWidth: 1)
+            var curve = Path()
+            var drawing = false
+            for (x, y) in zip(plot.xs, plot.ys) {
+                guard y.isFinite, y > minY - 10 * pad, y < maxY + 10 * pad else {
+                    drawing = false
+                    continue
+                }
+                if drawing {
+                    curve.addLine(to: point(x, y))
+                } else {
+                    curve.move(to: point(x, y))
+                    drawing = true
+                }
+            }
+            context.stroke(curve, with: .color(.accentColor), lineWidth: 2)
+            for mark in plot.marks {
+                let p = point(mark.x, mark.y)
+                context.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.orange))
+            }
+        }
+        .frame(height: 110)
+        .clipped()
+        .accessibilityElement()
+        .accessibilityLabel("Graph marking " + plot.marks.map(\.label).joined(separator: ", "))
     }
 }
 

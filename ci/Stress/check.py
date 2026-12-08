@@ -689,7 +689,7 @@ def grade(case, result):
     if kind == "list":
         expected = list(reference)
         case["expected"] = ", ".join(str(v) for v in expected)
-        if not same_numbers([numeric(v) for v in listed_values(answer)], [numeric(v) for v in expected]):
+        if not same_numbers([numeric(v) for v in listed_values(answer)], [numeric(sympify(v)) for v in expected]):
             return "wrong", ""
         return "pass", ""
 

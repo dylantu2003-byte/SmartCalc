@@ -18,6 +18,20 @@ struct MathSolution: Equatable {
     var value: Double? = nil
     /// The exact answer, so the calculator can keep working with fractions.
     var number: Num? = nil
+    /// A graph to draw, with its key points marked.
+    var plot: Plot? = nil
+}
+
+/// Points along a curve and the points to mark on it.
+struct Plot: Equatable {
+    struct Mark: Equatable {
+        let x: Double
+        let y: Double
+        let label: String
+    }
+    var xs: [Double]
+    var ys: [Double]
+    var marks: [Mark]
 }
 
 private struct StepList {
@@ -7069,6 +7083,7 @@ extension MathSolver {
         let text = topicText(original)
         if let found = try preAlgebraRequest(text) { return found }
         if let found = try moreAlgebraRequest(text) { return found }
+        if let found = try graphingRequest(text) { return found }
         if let found = try matrixRequest(text) { return found }
         if let found = try complexRequest(text) { return found }
         if let found = try divisionRequest(text) { return found }
@@ -11790,5 +11805,340 @@ extension MathSolver {
         let answer = MathRow.text("\(call) = ") + worked.answer
         return MathSolution(problem: MathRow.text("\(name)(\(v)) piecewise, \(call)"), steps: steps.steps, answer: answer,
                             answerText: answer.plainText, value: worked.value, number: worked.number)
+    }
+}
+
+// MARK: - Functions and graphing: transformations, asymptotes and holes, end behavior, even/odd, one-to-one, graphs
+
+extension MathSolver {
+
+    fileprivate static func graphingRequest(_ s: String) throws -> MathSolution? {
+        if let found = try transformationRequest(s) { return found }
+        if let found = try asymptoteRequest(s) { return found }
+        if let found = endBehavior(s) { return found }
+        if let found = try evenOddRequest(s) { return found }
+        if let found = try oneToOneRequest(s) { return found }
+        if let found = try graphRequest(s) { return found }
+        return nil
+    }
+
+    /// "f(x) = …" or "y = …": the name to write, the letter and the expression.
+    private static func definedFunction(_ text: String) -> (name: String, v: String, e: MathExpr)? {
+        let body = text.trimmingCharacters(in: CharacterSet(charactersIn: " .?:"))
+        let name = groups(#"^\s*([a-z])\s*\(\s*[a-z]\s*\)\s*="#, body)?.first.map { "\($0)(x)" } ?? "y"
+        guard let e = try? MathParser.parse(stripFunctionName(body)), e.variables.count == 1, let v = e.variables.first else { return nil }
+        return (name.replacingOccurrences(of: "(x)", with: "(\(v))"), v, e)
+    }
+
+    /// a·parent(x − h) + k for the parents x², x³, |x|, √x, ∛x, 1/x and x.
+    private static func transformationParts(_ e: MathExpr, v: String) -> (a: Num, h: Num, k: Num, parent: String)? {
+        func constant(_ x: MathExpr) -> Num? { x.variables.isEmpty ? try? evaluate(x) : nil }
+        var body = stripped(e)
+        var k = Num.zero
+        switch body {
+        case .add(let l, let r) where constant(r) != nil:
+            k = constant(r)!
+            body = l
+        case .add(let l, let r) where constant(l) != nil:
+            k = constant(l)!
+            body = r
+        case .subtract(let l, let r) where constant(r) != nil:
+            k = constant(r)!.negated
+            body = l
+        default:
+            break
+        }
+        // −2|x + 1| parses as (−2)·|x + 1|
+        func scale(_ x: MathExpr) -> (Num, MathExpr) {
+            switch x {
+            case .group(let inner):
+                return scale(inner)
+            case .negate(let inner):
+                let (a, rest) = scale(inner)
+                return (a.negated, rest)
+            case .multiply(let l, let inner, _) where constant(l) != nil:
+                let (a, rest) = scale(inner)
+                return (constant(l)!.times(a), rest)
+            case .multiply(let inner, let r, _) where constant(r) != nil:
+                let (a, rest) = scale(inner)
+                return (constant(r)!.times(a), rest)
+            default:
+                return (.one, x)
+            }
+        }
+        let (a, core) = scale(body)
+        func shift(_ base: MathExpr) -> Num? {
+            switch stripped(base) {
+            case .variable(let n) where n == v: return .zero
+            case .subtract(.variable(let n), let c) where n == v: return constant(c)
+            case .add(.variable(let n), let c) where n == v: return constant(c)?.negated
+            default: return nil
+            }
+        }
+        switch core {
+        case .power(let base, .number(let n)):
+            guard let h = shift(base), let p = n.integer, p >= 2 else { return nil }
+            return (a, h, k, v + (superscriptText(String(p)) ?? "^\(p)"))
+        case .function("abs", let base):
+            guard let h = shift(base) else { return nil }
+            return (a, h, k, "|\(v)|")
+        case .root(let base):
+            guard let h = shift(base) else { return nil }
+            return (a, h, k, "√\(v)")
+        case .function("root_3", let base):
+            guard let h = shift(base) else { return nil }
+            return (a, h, k, "∛\(v)")
+        case .fraction(.number(let one), let base), .divide(.number(let one), let base):
+            guard one.isOne, let h = shift(base) else { return nil }
+            return (a, h, k, "1/\(v)")
+        default:
+            guard let h = shift(core) else { return nil }
+            return (a, h, k, v)
+        }
+    }
+
+    /// "describe the transformation from f(x) = x² to g(x) = (x − 3)² + 2".
+    private static func transformationRequest(_ s: String) throws -> MathSolution? {
+        guard has(#"\btransform(?:ation|ations|ed|s)?\b|\bshifts?\b"#, s) else { return nil }
+        let definitions = allGroups(#"\b([a-z])\s*\(\s*([a-z])\s*\)\s*=\s*(.+?)(?=\s*(?:,|;|\bto\b|\bfrom\b|\bcompared\b|\brelative\b|\band\b|$))"#, s)
+        var best: (name: String, a: Num, h: Num, k: Num, parent: String, e: MathExpr)? = nil
+        var parents: [String] = []
+        for d in definitions {
+            guard let e = try? MathParser.parse(d[2]), let t = transformationParts(e, v: d[1]) else { continue }
+            if t.a.isOne && t.h.isZero && t.k.isZero {
+                parents.append(t.parent)
+            } else if best == nil || d[0] == "g" {
+                best = (name: "\(d[0])(\(d[1]))", a: t.a, h: t.h, k: t.k, parent: t.parent, e: e)
+            }
+        }
+        guard let g = best, parents.allSatisfy({ $0 == g.parent }) else { return nil }
+        var moves: [String] = []
+        var steps = StepList()
+        steps.add("Compare with the parent function y = \(g.parent): it has the form a·f(x − h) + k",
+                  MathRow.text("a = \(g.a.plainText), h = \(g.h.plainText), k = \(g.k.plainText)"))
+        if g.a.isNegative {
+            moves.append("reflect over the x-axis")
+            steps.add("a is negative, so the graph flips over the x-axis", MathRow.text("reflect over the x-axis"))
+        }
+        let size = g.a.isNegative ? g.a.negated : g.a
+        if !size.isOne {
+            let move = size.double > 1 ? "stretch vertically by a factor of \(size.plainText)" : "compress vertically by a factor of \(size.plainText)"
+            moves.append(move)
+            steps.add("|a| = \(size.plainText)", MathRow.text(move))
+        }
+        if !g.h.isZero {
+            let move = g.h.isNegative ? "shift left \(g.h.negated.plainText)" : "shift right \(g.h.plainText)"
+            moves.append(move)
+            steps.add("h = \(g.h.plainText) moves the graph sideways (x − h inside means right h)", MathRow.text(move))
+        }
+        if !g.k.isZero {
+            let move = g.k.isNegative ? "shift down \(g.k.negated.plainText)" : "shift up \(g.k.plainText)"
+            moves.append(move)
+            steps.add("k = \(g.k.plainText) outside moves it up or down", MathRow.text(move))
+        }
+        let answer = moves.isEmpty ? "No change" : sentence(moves, ", ")
+        return MathSolution(problem: MathRow.text("\(g.name) = ") + g.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                            notes: ["Parent: y = \(g.parent)"])
+    }
+
+    /// ["shift right 3", "shift up 2"] → "Shift right 3, shift up 2".
+    private static func sentence(_ parts: [String], _ separator: String) -> String {
+        let joined = parts.joined(separator: separator)
+        return joined.prefix(1).uppercased() + joined.dropFirst()
+    }
+
+    /// "asymptotes of f(x) = (2x + 1)/(x − 3)", "holes of …", "asymptotes and holes of …".
+    private static func asymptoteRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:the\s+)?((?:vertical\s+|horizontal\s+|slant\s+|oblique\s+)?asymptotes?(?:\s+and\s+holes?)?|holes?(?:\s+and\s+(?:the\s+)?asymptotes?)?)\s+(?:of\s+)?(?:the\s+graph\s+of\s+)?(.+)$"#, s),
+              let f = definedFunction(g[1]) else { return nil }
+        let v = f.v
+        let top: MathExpr, bottom: MathExpr
+        switch stripped(f.e) {
+        case .fraction(let t, let b), .divide(let t, let b):
+            top = t
+            bottom = b
+        default:
+            return nil
+        }
+        guard var p = try? polynomial(top, variable: v), var q = try? polynomial(bottom, variable: v), q.degree >= 1 else { return nil }
+        var steps = StepList()
+        steps.add("Look at the top and bottom", MathRow.text("top: " + polyText(p, v) + ", bottom: " + polyText(q, v)))
+        var holes: [(x: Num, y: Num)] = []
+        for r in realRoots(of: q) where r.rational != nil && p.value(at: r).isZero {
+            let factor = Poly(r.negated, .one)
+            while q.degree >= 1, q.value(at: r).isZero, p.value(at: r).isZero,
+                  let dq = try? polyDivide(q, by: factor), let dp = try? polyDivide(p, by: factor) {
+                q = dq.quotient
+                p = dp.quotient
+            }
+            let qr = q.value(at: r)
+            if !qr.isZero {
+                let y = try p.value(at: r).divided(by: qr)
+                holes.append((r, y))
+                steps.add("\(polyText(factor, v)) cancels from the top and bottom, so there is a hole at \(v) = \(r.plainText)",
+                          MathRow.text("(\(polyText(p, v)))/(\(polyText(q, v))), hole at " + pointRow(r, y).plainText))
+            }
+        }
+        let vertical = realRoots(of: q)
+        var parts: [String] = []
+        if !holes.isEmpty { parts.append("Hole at " + holes.map { pointRow($0.x, $0.y).plainText }.joined(separator: " and ")) }
+        if vertical.isEmpty {
+            steps.add("The bottom is never 0, so there is no vertical asymptote", MathRow.text("no vertical asymptote"))
+        } else {
+            let list = vertical.map { "\(v) = \($0.plainText)" }.joined(separator: " and ")
+            steps.add("The bottom is 0 there (and the top isn't)", MathRow.text("vertical asymptote: " + list))
+            parts.append("vertical asymptote " + list)
+        }
+        if q.degree == 0 {
+            steps.add("Nothing is left on the bottom, so the graph is a line or curve with a gap", MathRow.text("no horizontal or slant asymptote"))
+        } else if p.degree < q.degree {
+            steps.add("The top's degree is smaller than the bottom's", MathRow.text("horizontal asymptote: y = 0"))
+            parts.append("horizontal asymptote y = 0")
+        } else if p.degree == q.degree {
+            let ratio = try p.leading.divided(by: q.leading)
+            steps.add("The degrees are equal, so divide the leading coefficients", MathRow.text("horizontal asymptote: y = \(ratio.plainText)"))
+            parts.append("horizontal asymptote y = \(ratio.plainText)")
+        } else if p.degree == q.degree + 1 {
+            let division = try polyDivide(p, by: q)
+            let line = polyText(division.quotient, v).replacingOccurrences(of: v, with: "x")
+            steps.add("The top's degree is one more, so divide: the quotient is the slant asymptote", MathRow.text("slant asymptote: y = " + line))
+            parts.append("slant asymptote y = " + line)
+        } else {
+            steps.add("The top's degree is more than one bigger, so there is no horizontal or slant asymptote", MathRow.text("none"))
+        }
+        let answer = parts.isEmpty ? "No asymptotes or holes" : sentence(parts, "; ")
+        return MathSolution(problem: MathRow.text("\(f.name) = ") + f.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// "end behavior of f(x) = −2x³ + x".
+    private static func endBehavior(_ s: String) -> MathSolution? {
+        guard let g = groups(#"^(?:the\s+)?end\s+behaviou?r\s+(?:of\s+)?(?:the\s+graph\s+of\s+)?(.+)$"#, s),
+              let f = definedFunction(g[0]), let p = try? polynomial(f.e, variable: f.v), p.degree >= 1 else { return nil }
+        let v = f.v
+        let call = f.name == "y" ? "y" : f.name
+        let rightUp = !p.leading.isNegative
+        let leftUp = p.degree % 2 == 0 ? rightUp : !rightUp
+        let right = rightUp ? "∞" : "−∞"
+        let left = leftUp ? "∞" : "−∞"
+        var steps = StepList()
+        let lead = Poly.term(p.leading, power: p.degree, variable: v)
+        steps.add("For large \(v) the leading term \(lead.row.plainText) decides everything", lead.row)
+        steps.add("Degree \(p.degree) is \(p.degree % 2 == 0 ? "even" : "odd") and the leading coefficient is \(p.leading.isNegative ? "negative" : "positive")",
+                  MathRow.text("as \(v) → ∞, \(call) → \(right); as \(v) → −∞, \(call) → \(left)"))
+        let answer = "As \(v) → ∞, \(call) → \(right); as \(v) → −∞, \(call) → \(left)"
+        return MathSolution(problem: MathRow.text("\(f.name) = ") + f.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// "is f(x) = x⁴ − 3x² even, odd or neither".
+    private static func evenOddRequest(_ s: String) throws -> MathSolution? {
+        guard has(#"\beven\b"#, s), has(#"\bodd\b"#, s),
+              let g = groups(#"^(?:is\s+|determine\s+(?:if|whether)\s+)?(?:the\s+function\s+)?(.+?)\s+(?:is\s+)?(?:an?\s+)?(?:even|odd)\b"#, s),
+              let f = definedFunction(g[0]) else { return nil }
+        let v = f.v
+        let flippedE = replacing(f.e, part: .variable(v), with: .group(.negate(.variable(v))))
+        var steps = StepList()
+        var shown = flippedE.row
+        if let p = try? polynomial(f.e, variable: v) {
+            var flipped = p
+            for k in 0...flipped.degree where k % 2 == 1 { flipped.c[k] = flipped.c[k].negated }
+            shown = flipped.expression(v).row
+        }
+        steps.add("Replace \(v) with −\(v)", MathRow.text("f(−\(v)) = ") + shown)
+        var even = true
+        var odd = true
+        for t in [0.7, 1.3, 2.1, 3.4] {
+            guard let a = try? evaluate(substitute(f.e, variable: v, with: .approx(t))).double,
+                  let b = try? evaluate(substitute(f.e, variable: v, with: .approx(-t))).double else { return nil }
+            if abs(a - b) > 1e-9 * max(1, abs(a)) { even = false }
+            if abs(a + b) > 1e-9 * max(1, abs(a)) { odd = false }
+        }
+        let answer: String
+        if even {
+            answer = "Even: f(−\(v)) = f(\(v))"
+        } else if odd {
+            answer = "Odd: f(−\(v)) = −f(\(v))"
+        } else {
+            answer = "Neither: f(−\(v)) is not f(\(v)) or −f(\(v))"
+        }
+        steps.add(even ? "It's the same as f(\(v))" : (odd ? "It's exactly −f(\(v))" : "It's neither f(\(v)) nor −f(\(v))"), MathRow.text(answer))
+        return MathSolution(problem: MathRow.text("\(f.name) = ") + f.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                            notes: even ? ["The graph is symmetric about the y-axis"] : (odd ? ["The graph is symmetric about the origin"] : []))
+    }
+
+    /// "is f(x) = x³ + 1 one-to-one": a polynomial is one-to-one when f′ never changes sign.
+    private static func oneToOneRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:is\s+|determine\s+(?:if|whether)\s+)?(?:the\s+function\s+)?(.+?)\s+(?:is\s+)?(?:a\s+)?one[\s-]*to[\s-]*one(?:\s+function)?$"#, s),
+              let f = definedFunction(g[0]), let p = try? polynomial(f.e, variable: f.v), p.degree >= 1 else { return nil }
+        let v = f.v
+        let slope = p.derivative
+        var steps = StepList()
+        steps.add("Use the slope: a one-to-one function only goes up or only goes down", MathRow.text("f′(\(v)) = " + polyText(slope, v)))
+        let roots = realRoots(of: slope).map(\.double).sorted()
+        var tests: [Double] = roots.isEmpty ? [0] : [roots[0] - 1, roots[roots.count - 1] + 1]
+        for (l, r) in zip(roots, roots.dropFirst()) { tests.append((l + r) / 2) }
+        let values = tests.map { slope.value(at: .approx($0)).double }
+        let up = values.contains { $0 > 1e-12 }
+        let down = values.contains { $0 < -1e-12 }
+        let answer: String
+        if up && down {
+            var reason = "f′(\(v)) changes sign, so the graph turns around and fails the horizontal line test"
+            if p.degree % 2 == 0, (1...p.degree).allSatisfy({ $0 % 2 == 0 || p.c[$0].isZero }) {
+                reason += ": f(−1) = f(1) = \(p.value(at: .one).plainText)"
+            }
+            answer = "No: " + reason
+        } else {
+            answer = "Yes: f′(\(v)) never changes sign, so every horizontal line hits the graph at most once"
+        }
+        steps.add(up && down ? "f′ is positive in some places and negative in others" : "f′ is never negative (or never positive)", MathRow.text(answer))
+        return MathSolution(problem: MathRow.text("\(f.name) = ") + f.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// "graph y = x² − 4": the intercepts and turning point, with a picture.
+    private static func graphRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:graph|plot|sketch|draw)\s+(?:the\s+graph\s+of\s+)?(?:the\s+function\s+)?(.+)$"#, s),
+              let f = definedFunction(g[0]) else { return nil }
+        let v = f.v
+        var marks: [Plot.Mark] = []
+        var parts: [String] = []
+        var steps = StepList()
+        if let p = try? polynomial(f.e, variable: v), p.degree >= 1 {
+            let roots = realRoots(of: p).sorted { $0.double < $1.double }
+            if roots.isEmpty {
+                steps.add("Set \(f.name) = 0: no real solutions", MathRow.text("no x-intercepts"))
+            } else {
+                let points = roots.map { pointRow($0, .zero).plainText }
+                steps.add("x-intercepts: set \(f.name) = 0 and solve", MathRow.text(points.joined(separator: ", ")))
+                parts.append("x-intercepts: " + points.joined(separator: ", "))
+                marks += roots.map { Plot.Mark(x: $0.double, y: 0, label: pointRow($0, .zero).plainText) }
+            }
+            let c = p.value(at: .zero)
+            steps.add("y-intercept: put \(v) = 0", MathRow.text(pointRow(.zero, c).plainText))
+            parts.append("y-intercept: " + pointRow(.zero, c).plainText)
+            marks.append(Plot.Mark(x: 0, y: c.double, label: pointRow(.zero, c).plainText))
+            if p.degree == 2 {
+                let h = try p.c[1].negated.divided(by: p.c[2].times(.integer(2)))
+                let k = p.value(at: h)
+                steps.add("Vertex: \(v) = −b/(2a) = \(h.plainText)", MathRow.text(pointRow(h, k).plainText))
+                parts.append("vertex: " + pointRow(h, k).plainText)
+                marks.append(Plot.Mark(x: h.double, y: k.double, label: pointRow(h, k).plainText))
+            }
+        } else if let c = try? evaluate(substitute(f.e, variable: v, with: .zero)) {
+            steps.add("y-intercept: put \(v) = 0", MathRow.text(pointRow(.zero, c).plainText))
+            parts.append("y-intercept: " + pointRow(.zero, c).plainText)
+            marks.append(Plot.Mark(x: 0, y: c.double, label: pointRow(.zero, c).plainText))
+        }
+        let xsMarked = marks.map(\.x)
+        let low = min((xsMarked.min() ?? 0) - 2, -5)
+        let high = max((xsMarked.max() ?? 0) + 2, 5)
+        var xs: [Double] = []
+        var ys: [Double] = []
+        for i in 0...80 {
+            let x = low + (high - low) * Double(i) / 80
+            xs.append(x)
+            ys.append((try? evaluate(substitute(f.e, variable: v, with: .approx(x))).double) ?? .nan)
+        }
+        let answer = parts.isEmpty ? "Graph of \(f.name)" : parts.joined(separator: "; ")
+        return MathSolution(problem: MathRow.text("\(f.name) = ") + f.e.row, steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                            plot: Plot(xs: xs, ys: ys, marks: marks))
     }
 }

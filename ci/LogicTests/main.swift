@@ -1231,6 +1231,25 @@ check("is x − 2 a factor: yes", (try? MathSolver.solve("is x − 2 a factor of
 check("vertex form", (try? MathSolver.solve("vertex form of y = 2x² − 8x + 3"))?.answerText.contains("2(x − 2)² − 5") == true,
       "got \(String(describing: (try? MathSolver.solve("vertex form of y = 2x² − 8x + 3"))?.answerText))")
 
+// MARK: Tier 9: functions and graphing
+for (problem, expected) in [
+    ("describe the transformation from f(x) = x² to g(x) = (x − 3)² + 2", "Shift right 3, shift up 2"),
+    ("transformations of g(x) = −2|x + 1| − 4 from f(x) = |x|", "Reflect over the x-axis, stretch vertically by a factor of 2, shift left 1, shift down 4"),
+    ("asymptotes of f(x) = (2x + 1)/(x − 3)", "Vertical asymptote x = 3; horizontal asymptote y = 2"),
+    ("holes of f(x) = (x² − 4)/(x − 2)", "Hole at (2, 4)"),
+    ("end behavior of f(x) = −2x³ + x", "As x → ∞, f(x) → −∞; as x → −∞, f(x) → ∞"),
+    ("is f(x) = x² + x even, odd or neither", "Neither: f(−x) is not f(x) or −f(x)"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("functions \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("functions \(problem) has steps", got?.steps.isEmpty == false)
+}
+let graphed = try? MathSolver.solve("graph y = x² − 4")
+check("graph y = x² − 4 marks 4 points", graphed?.plot?.marks.count == 4 && graphed?.answerText.contains("(−2, 0)") == true,
+      "got \(String(describing: graphed?.answerText)) marks \(String(describing: graphed?.plot?.marks.count))")
+check("is x² one-to-one: no", (try? MathSolver.solve("is f(x) = x² one-to-one"))?.answerText.hasPrefix("No") == true)
+check("is x³ + 1 one-to-one: yes", (try? MathSolver.solve("is f(x) = x³ + 1 one-to-one"))?.answerText.hasPrefix("Yes") == true)
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
