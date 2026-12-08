@@ -7084,6 +7084,7 @@ extension MathSolver {
         if let found = try linearAlgebraRequest(text) { return found }
         if let found = try discreteRequest(text, original: original) { return found }
         if let found = try statisticsRequest(text) { return found }
+        if let found = try wordProblemRequest(text) { return found }
         if let found = try preAlgebraRequest(text) { return found }
         if let found = try moreAlgebraRequest(text) { return found }
         if let found = try graphingRequest(text) { return found }
@@ -14923,5 +14924,196 @@ extension MathSolver {
         }
         guard let value = result else { return nil }
         return statSolution(s, steps, MathRow.text(show(value)), number: value)
+    }
+}
+
+// MARK: - Word problems: mixture, work, distance, interest, age, consecutive integers, numbers, rectangles
+
+extension MathSolver {
+
+    /// What the words say, the equation they make, and how to word the answer from its solution.
+    private typealias WordSetup = (setup: [(String, String)], equation: String, answer: (Num) -> String)
+
+    fileprivate static func wordProblemRequest(_ s: String) throws -> MathSolution? {
+        if let found = interestProblem(s) { return found }
+        guard let w = wordSetup(s) else { return nil }
+        let solved = try solve(w.equation)
+        guard let value = solved.number else { return nil }
+        var steps = StepList()
+        for (why, math) in w.setup { steps.add(why, MathRow.text(math)) }
+        steps.add("The equation", MathRow.text(w.equation))
+        for step in solved.steps { steps.add(step.explanation, step.math) }
+        let answer = w.answer(value)
+        return MathSolution(problem: MathRow.text(s), steps: steps.steps, answer: MathRow.text(answer), answerText: answer,
+                            value: value.double, number: value)
+    }
+
+    private static let wordNumber = #"(\d+(?:\.\d+)?)"#
+    private static let smallNumbers = ["a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+                                       "seven": 7, "eight": 8, "nine": 9, "ten": 10]
+
+    /// "twice" → 2, "half" → 1/2, "3 times" or "three times" → 3.
+    private static func timesValue(_ text: String) -> String? {
+        if text == "twice" { return "2" }
+        if text == "half" { return "1/2" }
+        guard let first = text.split(separator: " ").first.map(String.init) else { return nil }
+        return Int(first).map(String.init) ?? smallNumbers[first].map(String.init)
+    }
+
+    private static func wordSetup(_ s: String) -> WordSetup? {
+        let n = wordNumber
+        let speed = #"\s*(mph|km/h|kph|miles\s+per\s+hour|kilometers\s+per\s+hour|m/s|ft/s)"#
+
+        // Mixture: pure amount before = pure amount after.
+        if let g = groups(#"how\s+(?:many|much)\s+(\w+)\s+of\s+(?:a\s+|an\s+)?"# + n + #"\s*%.*?\bmix(?:ed)?\s+with\s+"# + n
+                          + #"\s+(?:\w+\s+)?of\s+(?:a\s+|an\s+)?"# + n + #"\s*%.*?\b(?:make|get|produce|obtain|give|form)\s+(?:a\s+|an\s+)?"# + n + #"\s*%"#, s) {
+            let (unit, p1, amount, p2, p3) = (g[0], g[1], g[2], g[3], g[4])
+            return ([("Let x = \(unit) of the \(p1)% one. The pure part before mixing equals the pure part after", "\(p1)% of x + \(p2)% of \(amount) = \(p3)% of (x + \(amount))"),
+                     ("Multiply by 100 to clear the percents", "\(p1)x + \(p2) × \(amount) = \(p3)(x + \(amount))")],
+                    "\(p1)x + \(p2) × \(amount) = \(p3)(x + \(amount))", { "x = \($0.plainText) \(unit)" })
+        }
+
+        // Work: each does 1/a of the job per hour; together the parts make one job.
+        if s.contains("together"),
+           let g = groups(#"\bcan\s+.*?\bin\s+"# + n + #"\s+(hours?|minutes?|days?|weeks?).*?\bcan\s+.*?\bin\s+"# + n + #"\s+(?:hours?|minutes?|days?|weeks?)"#, s) {
+            let (a, unit, b) = (g[0], g[1], g[2])
+            let one = unit.hasSuffix("s") ? String(unit.dropLast()) : unit
+            return ([("In t \(one)s together, one does t/\(a) of the job and the other t/\(b)", "t/\(a) + t/\(b)"),
+                     ("The two parts make one whole job", "= 1")],
+                    "t/\(a) + t/\(b) = 1", { "t = \($0.plainText) \($0.isOne ? one : one + "s")" })
+        }
+
+        // Two travellers: apart (or together) at the sum of the speeds, or the difference going the same way.
+        if let g = groups(#"\b(opposite\s+directions?|toward(?:s)?\s+each\s+other|same\s+direction)\b.*?\bat\s+"# + n + #"(?:"# + speed + #")?\s+and\s+"# + n
+                          + #"(?:"# + speed + #")?.*?\b"# + n + #"\s+(?:miles|km|kilometers|meters|m)\s+apart"#, s),
+           let r1 = Double(g[1]), let r2 = Double(g[3]) {
+            let same = g[0].hasPrefix("same")
+            let (fast, slow) = r1 >= r2 ? (g[1], g[3]) : (g[3], g[1])
+            let unit = g[4].hasSuffix("/s") ? "seconds" : "hours"
+            return ([(same ? "Same direction: the gap grows by the difference of the speeds" : "The gap changes by the sum of the speeds", same ? "\(fast) − \(slow)" : "\(g[1]) + \(g[3])"),
+                     ("Distance = speed × time", "d = rt")],
+                    same ? "\(fast)t − \(slow)t = \(g[5])" : "\(g[1])t + \(g[3])t = \(g[5])", { "t = \($0.plainText) \(unit)" })
+        }
+
+        // One trip: d = rt.
+        let moves = #"\b(?:travels|travelled|traveled|drives|drove|goes|went|walks|walked|runs|ran|rides|rode|flies|flew|covers)\s+"#
+        if let g = groups(moves + n + #"\s+(miles|km|kilometers|meters|feet)\s+at\s+(?:a\s+(?:speed|rate)\s+of\s+)?"# + n + speed, s) {
+            let unit = g[3].hasSuffix("/s") ? "seconds" : "hours"
+            return ([("Distance = speed × time", "d = rt")], "\(g[2])t = \(g[0])", { "t = \($0.plainText) \(unit)" })
+        }
+        if let g = groups(moves + n + #"\s+(miles|km|kilometers|meters|feet)\s+in\s+"# + n + #"\s+(hours?|minutes?|seconds?)"#, s) {
+            let per = g[3].hasSuffix("s") ? String(g[3].dropLast()) : g[3]
+            return ([("Distance = speed × time", "d = rt")], "\(g[2])r = \(g[0])", { "r = \($0.plainText) \(g[1]) per \(per)" })
+        }
+
+        // Age: now parent = k₁·child; in (or ago) N years parent ± N = k₂(child ± N).
+        let times = #"(twice|half|(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\s+times)"#
+        if let g = groups(#"\bis\s+"# + times + #"\s+as\s+old\s+as\s+(?:his|her|their|the)?\s*(\w+).*?\b(?:in\s+(\d+)\s+years?|(\d+)\s+years?\s+ago)\b.*?\b(?:will\s+be|was|were)\s+"# + times + #"\s+as\s+old"#, s),
+           let k1 = timesValue(g[0]), let k2 = timesValue(g[4]) {
+            let child = g[1]
+            let (sign, years) = g[2].isEmpty ? ("−", g[3]) : ("+", g[2])
+            return ([("Let c = the \(child)'s age now, so the other is \(k1)c", "\(k1)c"),
+                     (g[2].isEmpty ? "\(years) years ago both were \(years) younger" : "In \(years) years both are \(years) older", "\(k1)c \(sign) \(years) = \(k2)(c \(sign) \(years))")],
+                    "\(k1)c \(sign) \(years) = \(k2)(c \(sign) \(years))", { "\(child.prefix(1).uppercased() + child.dropFirst()) = \($0.plainText) years old" })
+        }
+
+        // Consecutive integers: n, n + 1, … (n + 2, n + 4, … for even or odd).
+        if let g = groups(#"\bsum\s+of\s+(two|three|four|five|six|\d+)\s+consecutive\s+(even\s+|odd\s+)?(?:integers|numbers|whole\s+numbers)\s+is\s+(-?\d+)"#, s),
+           let k = Int(g[0]) ?? smallNumbers[g[0]], (2...6).contains(k) {
+            let kind = g[1].trimmingCharacters(in: .whitespaces)
+            let gap = kind.isEmpty ? 1 : 2
+            let terms = (0..<k).map { $0 == 0 ? "n" : "(n + \($0 * gap))" }
+            return ([("Call the first one n; the next ones go up by \(gap)", terms.joined(separator: ", "))],
+                    terms.joined(separator: " + ") + " = \(g[2])", { value in
+                        guard let first = value.integer, kind.isEmpty || abs(first % 2) == (kind == "even" ? 0 : 1) else {
+                            return "No such integers"
+                        }
+                        let all = (0..<k).map { String(first + $0 * gap) }
+                        return all.dropLast().joined(separator: ", ") + " and " + all[all.count - 1]
+                    })
+        }
+
+        // Rectangle: length = k·width ± d, perimeter = 2(length + width).
+        if let g = groups(#"\blength\s+(?:of\s+(?:a|the)\s+rectangle\s+)?is\s+"# + n + #"\s+(more|less)\s+than\s+(?:(twice|(?:\d+|two|three|four|five)\s+times)\s+)?(?:its|the)\s+width.*?\bperimeter\s+(?:is|of)\s+"# + n, s) {
+            let k = g[2].isEmpty ? "" : (timesValue(g[2]) ?? "")
+            let length = "\(k)w \(g[1] == "more" ? "+" : "−") \(g[0])"
+            let wantLength = s.range(of: #"\b(?:find|what\s+is)\s+(?:the\s+)?length\b"#, options: .regularExpression) != nil
+            return ([("Let w = the width, so the length is \(length)", "ℓ = \(length)"),
+                     ("Perimeter = 2(length + width)", "2(\(length)) + 2w = \(g[3])")],
+                    "2(\(length)) + 2w = \(g[3])", { w in
+                        guard wantLength, let kv = plainNumber(k.isEmpty ? "1" : k), let d = plainNumber(g[0]) else { return "Width = \(w.plainText)" }
+                        return "Length = \(w.times(kv).plus(g[1] == "more" ? d : d.negated).plainText)"
+                    })
+        }
+
+        // "A number increased by 7 is 19": turn the words into symbols.
+        if let first = s.components(separatedBy: ". ").first, first.range(of: #"\b(?:a|the)\s+number\b"#, options: .regularExpression) != nil {
+            var t = first
+            for (pattern, symbol) in [
+                (#"\b(?:a|the)\s+number\b"#, "x"),
+                (#"\btwice\s+x\b"#, "2x"), (#"\bhalf\s+(?:of\s+)?x\b"#, "x/2"), (#"(\d+)\s+times\s+x\b"#, "$1x"),
+                (#"(\d+(?:\.\d+)?)\s+more\s+than\s+(\d*x)"#, "$2 + $1"), (#"(\d+(?:\.\d+)?)\s+less\s+than\s+(\d*x)"#, "$2 − $1"),
+                (#"\b(?:increased\s+by|plus|added\s+to)\b"#, "+"), (#"\b(?:decreased\s+by|reduced\s+by|minus)\b"#, "−"),
+                (#"\b(?:multiplied\s+by|times)\b"#, "×"), (#"\bdivided\s+by\b"#, "/"),
+                (#"\b(?:is\s+equal\s+to|equals|is|gives|results\s+in)\b"#, "="),
+            ] {
+                t = replacingMatches(of: pattern, in: t, with: symbol)
+            }
+            guard t.allSatisfy({ "0123456789x+−-×/=.() ".contains($0) }), t.filter({ $0 == "=" }).count == 1, t.contains("x") else { return nil }
+            return ([("Write the words as symbols, with x for the number", t)], t, { "Number = \($0.plainText)" })
+        }
+        return nil
+    }
+
+    /// $1,123.60; whole amounts without cents.
+    private static func moneyText(_ x: Double) -> String {
+        let rounded = (x * 100).rounded() / 100
+        return "$" + rounded.formatted(.number.precision(.fractionLength(rounded == rounded.rounded() ? 0 : 2)))
+    }
+
+    private static func interestProblem(_ s: String) -> MathSolution? {
+        let money = #"\$\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s+dollars"#
+        func amount(_ g: [String]) -> Double? { Double((g[0].isEmpty ? g[1] : g[0]).replacingOccurrences(of: ",", with: "")) }
+        var steps = StepList()
+        let wantsTotal = s.range(of: #"\b(?:total|amount|worth|balance|value|how\s+much\s+(?:money\s+)?(?:is|will)\s+(?:there|it|be))\b"#, options: .regularExpression) != nil
+
+        if s.contains("simple interest"),
+           let m = groups("(?:" + money + ")", s), let p = amount(m),
+           let r = groups(#"\bat\s+"# + wordNumber + #"\s*%"#, s)?.first.flatMap({ Double($0) }),
+           let t = groups(#"\bfor\s+"# + wordNumber + #"\s+years?"#, s)?.first.flatMap({ Double($0) }) {
+            let interest = p * r / 100 * t
+            steps.add("Simple interest: I = Prt, with r = \(NumberFormat.display(r))% = \(NumberFormat.display(r / 100))",
+                      MathRow.text("I = \(moneyText(p)) × \(NumberFormat.display(r / 100)) × \(NumberFormat.display(t)) = \(moneyText(interest))"))
+            if wantsTotal && !s.contains("interest on") {
+                steps.add("Add it to the starting amount", MathRow.text("A = \(moneyText(p)) + \(moneyText(interest)) = \(moneyText(p + interest))"))
+                return MathSolution(problem: MathRow.text(s), steps: steps.steps, answer: MathRow.text("A = \(moneyText(p + interest))"),
+                                    answerText: "A = \(moneyText(p + interest))", value: p + interest)
+            }
+            return MathSolution(problem: MathRow.text(s), steps: steps.steps, answer: MathRow.text("Interest = \(moneyText(interest))"),
+                                answerText: "Interest = \(moneyText(interest))", value: interest)
+        }
+
+        guard let c = groups("(?:" + money + #")\s+(?:is\s+|are\s+|was\s+)?(?:invested|deposited|put|placed|saved)\b.*?\bat\s+"# + wordNumber
+                             + #"\s*%.*?\b(annually|yearly|semi-?annually|twice\s+a\s+year|quarterly|monthly|weekly|daily|continuously)\b.*?\bfor\s+"# + wordNumber + #"\s+years?"#, s),
+              let p = amount(c), let r = Double(c[2]), let t = Double(c[4]) else { return nil }
+        let rate = r / 100
+        let a: Double
+        if c[3] == "continuously" {
+            a = p * exp(rate * t)
+            steps.add("Compounded continuously: A = Pe^(rt)", MathRow.text("A = \(moneyText(p)) × e^(\(NumberFormat.display(rate)) × \(NumberFormat.display(t)))"))
+        } else {
+            let perYear: Double = ["annually": 1, "yearly": 1, "quarterly": 4, "monthly": 12, "weekly": 52, "daily": 365][c[3]] ?? 2
+            a = p * pow(1 + rate / perYear, perYear * t)
+            steps.add("Compound interest: A = P(1 + r/n)^(nt), with n = \(NumberFormat.display(perYear)) a year",
+                      MathRow.text("A = \(moneyText(p))(1 + \(NumberFormat.display(rate))/\(NumberFormat.display(perYear)))^(\(NumberFormat.display(perYear * t)))"))
+        }
+        steps.add("Work it out and round to the cent", MathRow.text("A ≈ \(moneyText(a))"))
+        if s.range(of: #"\b(?:how\s+much\s+interest|interest\s+earned|the\s+interest)\b"#, options: .regularExpression) != nil {
+            steps.add("Interest = A − P", MathRow.text("\(moneyText(a)) − \(moneyText(p)) = \(moneyText(a - p))"))
+            return MathSolution(problem: MathRow.text(s), steps: steps.steps, answer: MathRow.text("Interest = \(moneyText(a - p))"),
+                                answerText: "Interest = \(moneyText(a - p))", value: a - p)
+        }
+        return MathSolution(problem: MathRow.text(s), steps: steps.steps, answer: MathRow.text("A = \(moneyText(a))"),
+                            answerText: "A = \(moneyText(a))", value: a)
     }
 }

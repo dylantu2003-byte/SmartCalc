@@ -1405,6 +1405,27 @@ for (problem, expected) in [
     check("statistics \(problem) has steps", got?.steps.isEmpty == false)
 }
 
+// MARK: Tier 9: word problems
+for (problem, expected) in [
+    ("how many liters of a 20% solution must be mixed with 10 liters of a 50% solution to make a 30% solution?", "x = 20 liters"),
+    ("Alice can paint a room in 3 hours and Bob can paint it in 6 hours. how long will it take them working together?", "t = 2 hours"),
+    ("two trains leave the same station in opposite directions at 60 mph and 80 mph. how long until they are 420 miles apart?", "t = 3 hours"),
+    ("a car travels 150 miles at 50 mph. how long does the trip take?", "t = 3 hours"),
+    ("find the simple interest on $2000 at 5% for 3 years", "Interest = $300"),
+    ("$1000 is invested at 6% compounded annually for 2 years. how much is it worth?", "A = $1123.60"),
+    ("$500 is invested at 4% compounded continuously for 10 years. find the amount", "A = $745.91"),
+    ("John is 3 times as old as his son. in 10 years he will be twice as old as his son. how old is the son?", "Son = 10 years old"),
+    ("the sum of two consecutive integers is 41. find the integers", "20 and 21"),
+    ("the sum of two consecutive even integers is 41. find the integers", "No such integers"),
+    ("a number increased by 7 is 19. what is the number?", "Number = 12"),
+    ("the length of a rectangle is 3 more than its width. the perimeter is 26. find the width", "Width = 5"),
+] {
+    let got = try? MathSolver.solve(problem)
+    // Thousands separators depend on the locale, so compare without them.
+    check("word problem \(problem)", got?.answerText.replacingOccurrences(of: ",", with: "") == expected, "got \(String(describing: got?.answerText))")
+    check("word problem \(problem) has steps", got?.steps.isEmpty == false)
+}
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")

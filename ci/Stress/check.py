@@ -157,7 +157,7 @@ def strip_label(answer):
 
 def without_units(text):
     """'20 liters' → '20', '72π cm³/s' → '72π', '15%' → '15', '45°' → '45'."""
-    text = re.sub(r"\s*[%°]\s*$", "", text.strip())
+    text = re.sub(r"^\$\s*", "", re.sub(r"\s*[%°]\s*$", "", text.strip()))
     return re.sub(r"(?<=[\dπ)])\s+[A-Za-z$][A-Za-z²³/. ]*$", "", text)
 
 
