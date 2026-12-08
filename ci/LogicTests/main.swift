@@ -1214,6 +1214,23 @@ for (problem, expected) in [
     check("pre-algebra \(problem) has steps", got?.steps.isEmpty == false)
 }
 
+// MARK: Tier 9: more algebra
+for (problem, expected) in [
+    ("f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(2)", "f(2) = 5"), ("f(x) = x² if x < 0, 2x + 1 if x ≥ 0; find f(−3)", "f(−3) = 9"),
+    ("possible rational roots of 2x³ − 3x² − 11x + 6", "±1, ±2, ±3, ±6, ±1/2, ±3/2"),
+    ("Descartes' rule of signs for x³ − 2x² − x + 2", "Positive real roots: 2 or 0; negative real roots: 1"),
+    ("rationalize 3/(2 − √3)", "6 + 3√3"), ("rationalize 5/√2", "5√2/2"), ("rationalize 1/(1 + √5)", "(−1 + √5)/4"),
+    ("y varies inversely with x, and y = 6 when x = 2. find y when x = 3", "y = 4"),
+    ("use the remainder theorem to find the remainder when x⁴ − 3x³ + x − 5 is divided by x − 2", "Remainder = −11"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("more algebra \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("more algebra \(problem) has steps", got?.steps.isEmpty == false)
+}
+check("is x − 2 a factor: yes", (try? MathSolver.solve("is x − 2 a factor of x³ − 3x² + 4"))?.answerText.hasPrefix("Yes") == true)
+check("vertex form", (try? MathSolver.solve("vertex form of y = 2x² − 8x + 3"))?.answerText.contains("2(x − 2)² − 5") == true,
+      "got \(String(describing: (try? MathSolver.solve("vertex form of y = 2x² − 8x + 3"))?.answerText))")
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
