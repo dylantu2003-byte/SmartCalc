@@ -14608,7 +14608,7 @@ extension MathSolver {
         return n
     }
 
-    private static func numberList(_ list: String) -> [Num]? {
+    private static func dataValues(_ list: String) -> [Num]? {
         let pieces = list.split(whereSeparator: { $0 == "," || $0 == ";" || $0 == " " }).map(String.init)
             .filter { !$0.isEmpty && $0 != "and" }
         guard pieces.count >= 2 else { return nil }
@@ -14630,7 +14630,7 @@ extension MathSolver {
 
     private static func dataSummary(_ s: String) throws -> MathSolution? {
         guard let g = groups(#"^(?:the\s+)?(mean|average|median|mode|range|(?:population\s+|sample\s+)?(?:variance|standard\s+deviation))\s+(?:of\s+)?(?:the\s+)?(?:data(?:\s+set)?|numbers|values|scores)?\s*:?\s*(.+)$"#, s),
-              let data = numberList(g[1]) else { return nil }
+              let data = dataValues(g[1]) else { return nil }
         let kind = g[0].lowercased()
         var steps = StepList()
         let count = Num.integer(data.count)
