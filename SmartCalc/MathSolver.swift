@@ -190,8 +190,14 @@ enum MathSolver {
         if let inequalitySolution = try inequality(prepared) { return inequalitySolution }
         if let trigSolution = try trig(prepared) { return trigSolution }
         // "y = x² − x − 6" on its own: y is already by itself, so give where the curve crosses the x-axis.
-        if target == nil, has(#"^\s*y\s*=[^=]+$"#, prepared), (polynomialToSolve(prepared)?.p.degree ?? 0) >= 2,
-           let crossings = try interceptPoints(prepared) {
+        if target == nil, has(#"^\s*y\s*=[^=]+$"#, prepared), let curve = polynomialToSolve(prepared), curve.p.degree >= 2,
+           var crossings = try interceptPoints(prepared) {
+            let p = curve.p
+            if p.degree == 2 {
+                let h = try p.coefficient(1).negated.divided(by: p.coefficient(2).times(.integer(2)))
+                crossings.notes.append("Vertex: " + pointRow(h, p.value(at: h)).plainText)
+            }
+            crossings.notes.append("y-intercept: " + pointRow(.zero, p.coefficient(0)).plainText)
             return crossings
         }
         let sides = prepared.split(separator: "=", omittingEmptySubsequences: false).map(String.init)
@@ -10965,11 +10971,16 @@ extension MathSolver {
     /// "Find the vertex of the following quadratic. f(x) = x² − x − 6" → "vertex of f(x) = x² − x − 6",
     /// "What is the maximum height that the ball reaches? f(x) = −16x² + 96x + 5" → "maximum of −16x² + 96x + 5".
     static func quizWording(_ text: String) -> String {
-        let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // "x–intercepts" written with a long dash.
+        var s = replacingMatches(of: #"\b([xy])\s*[‐‑–—]\s*(?=intercept)"#, in: text.trimmingCharacters(in: .whitespacesAndNewlines), with: "$1-")
         if let rewritten = extremeWordProblem(s) { return rewritten }
         let lead = #"^\s*(?:please\s+)?(?:name|state|give|identify|find|determine|write\s+down|what\s+is|what's|whats|what\s+are)\s+(?:the\s+)?"#
         let feature = #"(?:vertex|turning\s+point|axis\s+of\s+symmetry|[xy]\s*-?\s*intercepts?|intercepts|zeros?|zeroes|roots?|solutions?|(?:smallest|largest|greatest|least|biggest|lowest|highest)\s+(?:real\s+)?(?:roots?|zeros?|zeroes|solutions?|x\s*-?\s*intercepts?)|maximum|minimum|max|min|domain|range)\b"#
-        guard has(lead + feature, s) || has(#"^\s*(?:the\s+)?"# + feature, s) else { return text }
+        // The question after the equation: "y = x² − x − 6, find the x-intercepts" → "x-intercepts of y = x² − x − 6".
+        if let g = groups(#"^([^,;=]+=[^,;=]+?)\s*[,;.:]?\s+(?:(?:find|state|give|name|identify|determine|what\s+is|what\s+are)\s+)?(?:the\s+)?("# + feature + #")\s*[.?]?\s*$"#, s) {
+            s = g[1] + " of " + g[0]
+        }
+        guard has(lead + feature, s) || has(#"^\s*(?:the\s+)?"# + feature, s) else { return s }
         let plain = replacingMatches(of: lead, in: s, with: "")
         // "of the following quadratic:", "for this quadratic?", "of a parabola", "of the graph of".
         return replacingMatches(of: #"\s+(?:of|for)\s+(?:this|these|the\s+following|following|the\s+given|the|a|an|each)\s+(?:quadratic|function|parabola|equation|polynomial|graph|curve)s?(?:\s+(?:function|equation))?(?:\s+of)?\s*[:.?]?\s*"#,

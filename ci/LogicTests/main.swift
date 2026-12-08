@@ -1139,6 +1139,11 @@ for (problem, expected) in [
     ("y=x^2-x-6", "(−2, 0) and (3, 0)"),
     ("y = x² + 1", "No x-intercepts"),
     ("y = 2x + 3", "y = 2x + 3"),
+    ("x\u{2013}intercepts of y = x² − x − 6", "(−2, 0) and (3, 0)"),
+    ("x\u{2010}intercepts of y = x^2 - x - 6", "(−2, 0) and (3, 0)"),
+    ("y = x^2 - x - 6 x-intercepts", "(−2, 0) and (3, 0)"),
+    ("y = x² − x − 6, find the x-intercepts", "(−2, 0) and (3, 0)"),
+    ("f(x) = x² − 4. What is the range?", "Range: y ≥ −4"),
     ("∛548 to the nearest hundredth", "8.18"),
     ("⁶√(5673²) to the nearest hundredth", "17.83"),
     ("⁵√(−4382) to the nearest hundredth", "−5.35"),
@@ -1168,6 +1173,10 @@ calculator.reset()
 calculator.type("y~x^2>-x-6=")
 check("keypad y = x² − x − 6 gives the x-intercepts", calculator.solution?.answerText == "(−2, 0) and (3, 0)",
       "got \(String(describing: calculator.solution?.answerText))")
+check("y = x² − x − 6 notes the vertex and y-intercept",
+      (try? MathSolver.solve("y = x² − x − 6"))?.notes.contains("Vertex: (1/2, −25/4)") == true
+      && (try? MathSolver.solve("y = x² − x − 6"))?.notes.contains("y-intercept: (0, −6)") == true,
+      "notes: \(String(describing: (try? MathSolver.solve("y = x² − x − 6"))?.notes))")
 check("y = x² + 3x for x still solves for x", (try? MathSolver.solve("y = x² + 3x for x"))?.answerText.contains("x = ") == true,
       "got \(String(describing: (try? MathSolver.solve("y = x² + 3x for x"))?.answerText))")
 let quizIrrational = try? MathSolver.solve("smallest root of x² − 2x − 1")
