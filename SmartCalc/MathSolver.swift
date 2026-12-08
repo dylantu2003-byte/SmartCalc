@@ -7085,6 +7085,7 @@ extension MathSolver {
         if let found = try moreAlgebraRequest(text) { return found }
         if let found = try graphingRequest(text) { return found }
         if let found = try trigRequest(text) { return found }
+        if let found = try precalcRequest(text) { return found }
         if let found = try matrixRequest(text) { return found }
         if let found = try complexRequest(text) { return found }
         if let found = try divisionRequest(text) { return found }
@@ -12416,12 +12417,12 @@ extension MathSolver {
 
     /// sin²(x) → (sin(x))², sec(x) → (1/cos(x)), and tan(x) → (sin(x)/cos(x)) too unless keepTan.
     private static func sinCosText(_ text: String, keepTan: Bool) -> String {
-        var t = replacingMatches(of: #"\b(sin|cos|tan|sec|csc|cot)\s*\^\s*(\d)\s*\(([^()]*)\)"#, in: text, with: "($1($3))^$2")
-        t = replacingMatches(of: #"\b(sin|cos|tan|sec|csc|cot)\s*([²³])\s*\(([^()]*)\)"#, in: t, with: "($1($3))$2")
-        t = replacingMatches(of: #"\bsec\s*\(([^()]*)\)"#, in: t, with: "(1/cos($1))")
-        t = replacingMatches(of: #"\bcsc\s*\(([^()]*)\)"#, in: t, with: "(1/sin($1))")
-        t = replacingMatches(of: #"\bcot\s*\(([^()]*)\)"#, in: t, with: "(cos($1)/sin($1))")
-        if !keepTan { t = replacingMatches(of: #"\btan\s*\(([^()]*)\)"#, in: t, with: "(sin($1)/cos($1))") }
+        var t = replacingMatches(of: #"(?<![a-z])(sin|cos|tan|sec|csc|cot)\s*\^\s*(\d)\s*\(([^()]*)\)"#, in: text, with: "($1($3))^$2")
+        t = replacingMatches(of: #"(?<![a-z])(sin|cos|tan|sec|csc|cot)\s*([²³])\s*\(([^()]*)\)"#, in: t, with: "($1($3))$2")
+        t = replacingMatches(of: #"(?<![a-z])sec\s*\(([^()]*)\)"#, in: t, with: "(1/cos($1))")
+        t = replacingMatches(of: #"(?<![a-z])csc\s*\(([^()]*)\)"#, in: t, with: "(1/sin($1))")
+        t = replacingMatches(of: #"(?<![a-z])cot\s*\(([^()]*)\)"#, in: t, with: "(cos($1)/sin($1))")
+        if !keepTan { t = replacingMatches(of: #"(?<![a-z])tan\s*\(([^()]*)\)"#, in: t, with: "(sin($1)/cos($1))") }
         return t
     }
 
@@ -12479,7 +12480,7 @@ extension MathSolver {
     /// "simplify (1 − cos²(x))/sin(x)", "prove sin(x)tan(x) + cos(x) = sec(x)".
     private static func trigIdentity(_ s: String) throws -> MathSolution? {
         guard let g = groups(#"^(simplify|prove|verify|show(?:\s+that)?)\s+(?:that\s+)?(.+?)\s*[?.]?$"#, s),
-              has(#"\b(?:sin|cos|tan|sec|csc|cot)\b"#, g[1]) else { return nil }
+              has(#"(?<![a-z])(?:sin|cos|tan|sec|csc|cot)\b"#, g[1]) else { return nil }
         let body = g[1]
         let sides = body.components(separatedBy: "=").map { $0.trimmingCharacters(in: .whitespaces) }
         guard sides.count <= 2 else { return nil }
@@ -12491,7 +12492,7 @@ extension MathSolver {
         let names = parsed.reduce(Set<String>()) { $0.union($1.variables) }
         guard names.count == 1, let v = names.first else { return nil }
         let hint = pythagoreanHint(body, v)
-        let rewritten = has(#"\b(?:tan|sec|csc|cot)\b"#, sides[0])
+        let rewritten = has(#"(?<![a-z])(?:tan|sec|csc|cot)\b"#, sides[0])
         var steps = StepList()
         if sides.count == 1 {
             guard g[0] == "simplify", let form = simplestForm(parsed[0], v) else { return nil }
@@ -12556,7 +12557,7 @@ extension MathSolver {
         } else {
             return nil
         }
-        guard has(#"\b(?:sin|cos|tan|sec|csc|cot)\b"#, equation), !equation.contains("°") else { return nil }
+        guard has(#"(?<![a-z])(?:sin|cos|tan|sec|csc|cot)\b"#, equation), !equation.contains("°") else { return nil }
         let halves = sinCosText(equation, keepTan: true).components(separatedBy: "=")
         guard halves.count == 2, let l = try? MathParser.parse(halves[0]), let r = try? MathParser.parse(halves[1]) else { return nil }
         let e = MathExpr.subtract(l, .group(r))
@@ -12800,5 +12801,373 @@ extension MathSolver {
             steps.add("x = r cos θ and y = r sin θ", MathRow.text(answer))
         }
         return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+}
+
+// MARK: - Precalculus: vectors, eliminating the parameter, the binomial theorem, proof by induction, limits
+
+extension MathSolver {
+
+    fileprivate static func precalcRequest(_ s: String) throws -> MathSolution? {
+        if let found = try vectorRequest(s) { return found }
+        if let found = try parameterRequest(s) { return found }
+        if let found = try binomialRequest(s) { return found }
+        if let found = try inductionRequest(s) { return found }
+        if let found = try limitRequest(s) { return found }
+        return nil
+    }
+
+    /// C(n, k); nil when it doesn't fit in a whole number.
+    static func choose(_ n: Int, _ k: Int) -> Int? {
+        guard k >= 0, n >= 0 else { return nil }
+        if k > n { return 0 }
+        var result = 1
+        for i in 0..<min(k, n - k) {
+            let (m, overflow) = result.multipliedReportingOverflow(by: n - i)
+            guard !overflow else { return nil }
+            result = m / (i + 1)
+        }
+        return result
+    }
+
+    private static func vectorText(_ parts: [String]) -> String { "⟨" + parts.joined(separator: ", ") + "⟩" }
+
+    /// "dot product of <3, −2> and <4, 5>", "cross product of …", "magnitude of <3, −4>", "angle between …", "unit vector in the direction of <3, 4>".
+    private static func vectorRequest(_ s: String) throws -> MathSolution? {
+        let found = allGroups(#"[<⟨]\s*([^<>⟨⟩]+?)\s*[>⟩]"#, s)
+        guard !found.isEmpty, found.count <= 2 else { return nil }
+        var vectors: [[Num]] = []
+        for g in found {
+            let parts = g[0].components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard (2...3).contains(parts.count) else { return nil }
+            var v: [Num] = []
+            for p in parts {
+                guard let n = plainNumber(p) else { return nil }
+                v.append(n)
+            }
+            vectors.append(v)
+        }
+        let shown = vectors.map { vectorText($0.map(\.plainText)) }
+        var steps = StepList()
+        func squares(_ v: [Num]) -> Num { v.reduce(Num.zero) { $0.plus($1.times($1)) } }
+        func squaresText(_ v: [Num]) -> String { v.map { factorText($0) + "²" }.joined(separator: " + ") }
+        func sumText(_ terms: [Num]) -> String { terms.map(\.plainText).joined(separator: " + ").replacingOccurrences(of: "+ −", with: "− ") }
+        if vectors.count == 2, vectors[0].count == vectors[1].count, has(#"\bdot\b|scalar\s+product|inner\s+product"#, s) {
+            let products = zip(vectors[0], vectors[1]).map { $0.times($1) }
+            let dot = products.reduce(Num.zero) { $0.plus($1) }
+            let written = zip(vectors[0], vectors[1]).map { "\(factorText($0))(\(factorText($1)))" }.joined(separator: " + ")
+            steps.add("Multiply matching parts and add", MathRow.text("\(written) = \(sumText(products)) = \(dot.plainText)"))
+            return MathSolution(problem: MathRow.text("\(shown[0]) · \(shown[1])"), steps: steps.steps, answer: MathRow.text(dot.plainText),
+                                answerText: dot.plainText, value: dot.double, number: dot)
+        }
+        if vectors.count == 2, vectors[0].count == 3, vectors[1].count == 3, has(#"\bcross\b|vector\s+product"#, s) {
+            let a = vectors[0], b = vectors[1]
+            let c = [a[1].times(b[2]).minus(a[2].times(b[1])), a[2].times(b[0]).minus(a[0].times(b[2])), a[0].times(b[1]).minus(a[1].times(b[0]))]
+            func part(_ i: Int, _ j: Int) -> String { "\(factorText(a[i]))(\(factorText(b[j]))) − \(factorText(a[j]))(\(factorText(b[i])))" }
+            steps.add("u × v = ⟨u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁⟩", MathRow.text(vectorText([part(1, 2), part(2, 0), part(0, 1)])))
+            let answer = vectorText(c.map(\.plainText))
+            steps.add("Work out each part", MathRow.text(answer))
+            return MathSolution(problem: MathRow.text("\(shown[0]) × \(shown[1])"), steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+        }
+        if vectors.count == 2, vectors[0].count == vectors[1].count, has(#"\bangle\b"#, s) {
+            let u = vectors[0], w = vectors[1]
+            let dot = zip(u, w).reduce(Num.zero) { $0.plus($1.0.times($1.1)) }
+            let nu = squares(u), nw = squares(w)
+            guard !nu.isZero, !nw.isZero else { throw CalcError.domain("The zero vector has no direction") }
+            let cosine = dot.double / (nu.double * nw.double).squareRoot()
+            let angle = acos(max(-1, min(1, cosine))) * 180 / .pi
+            var cosText = NumberFormat.display(cosine)
+            if let d = dot.rational, let p = nu.times(nw).integer, let root = rootTerm(p), let q = rootQuotient((d, 1), root) { cosText = rootText(q) }
+            steps.add("cos θ = (u · v)/(|u||v|)",
+                      MathRow.text("cos θ = \(dot.plainText)/(\(rootForm(nu).row.plainText) · \(rootForm(nw).row.plainText)) = \(cosText)"))
+            let whole = abs(angle - angle.rounded()) < 1e-7
+            var notes: [String] = []
+            if whole, let degrees = Int(exactly: angle.rounded()), let q = Rational(degrees, 180), q.denominator <= 12 { notes.append("= " + radianText(degrees)) }
+            let answer = (whole ? "θ = " : "θ ≈ ") + angleText(angle)
+            steps.add("Undo cos", MathRow.text(answer))
+            return MathSolution(problem: MathRow.text("Angle between \(shown[0]) and \(shown[1])"), steps: steps.steps, answer: MathRow.text(answer),
+                                answerText: answer, notes: notes, value: angle)
+        }
+        guard vectors.count == 1 else { return nil }
+        let v = vectors[0]
+        let n = squares(v)
+        let length = rootForm(n).row.plainText
+        if has(#"\bunit\s+vector\b|\bnormali[sz]e\b"#, s) {
+            guard !n.isZero else { throw CalcError.domain("The zero vector has no direction") }
+            let parts: [String]
+            if let i = n.integer, let root = rootTerm(i), v.allSatisfy({ $0.rational != nil }) {
+                parts = v.map { rootQuotient(($0.rational!, 1), root).map(rootText) ?? "" }
+            } else {
+                parts = v.map { NumberFormat.display($0.double / n.double.squareRoot()) }
+            }
+            steps.add("Find the length", MathRow.text("|v| = √(\(squaresText(v))) = \(length)"))
+            let answer = vectorText(parts)
+            steps.add("Divide each part by the length", MathRow.text(answer))
+            return MathSolution(problem: MathRow.text("Unit vector along \(shown[0])"), steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+        }
+        guard has(#"\b(?:magnitude|length|norm|size)\b"#, s) else { return nil }
+        steps.add("|v| = √(sum of the squares of the parts)", MathRow.text("√(\(squaresText(v))) = √\(n.plainText)" + (length == "√\(n.plainText)" ? "" : " = \(length)")))
+        return MathSolution(problem: MathRow.text("|\(shown[0])|"), steps: steps.steps, answer: MathRow.text(length), answerText: length,
+                            value: n.double.squareRoot(), number: n.rational?.squareRoot.map(Num.exact))
+    }
+
+    /// "eliminate the parameter: x = t + 1, y = t²", "… x = 3cos(t), y = 3sin(t)".
+    private static func parameterRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:eliminate\s+the\s+parameter|(?:write|convert)\s+(?:the\s+)?parametric\s+equations?\s+(?:as|to|in)\s+(?:an?\s+)?(?:rectangular|cartesian)(?:\s+(?:form|equation))?)\s*:?\s*(?:for\s+|in\s+)?x\s*=\s*(.+?)\s*(?:,|;|\band\b)\s*y\s*=\s*(.+?)$"#, s) else { return nil }
+        let xText = g[0], yText = g[1]
+        let problem = MathRow.text("x = \(xText), y = \(yText)")
+        var steps = StepList()
+        let trig = #"^(\d*)\s*(cos|sin)\s*\(?\s*([a-z])\s*\)?$"#
+        if let cx = groups(trig, xText), let cy = groups(trig, yText), cx[1] != cy[1], cx[2] == cy[2] {
+            let a = Int(cx[0]) ?? 1, b = Int(cy[0]) ?? 1, t = cx[2]
+            steps.add("Get \(cx[1]) and \(cy[1]) on their own", MathRow.text("\(cx[1])(\(t)) = x/\(a), \(cy[1])(\(t)) = y/\(b)"))
+            steps.add("Use sin²(\(t)) + cos²(\(t)) = 1", MathRow.text("(x/\(a))² + (y/\(b))² = 1"))
+            let answer = a == b ? "x² + y² = \(a * a)" : "x²/\(a * a) + y²/\(b * b) = 1"
+            steps.add(a == b ? "Multiply by \(a * a): a circle of radius \(a)" : "An ellipse", MathRow.text(answer))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+        }
+        guard let ex = try? MathParser.parse(xText), let ey = try? MathParser.parse(yText), ex.variables.count == 1, let t = ex.variables.first,
+              ey.variables.isSubset(of: [t]), let px = try? polynomial(ex, variable: t), px.degree == 1 else { return nil }
+        let shifted = Poly(px.c[0].negated, .one).expression("x")
+        let inverse: MathExpr = px.c[1].isOne ? shifted : .fraction(shifted, .number(px.c[1]))
+        steps.add("Solve x = \(xText) for \(t)", MathRow.text("\(t) = ") + inverse.row)
+        let result = replacing(ey, part: .variable(t), with: groupIfNeeded(inverse))
+        steps.add("Put that into y = \(yText)", MathRow.text("y = ") + result.row)
+        let answer = "y = " + result.row.plainText
+        var notes: [String] = []
+        if let py = try? polynomial(result, variable: "x"), py.degree >= 1, polyText(py, "x") != result.row.plainText {
+            notes.append("Multiplied out: y = " + polyText(py, "x"))
+        }
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer, notes: notes)
+    }
+
+    /// "expand (x + 2)⁴ using the binomial theorem", "3rd term of (2x − 1)⁵", "coefficient of x³ in (x + 3)⁵".
+    private static func binomialRequest(_ s: String) throws -> MathSolution? {
+        let raised: [String: Int] = ["": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9]
+        var powerText = ""
+        var termNumber: Int? = nil
+        var wanted: Int? = nil
+        if let g = groups(#"^(?:expand\s+)?(.+?)\s+(?:using|with|by)\s+(?:the\s+)?binomial\s+(?:theorem|expansion|formula)$"#, s)
+            ?? groups(#"^binomial\s+expansion\s+of\s+(.+)$"#, s) {
+            powerText = g[0]
+        } else if let g = groups(#"^(\d+)(?:st|nd|rd|th)\s+term\s+(?:of|in)\s+(?:the\s+expansion\s+of\s+)?(.+)$"#, s) {
+            termNumber = Int(g[0])
+            powerText = g[1]
+        } else if let g = groups(#"^coefficient\s+of\s+[a-z]\s*(?:\^\s*(\d+)|([²³⁴⁵⁶⁷⁸⁹]?))\s+in\s+(?:the\s+expansion\s+of\s+)?(.+)$"#, s) {
+            wanted = Int(g[0]) ?? raised[g[1]]
+            powerText = g[2]
+        } else {
+            return nil
+        }
+        guard let e = try? MathParser.parse(powerText), case .power(let base, let exponent) = e,
+              let n = (try? evaluate(exponent))?.integer, (1...12).contains(n) else { return nil }
+        let inner = stripped(base)
+        guard inner.variables.count == 1, let v = inner.variables.first, let p = try? polynomial(inner, variable: v), p.degree == 1,
+              !p.c[0].isZero else { return nil }
+        let first = Poly(.zero, p.c[1]).expression(v).row.plainText
+        let second = p.c[0]
+        func termText(_ k: Int) -> String {
+            let a = n - k == 0 ? "" : "(\(first))" + (n - k == 1 ? "" : superscriptText(String(n - k)) ?? "^\(n - k)")
+            let b = k == 0 ? "" : "(\(second.plainText))" + (k == 1 ? "" : superscriptText(String(k)) ?? "^\(k)")
+            return "C(\(n), \(k))" + a + b
+        }
+        func coefficient(_ k: Int) throws -> Num {
+            guard let c = choose(n, k) else { throw CalcError.overflow }
+            return try Num.integer(c).times(p.c[1].raised(to: .integer(n - k))).times(second.raised(to: .integer(k)))
+        }
+        var steps = StepList()
+        let rule = "Binomial theorem: (a + b)ⁿ = Σ C(n, k)·aⁿ⁻ᵏ·bᵏ with a = \(first), b = \(second.plainText), n = \(n)"
+        let problem = e.row
+        if let number = termNumber {
+            let k = number - 1
+            guard (0...n).contains(k) else { throw CalcError.domain("(\(first) + \(second.plainText))\(superscriptText(String(n)) ?? "^\(n)") has only \(n + 1) terms") }
+            let term = Poly.term(try coefficient(k), power: n - k, variable: v).row.plainText
+            steps.add(rule, MathRow.text("term \(number) has k = \(k)"))
+            steps.add("Work it out", MathRow.text("\(termText(k)) = \(term)"))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(term), answerText: term)
+        }
+        if let m = wanted {
+            let k = n - m
+            guard (0...n).contains(k) else {
+                steps.add("No term has \(v) to that power", MathRow.text("0"))
+                return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text("0"), answerText: "0", value: 0, number: .zero)
+            }
+            let c = try coefficient(k)
+            steps.add(rule, MathRow.text("the \(v) power is n − k = \(m), so k = \(k)"))
+            steps.add("Work out that term", MathRow.text("\(termText(k)) = " + Poly.term(c, power: m, variable: v).row.plainText))
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(c.plainText), answerText: c.plainText, value: c.double, number: c)
+        }
+        var list = [Num](repeating: .zero, count: n + 1)
+        for k in 0...n { list[n - k] = try coefficient(k) }
+        let result = Poly(coefficients: list)
+        steps.add(rule, MathRow.text((0...n).map(termText).joined(separator: " + ")))
+        let answer = polyText(result, v)
+        steps.add("Work out each term", MathRow.text(answer))
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    /// "prove by induction that 1 + 2 + ... + n = n(n + 1)/2".
+    private static func inductionRequest(_ s: String) throws -> MathSolution? {
+        guard has(#"\binduction\b"#, s),
+              let g = groups(#"(?:\bthat\s+|:\s*)(.+?)\s*=\s*([^=]+?)\s*(?:,?\s*for\s+(?:all\s+|every\s+)?(?:n\s*(?:≥|>=)\s*1|positive\s+integers?\s*n?|natural\s+numbers?\s*n?|n))?$"#, s) else { return nil }
+        let left = g[0], right = g[1]
+        // The general term is the last thing added: "1 + 3 + 5 + ... + (2n − 1)".
+        var pieces: [String] = []
+        var depth = 0
+        var current = ""
+        for ch in left {
+            if ch == "(" { depth += 1 }
+            if ch == ")" { depth -= 1 }
+            if ch == "+" && depth == 0 {
+                pieces.append(current.trimmingCharacters(in: .whitespaces))
+                current = ""
+            } else {
+                current.append(ch)
+            }
+        }
+        pieces.append(current.trimmingCharacters(in: .whitespaces))
+        guard pieces.count >= 2, let term = try? MathParser.parse(pieces[pieces.count - 1]), term.variables == ["n"],
+              let formula = try? MathParser.parse(right), formula.variables == ["n"] else { return nil }
+        func at(_ e: MathExpr, _ k: Int) -> Num? { try? evaluate(substitute(e, variable: "n", with: .integer(k))) }
+        func with(_ e: MathExpr, _ replacement: MathExpr) -> MathExpr { replacing(e, part: .variable("n"), with: replacement) }
+        guard let t1 = at(term, 1), let f1 = at(formula, 1) else { return nil }
+        var steps = StepList()
+        let problem = MathRow.text("\(left) = \(right)")
+        steps.add("Base case: n = 1", MathRow.text("left side = \(t1.plainText), right side = ") + with(formula, .number(.one)).row + MathRow.text(" = \(f1.plainText)"))
+        guard t1 == f1 else {
+            let answer = "False: it fails at n = 1 (\(t1.plainText) ≠ \(f1.plainText))"
+            return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+        }
+        for k in 0...10 {
+            guard let a = at(formula, k), let b = at(term, k + 1), let c = at(formula, k + 1), a.plus(b) == c else {
+                let answer = "False: the inductive step fails, so this formula isn't right for every n"
+                steps.add("Check the step from n = \(k) to n = \(k + 1)", MathRow.text(answer))
+                return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+            }
+        }
+        let k = MathExpr.variable("k")
+        let next = MathExpr.group(.add(.variable("k"), .number(.one)))
+        steps.add("Inductive step: assume it's true for n = k", MathRow.text(left.replacingOccurrences(of: "n", with: "k") + " = ") + with(formula, k).row)
+        steps.add("Add the next term, the one for n = k + 1, to both sides", with(formula, k).row + MathRow.text(" + ") + with(term, next).row)
+        var simplified = with(formula, next).row
+        if let sum = try? polynomial(.add(with(formula, k), with(term, next)), variable: "k") {
+            simplified = MathRow.text(polyText(sum, "k") + " = ") + simplified
+        }
+        steps.add("Simplify: it's the formula with n = k + 1", simplified)
+        steps.add("True for n = 1, and each case gives the next, so it's true for every n ≥ 1", MathRow.text("∎"))
+        let answer = "Proved: the base case n = 1 holds, and if we assume it for n = k, it holds for n = k + 1"
+        return MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer)
+    }
+
+    private static func fractionParts(_ e: MathExpr) -> (MathExpr, MathExpr) {
+        switch stripped(e) {
+        case .fraction(let t, let b), .divide(let t, let b): return (t, b)
+        default: return (e, .number(.one))
+        }
+    }
+
+    /// "limit as x → 2 of (x² − 4)/(x − 2)", "lim x→∞ (3x² + 1)/(x² − 5)", "lim x→0 sin(x)/x", "lim x→0 (√(x + 4) − 2)/x".
+    private static func limitRequest(_ s: String) throws -> MathSolution? {
+        guard let g = groups(#"^(?:limit|lim)\s*(?:as\s+)?([a-z])\s*(?:→|->|approaches|goes\s+to|tends\s+to)\s*([−-]?\s*(?:∞|infinity|[\d./π√]+))\s*(?:,\s*|\s+of\s+|\s+)(.+)$"#, s) else { return nil }
+        let v = g[0]
+        let toText = g[1].replacingOccurrences(of: " ", with: "")
+        let exprText = sinCosText(g[2], keepTan: true)
+        guard let e = try? MathParser.parse(exprText), e.variables.isSubset(of: [v]) else { return nil }
+        let problem = MathRow.text("lim \(v)→\(toText) ") + e.row
+        var steps = StepList()
+        func finish(_ answer: String, _ number: Num?) -> MathSolution {
+            MathSolution(problem: problem, steps: steps.steps, answer: MathRow.text(answer), answerText: answer, value: number?.double, number: number)
+        }
+        let (top, bottom) = fractionParts(e)
+        if toText.contains("∞") || toText.contains("infinity") {
+            let negative = toText.hasPrefix("−") || toText.hasPrefix("-")
+            guard let p = try? polynomial(top, variable: v), let q = try? polynomial(bottom, variable: v), !q.isZero else { return nil }
+            if q.degree > 0 {
+                let power = Poly.term(.one, power: max(p.degree, q.degree), variable: v).row.plainText
+                steps.add("Divide the top and bottom by \(power), the highest power", MathRow.text("every term with a smaller power of \(v) goes to 0"))
+            }
+            if p.degree < q.degree {
+                steps.add("The top's degree is smaller, so it shrinks to 0", MathRow.text("→ 0"))
+                return finish("0", .zero)
+            }
+            if p.degree == q.degree {
+                let r = try p.leading.divided(by: q.leading)
+                steps.add("Only the leading terms are left", MathRow.text("\(p.leading.plainText)/\(q.leading.plainText) = \(r.plainText)"))
+                return finish(r.plainText, r)
+            }
+            let sameSign = p.leading.isNegative == q.leading.isNegative
+            let flips = negative && (p.degree - q.degree) % 2 == 1
+            let answer = sameSign != flips ? "∞" : "−∞"
+            steps.add("The top's degree is bigger, so it grows without bound", MathRow.text("→ \(answer)"))
+            return finish(answer, nil)
+        }
+        guard let a = plainNumber(toText) else { return nil }
+        let hasTrig = has(#"(?<![a-z])(?:sin|cos|tan)\b"#, exprText)
+        if !hasTrig, let direct = try? evaluate(substitute(e, variable: v, with: a)) {
+            steps.add("It's defined at \(v) = \(a.plainText), so substitute", substitute(e, variable: v, with: a).row + MathRow.text(" = \(direct.plainText)"))
+            return finish(direct.plainText, direct)
+        }
+        if !hasTrig, var p = try? polynomial(top, variable: v), var q = try? polynomial(bottom, variable: v), q.value(at: a).isZero {
+            let factor = Poly(a.negated, .one)
+            if p.value(at: a).isZero {
+                steps.add("Substituting \(v) = \(a.plainText) gives 0/0, so \(polyText(factor, v)) is a factor of the top and bottom",
+                          MathRow.text("(\(polyText(p, v)))/(\(polyText(q, v)))"))
+                while p.value(at: a).isZero && q.value(at: a).isZero && q.degree >= 1 {
+                    p = try polyDivide(p, by: factor).quotient
+                    q = try polyDivide(q, by: factor).quotient
+                }
+                let left = q.degree == 0 && q.c[0].isOne ? polyText(p, v) : "(\(polyText(p, v)))/(\(polyText(q, v)))"
+                steps.add("Cancel \(polyText(factor, v))", MathRow.text(left))
+            }
+            if !q.value(at: a).isZero {
+                let r = try p.value(at: a).divided(by: q.value(at: a))
+                steps.add("Now substitute \(v) = \(a.plainText)", MathRow.text("= \(r.plainText)"))
+                return finish(r.plainText, r)
+            }
+        }
+        if case .subtract(let rootPart, let c) = stripped(top), case .root(let inside) = stripped(rootPart), c.variables.isEmpty,
+           let u = try? polynomial(inside, variable: v), let k = try? evaluate(c), var q = try? polynomial(bottom, variable: v), q.value(at: a).isZero {
+            var p = u.minus(Poly(k.times(k)))
+            let conjugate = "√(\(polyText(u, v))) + \(k.plainText)"
+            steps.add("Substituting gives 0/0. Multiply the top and bottom by the conjugate \(conjugate)",
+                      MathRow.text("(\(polyText(p, v)))/((\(polyText(q, v)))(\(conjugate)))"))
+            let factor = Poly(a.negated, .one)
+            while p.value(at: a).isZero && q.value(at: a).isZero && q.degree >= 1 {
+                p = try polyDivide(p, by: factor).quotient
+                q = try polyDivide(q, by: factor).quotient
+            }
+            if !q.value(at: a).isZero, let root = u.value(at: a).rational?.squareRoot {
+                let bottomValue = q.value(at: a).times(Num.exact(root).plus(k))
+                let r = try p.value(at: a).divided(by: bottomValue)
+                steps.add("Cancel \(polyText(factor, v)), then substitute \(v) = \(a.plainText)",
+                          MathRow.text("\(p.value(at: a).plainText)/(\(q.value(at: a).plainText) · (\(root.plainText) + \(k.plainText))) = \(r.plainText)"))
+                return finish(r.plainText, r)
+            }
+        }
+        // Look at values on both sides.
+        func near(_ h: Double) -> (Double, Double)? {
+            guard let l = radianValue(e, v, a.double - h), let r = radianValue(e, v, a.double + h), l.isFinite, r.isFinite else { return nil }
+            return (l, r)
+        }
+        guard let far = near(1e-3), let close = near(1e-5) else { return nil }
+        let table = "\(v) = \(a.plainText) ± 0.001: \(NumberFormat.display(far.0)), \(NumberFormat.display(far.1)); \(v) = \(a.plainText) ± 0.00001: \(NumberFormat.display(close.0)), \(NumberFormat.display(close.1))"
+        steps.add("Substituting \(v) = \(a.plainText) doesn't work directly, so look at values of \(v) close to \(a.plainText)", MathRow.text(table))
+        if abs(close.0 - close.1) > 1e-4 * max(1, abs(close.0)) {
+            let answer = abs(close.0) > 1e4 || abs(close.1) > 1e4 ? "Does not exist: it grows without bound" : "Does not exist: the left and right sides approach different values"
+            steps.add("The two sides don't agree", MathRow.text(answer))
+            return finish(answer, nil)
+        }
+        let middle = (close.0 + close.1) / 2
+        if let r = snappedRational(middle), r.denominator <= 100 {
+            if case .fraction(.function("sin", let inside), let below) = stripped(e), inside == below {
+                steps.add("This is the standard limit sin(θ)/θ → 1 as θ → 0", MathRow.text("= 1"))
+            } else {
+                steps.add("Both sides approach \(Num.exact(r).plainText)", MathRow.text("= \(Num.exact(r).plainText)"))
+            }
+            return finish(Num.exact(r).plainText, .exact(r))
+        }
+        let answer = NumberFormat.display(middle)
+        steps.add("Both sides approach about \(answer)", MathRow.text("≈ \(answer)"))
+        return finish(answer, .approx(middle))
     }
 }

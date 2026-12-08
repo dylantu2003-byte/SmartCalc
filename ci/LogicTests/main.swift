@@ -1279,6 +1279,32 @@ check("prove sin(x) = cos(x) fails", (try? MathSolver.solve("prove sin(x) = cos(
 check("largest angle of 7, 8, 9", (try? MathSolver.solve("a triangle has sides 7, 8 and 9. find the largest angle"))?.answerText == "C ≈ 73.40°")
 check("sin(30) still in degrees", (try? MathSolver.solve("sin(30)"))?.answerText == "1/2")
 
+// MARK: Tier 9: precalculus
+for (problem, expected) in [
+    ("dot product of <3, −2> and <4, 5>", "2"),
+    ("cross product of <1, 2, 3> and <4, 5, 6>", "⟨−3, 6, −3⟩"),
+    ("magnitude of <3, −4>", "5"),
+    ("angle between <1, 0> and <1, 1>", "θ = 45°"),
+    ("unit vector in the direction of <3, 4>", "⟨3/5, 4/5⟩"),
+    ("eliminate the parameter: x = t + 1, y = t²", "y = (x − 1)²"),
+    ("eliminate the parameter: x = 3cos(t), y = 3sin(t)", "x² + y² = 9"),
+    ("expand (x + 2)⁴ using the binomial theorem", "x⁴ + 8x³ + 24x² + 32x + 16"),
+    ("3rd term of (2x − 1)⁵", "80x³"),
+    ("coefficient of x³ in (x + 3)⁵", "90"),
+    ("limit as x → 2 of (x² − 4)/(x − 2)", "4"),
+    ("lim x→∞ (3x² + 1)/(x² − 5)", "3"),
+    ("lim x→0 sin(x)/x", "1"),
+    ("lim x→0 (√(x + 4) − 2)/x", "1/4"),
+    ("lim x→3 (x² + 1)", "10"),
+    ("solve 2cos²(x) − 1 = 0 on [0, 2π)", "x = π/4 or x = 3π/4 or x = 5π/4 or x = 7π/4"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("precalc \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("precalc \(problem) has steps", got?.steps.isEmpty == false)
+}
+check("induction 1 + 2 + ... + n", (try? MathSolver.solve("prove by induction that 1 + 2 + ... + n = n(n + 1)/2"))?.answerText.hasPrefix("Proved") == true)
+check("induction wrong formula", (try? MathSolver.solve("prove by induction that 1 + 2 + ... + n = n²"))?.answerText.hasPrefix("False") == true)
+
 // MARK: Result
 
 print("\(passed) passed, \(failed) failed")
