@@ -2,7 +2,7 @@
 
 ## How it was tested
 
-- **396 problems** in `ci/Stress/cases.txt`, in eight tiers from easy to hard. Tier 6 covers the new topics, tier 7 covers harder problems in the same topics, and tier 8 covers the problem types from a class quiz and an Algebra II worksheet.
+- **574 problems** in `ci/Stress/cases.txt`, in nine tiers from easy to hard. Tier 6 covers the new topics, tier 7 covers harder problems in the same topics, tier 8 covers the problem types from a class quiz and an Algebra II worksheet, and tier 9 covers ten topic groups from pre-algebra to word problems.
 - Every answer is checked against **SymPy**.
 - Each failure is logged with the input, the expected answer, SmartCalc's answer and one of these types, from most to least severe:
 
@@ -17,6 +17,11 @@
   - "No solution" and "All real numbers" exactly when SymPy agrees
   - complex answers written as a + bi
   - factored, divided, expanded or condensed forms when the problem asks for them
+- Tier 9 added these checks:
+  - `list`: a set of values, in any order
+  - `ode`: the answer y satisfies dy/dx = f(x, y) at random points, and either has a constant C or meets the starting value
+  - `dioph`: x and y in terms of k satisfy the equation, and the step in k gives every integer solution
+  - forms `interval` (interval notation), `rationalized` (no root left underneath) and `antiderivative` (compares derivatives, so any + C is fine)
 - It runs on every push in the `stress` job of `.github/workflows/logic.yml`. Results are in the `stress-report` artifact (`report.md`, `results.json`).
 - **Before** is the unchanged solver's saved answers (`baseline.json`), graded again with the final checker so the comparison is fair.
 
@@ -47,12 +52,23 @@
 | 8. nth roots and rounding to the nearest hundredth | 14 | 71% | **100%** |
 | 8. Operations on functions: f ± g, fg, f/g, f∘g, 3f(x) − 4g(x) | 13 | 85% | **100%** |
 | 8. Inverses and inverse checks | 8 | 63% | **100%** |
-| **Total** | **396** | **61% (240)** | **100% (396)** |
+| 9. Pre-algebra | 19 | 37% | **100%** |
+| 9. More algebra | 21 | 43% | **100%** |
+| 9. Functions and graphing | 15 | 0% | **100%** |
+| 9. Trigonometry | 23 | 0% | **100%** |
+| 9. Precalculus | 17 | 0% | **100%** |
+| 9. Calculus | 27 | 7% | **100%** |
+| 9. Linear algebra | 12 | 8% | **100%** |
+| 9. Discrete math and number theory | 19 | 5% | **100%** |
+| 9. Probability and statistics | 14 | 0% | **100%** |
+| 9. Word problems | 11 | 0% | **100%** |
+| **Total** | **574** | **45% (260)** | **100% (574)** |
 
-- After the changes there are no crashes or timeouts, and all 396 answers come with worked steps.
-- The 686 logic tests pass. That includes all 626 from the earlier rounds, so nothing regressed.
+- After the changes there are no crashes or timeouts, and all 574 answers come with worked steps.
+- The 999 logic tests pass. That includes all 707 from before tier 9, so nothing regressed.
 - Tier 7 was added after the first round. Its "before" column is the solver as it was then (`3e35c79`), which passed 18 of 68.
 - Tier 8 was added after tier 7. Its "before" column is the solver at `838229a`, which passed 35 of 55.
+- Tier 9 was added after tier 8. Its "before" column is the solver at `cb80ffd`, which passed 20 of 178. Each group was added, tested and run against the full suite before the next one started.
 
 ## What was fixed, most severe first
 
@@ -116,7 +132,26 @@ These used to fail or weren't supported. Each one shows its working.
 | Formulas | "r = ∛(V/π), find r when V = 500" puts the number in | r ≈ 5.42 |
 | Combining functions | k·f(x) ± m·g(x) is multiplied out. "Inverses of each other?" and "show (f∘g)(x) = x" check both compositions. | with f = 2x + 3 and g = 3x − 4, 3f(x) − 4g(x) = −6x + 25 |
 
+### Topic groups (tier 9)
+Cases are stress problems checked by SymPy. Logic tests are the new checks in `ci/LogicTests/main.swift` (an answer check and a has-steps check for most problems). Every answer has worked steps.
+
+| Group | Cases | Logic tests | What it does now | Example |
+|---|---|---|---|---|
+| Pre-algebra | 19 | 26 | Percents (of, what percent, increase, reverse), ratios, scientific notation, GCF, LCM, prime factors, mixed numbers, unit conversions | prime factorization of 360 = 2³ × 3² × 5 |
+| More algebra | 21 | 20 | Piecewise functions, factor and remainder theorems, possible rational roots, Descartes' rule of signs, vertex form, rationalizing, direct and inverse variation | rationalize 3/(2 − √3) = 6 + 3√3 |
+| Functions and graphing | 15 | 15 | Transformations, asymptotes and holes, end behavior, even/odd, one-to-one. "graph y = …" draws the curve on the answer card with roots and intercepts marked | holes of (x² − 4)/(x − 2): (2, 4) |
+| Trigonometry | 23 | 38 | Exact values in degrees and radians, sec/csc/cot, inverse trig, identities, equations on an interval and in general, laws of sines and cosines, polar points, De Moivre | in triangle ABC, a = 5, b = 7, C = 60°: c = √39 |
+| Precalculus | 17 | 34 | Vectors (dot, cross, size, angle, unit), eliminating the parameter, binomial theorem and single terms, proof by induction (or "False" with a counterexample), limits (substitution, cancelling, conjugates, ∞, sin(x)/x) | lim x→0 (√(x + 4) − 2)/x = 1/4 |
+| Calculus | 27 | 33 | Product, quotient and chain rules; implicit dy/dx; integrals by table, substitution, parts and partial fractions; definite integrals; area between curves; optimization; related rates; Maclaurin and Taylor series; first-order differential equations with or without a starting value | ∫ (3x + 5)/(x² + 3x + 2) dx = 2ln\|x + 1\| + ln\|x + 2\| + C |
+| Linear algebra | 12 | 26 | Gaussian elimination on the augmented matrix, Cramer's rule (falls back to row reduction when D = 0), span, independence (with the dependency), spanning Rⁿ, bases for the column, row and null space | null space of [[1, 2], [2, 4]]: basis {(−2, 1)} |
+| Discrete math | 19 | 46 | a mod m, powers mod m by repeated squaring, inverses by Euclid, linear congruences and the Chinese remainder theorem, Diophantine equations, P(n, r), C(n, r), letter arrangements, committees, recurrence closed forms, truth tables, Boolean simplification | x ≡ 2 (mod 3), x ≡ 3 (mod 5): x ≡ 8 (mod 15) |
+| Statistics | 14 | 30 | Mean, median, mode, range, variance and standard deviation (population and sample), least-squares line with r, binomial and normal probabilities, z-scores, drawing with or without replacement, addition, multiplication and conditional rules | sample standard deviation of 1, 2, 3, 4, 5 = √10/2 |
+| Word problems | 11 | 24 | Mixture, work, two travellers, d = rt, simple, compound and continuous interest, ages, consecutive integers, number sentences, rectangle perimeter. Each is written as an equation, then solved with the usual steps | 20% and 50% solutions to make 30%: x = 20 liters |
+
+Smaller display changes: a function after a letter gets a space (x sin(x), not xsin(x)), and ln|x + 1| has no extra brackets.
+
 ### Checker fixes (not counted as solver changes)
+- Tier 9: the list check compares Python integers correctly, antiderivatives with ln|u| are compared as ln(u) (SymPy can't differentiate |u| for complex u), and "$300" is read as 300.
 - The checker now reads "2log(x)" as base 10.
 - It skips points like (±√5, 0) instead of erroring.
 - It reads the radius from the answer only.
@@ -126,7 +161,7 @@ These used to fail or weren't supported. Each one shows its working.
 
 ## What still fails
 
-None of the 396 test problems fail. These are known limits beyond the suite:
+None of the 574 test problems fail. These are known limits beyond the suite:
 
 | Limit | Why |
 |---|---|
@@ -143,6 +178,14 @@ None of the 396 test problems fail. These are known limits beyond the suite:
 | Rounding works on a single value. An equation with "to the nearest hundredth" keeps its exact answer, with decimals in the notes. | Kept short on purpose. |
 | Smallest or largest root and x-intercepts need a polynomial in one letter. | Other equations go to the general solver, which doesn't sort roots. |
 | Domains with tan, 1/sin or 1/cos need a linear inside and no other restrictions in the same function. Ranges need calculus beyond x² over x² (e.g. x³/(x² + 1), x·eˣ). | The solver says it can't do these instead of guessing. |
+| Integration by parts handles a polynomial times eᵃˣ⁺ᵇ, sin or cos. Partial-fraction integrals need distinct rational roots. No trig substitution. | These cover the textbook cases; others say "can't do yet" instead of guessing. |
+| Differential equations: dy/dx = f(x), y′ = p(x)y, and y′ + py = polynomial with p a constant. | Other first-order and second-order equations need methods the solver doesn't have. |
+| Cramer's rule goes up to 3 letters and Gaussian elimination up to 4. Vectors must be numbers. | Bigger systems don't fit the watch screen. |
+| Recurrence closed forms need order 1 or 2 with fraction roots. Fibonacci-style rules (irrational roots) aren't written in closed form. | Those need surds in powers. |
+| Boolean simplification goes up to 4 letters. Powers mod m need m ≤ 3·10⁹. | Bigger cases need more than a brute-force search, or overflow 64-bit math. |
+| Normal-distribution answers are 4-place decimals. | There is no exact form. |
+| Word problems follow the patterns listed above. Age problems give the child's age. Rectangles need the perimeter, not the area. Other wordings get "I don't know" instead of a guess. | Free-form word problems need a language model, which the watch doesn't have. |
+| The graph on the answer card was checked in tests, not on a watch. | It needs a build on a device. |
 
 ## Rerunning
 
