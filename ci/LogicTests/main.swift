@@ -781,6 +781,39 @@ check("⁶√(8912²) to the nearest hundredth", rootNotes("⁶√(8912²)").con
 check("x⁴ is read as a power", (try? MathParser.parse("x⁴"))?.row.plainText == "x⁴",
       "got \(String(describing: (try? MathParser.parse("x⁴"))?.row.plainText))")
 
+// Adding and subtracting like radicals (Algebra 2, Unit 10 Lesson 1 worksheet), then a few more.
+for (problem, expected) in [
+    ("⁶√7 + ⁶√7", "2⁶√7"),
+    ("−3⁵√2 + 10⁵√2", "7⁵√2"),
+    ("∛6 + ∛48", "3∛6"),
+    ("2⁴√176 − 5⁴√11", "−∜11"),
+    ("∛14 − ∛112", "−∛14"),
+    ("∛270 + 2∛10", "5∛10"),
+    ("⁴√2 − ⁴√162", "−2∜2"),
+    ("3⁵√2 − ⁵√64", "⁵√2"),
+    ("simplify ∛6 + ∛48", "3∛6"),
+    ("cube root of 6 plus cube root of 48", "3∛6"),
+    ("√8 + √18 − √2", "4√2"),
+    ("√8 − 2√2", "0"),
+    ("√8 + √3", "2√2 + √3"),
+    ("∜9 + √3", "2√3"),
+    ("5 + √12 − 2", "3 + 2√3"),
+] {
+    let got = try? MathSolver.solve(problem)
+    check("like radicals \(problem)", got?.answerText == expected, "got \(String(describing: got?.answerText))")
+    check("like radicals \(problem) has steps", got?.steps.isEmpty == false)
+}
+check("2⁴√176 reads as 2 times ∜176", (try? MathParser.parse("2⁴√176"))?.row.plainText == "2∜176",
+      "got \(String(describing: (try? MathParser.parse("2⁴√176"))?.row.plainText))")
+check("5²√2 still reads as 5² times √2", (try? MathParser.parse("5²√2"))?.row.plainText == "5²√2",
+      "got \(String(describing: (try? MathParser.parse("5²√2"))?.row.plainText))")
+check("√2 + √3 doesn't combine, so it's worked out", (try? MathSolver.solve("√2 + √3"))?.answerText.hasPrefix("3.14") == true,
+      "got \(String(describing: (try? MathSolver.solve("√2 + √3"))?.answerText))")
+let likeRootSteps = (try? MathSolver.solve("∛6 + ∛48"))?.steps.map(\.explanation) ?? []
+check("∛6 + ∛48 steps", likeRootSteps == ["Simplify each root: ∛48 = ∛(8 × 6) = 2∛6",
+                                         "Add the numbers in front of the like roots ∛6: 1 + 2 = 3"], "steps \(likeRootSteps)")
+check("3∛6 to the nearest hundredth", rootNotes("∛6 + ∛48").contains("Nearest hundredth: 5.45"), "notes: \(rootNotes("∛6 + ∛48"))")
+
 let functionCases: [(String, String)] = [
     ("{(7, 7), (4, 9), (3, −7)}", "{(7, 7), (9, 4), (−7, 3)}"),
     ("{(4, 3), (−4, −4), (−3, −5), (5, 2)}", "{(3, 4), (−4, −4), (−5, −3), (2, 5)}"),
@@ -817,6 +850,7 @@ for (problem, expected) in functionCases {
 }
 
 for (keys, expected) in [("R3>168>=", "2∛21"), ("R8>x^16>y^24>>=", "x²y³"), ("±√49x^4>>=", "±7x²"),
+                         ("R3>6>+R3>48>=", "3∛6"), ("2R4>176>-5R4>11>=", "−∜11"),
                          ("-√81a^16>b^20>c^12>>=", "−9a⁸b¹⁰c⁶"),
                          ("(7,7),(4,9),(3,-7)=", "{(7, 7), (9, 4), (−7, 3)}"),
                          ("Qx)~3x+1V=", "f⁻¹(x) = (x − 1)/3"),

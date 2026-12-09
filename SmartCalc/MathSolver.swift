@@ -236,6 +236,7 @@ enum MathSolver {
         // 7^(1/2) = √7, 343^(−4/3) = 1/2401, (9n⁴)^(1/2) = 3n².
         if let powers = fractionPowers(expression) { return powers }
         if let radical = try simplifiedRadical(expression) { return withExponentNote(radical, expression) }
+        if let likeRoots = radicalSum(expression) { return likeRoots }
         let names = expression.variables
         do {
             if names.count > 1 || (names.count == 1 && mentionsPi(expression)) {
@@ -5806,6 +5807,156 @@ extension MathSolver {
         }
         return MathSolution(problem: e.row, steps: steps.steps, answer: answer.row, answerText: answer.row.plainText,
                             notes: notes, value: value, number: value.map { Num.approx($0) })
+    }
+
+    /// Like roots added and subtracted: ∛6 + ∛48 = ∛6 + 2∛6 = 3∛6, 2∜176 − 5∜11 = 4∜11 − 5∜11 = −∜11.
+    /// Whole numbers in front and inside only. Nil when nothing simplifies or combines, like √2 + √3, so the calculator does it.
+    fileprivate static func radicalSum(_ e: MathExpr) -> MathSolution? {
+        // A term is the number in front, the index and the whole number inside; a plain number has inside 1.
+        typealias Term = (front: Int, index: Int, inside: Int)
+        var leaves: [(sign: Int, node: MathExpr)] = []
+        func flatten(_ node: MathExpr, _ sign: Int) {
+            switch stripped(node) {
+            case .add(let a, let b): flatten(a, sign); flatten(b, sign)
+            case .subtract(let a, let b): flatten(a, sign); flatten(b, -sign)
+            case .negate(let a): flatten(a, -sign)
+            default: leaves.append((sign, stripped(node)))
+            }
+        }
+        func whole(_ node: MathExpr) -> Int? {
+            switch stripped(node) {
+            case .number(let k): return k.integer.flatMap { abs($0) <= radicalLimit ? $0 : nil }
+            case .negate(let inner): return whole(inner).map { -$0 }
+            default: return nil
+            }
+        }
+        flatten(e, 1)
+        guard leaves.count >= 2 else { return nil }
+        var terms: [Term] = []
+        for leaf in leaves {
+            if let k = whole(leaf.node) {
+                terms.append((leaf.sign * k, 1, 1))
+                continue
+            }
+            var front = leaf.sign
+            var rootNode = leaf.node
+            if case .multiply(let a, let b, _) = leaf.node, let k = whole(a) {
+                front *= k
+                rootNode = stripped(b)
+            }
+            guard let split = splitRoot(rootNode), var inside = whole(split.inside), inside != 0 else { return nil }
+            if inside < 0 {
+                guard split.index % 2 == 1 else { return nil }
+                inside = -inside
+                front = -front
+            }
+            terms.append((front, split.index, inside))
+        }
+        guard terms.contains(where: { $0.inside != 1 }) else { return nil }
+
+        func termExpr(_ front: Int, _ index: Int, _ inside: Int) -> MathExpr {
+            if inside == 1 { return .number(.integer(front)) }
+            let root = rootExpression(.number(.integer(inside)), index: index)
+            return front == 1 ? root : .multiply(.number(.integer(front)), root, implicit: true)
+        }
+        func sum(_ list: [Term]) -> MathExpr {
+            var result: MathExpr? = nil
+            for t in list where t.front != 0 {
+                let piece = termExpr(abs(t.front), t.index, t.inside)
+                if let so = result {
+                    result = t.front < 0 ? .subtract(so, piece) : .add(so, piece)
+                } else {
+                    result = t.front < 0 ? .negate(piece) : piece
+                }
+            }
+            return result ?? .number(.zero)
+        }
+
+        // Simplify each root: ∛48 = ∛(8 × 6) = 2∛6, ∜9 = √3.
+        var simple: [Term] = []
+        var pieces: [String] = []
+        var changed = false
+        for t in terms {
+            guard t.inside != 1 else { simple.append(t); continue }
+            var out = 1, left = 1, g = t.index
+            let factors = primeFactors(t.inside)
+            for (p, count) in factors {
+                guard let o = integerPower(p, count / t.index), let l = integerPower(p, count % t.index),
+                      let newOut = Rational.checkedMultiply(out, o), let newLeft = Rational.checkedMultiply(left, l) else { return nil }
+                out = newOut
+                left = newLeft
+                if count % t.index > 0 { g = Rational.gcd(g, count % t.index) }
+            }
+            var inside = 1
+            for (p, count) in factors where count % t.index > 0 {
+                guard let part = integerPower(p, (count % t.index) / g), let next = Rational.checkedMultiply(inside, part) else { return nil }
+                inside = next
+            }
+            guard let front = Rational.checkedMultiply(t.front, out) else { return nil }
+            let s: Term = left == 1 ? (front, 1, 1) : (front, t.index / g, inside)
+            simple.append(s)
+            guard s.index != t.index || s.inside != t.inside else { continue }
+            changed = true
+            var piece = rootExpression(.number(.integer(t.inside)), index: t.index).row.plainText + " = "
+            if out > 1 && left > 1 { piece += rootSign(t.index) + "(\(t.inside / left) × \(left)) = " }
+            piece += termExpr(out, s.index, s.inside).row.plainText
+            if abs(t.front) != 1 {
+                piece += ", so " + termExpr(abs(t.front), t.index, t.inside).row.plainText + " = "
+                    + termExpr(abs(s.front), s.index, s.inside).row.plainText
+            }
+            if !pieces.contains(piece) { pieces.append(piece) }
+        }
+
+        // Like roots have the same index and the same number inside; add the numbers in front of each.
+        var groups: [(key: Term, fronts: [Int])] = []
+        for t in simple {
+            if let i = groups.firstIndex(where: { $0.key.index == t.index && $0.key.inside == t.inside }) {
+                groups[i].fronts.append(t.front)
+            } else {
+                groups.append(((1, t.index, t.inside), [t.front]))
+            }
+        }
+        var answerTerms: [Term] = []
+        var adding: [String] = []
+        var combined = false
+        for group in groups {
+            var total = 0
+            for f in group.fronts {
+                guard let next = Rational.checkedAdd(total, f) else { return nil }
+                total = next
+            }
+            answerTerms.append((total, group.key.index, group.key.inside))
+            guard group.fronts.count > 1 else { continue }
+            if group.key.inside != 1 { combined = true }
+            var list = group.fronts[0] < 0 ? "−\(-group.fronts[0])" : "\(group.fronts[0])"
+            for f in group.fronts.dropFirst() { list += f < 0 ? " − \(-f)" : " + \(f)" }
+            let label = group.key.inside == 1 ? "the plain numbers"
+                : "the numbers in front of the like roots " + rootExpression(.number(.integer(group.key.inside)), index: group.key.index).row.plainText
+            adding.append("add \(label): \(list) = " + (total < 0 ? "−\(-total)" : "\(total)"))
+        }
+        let rootsLeft = answerTerms.filter { $0.inside != 1 && $0.front != 0 }
+        guard combined || (changed && !rootsLeft.isEmpty) else { return nil }
+
+        let answer = sum(answerTerms)
+        var steps = StepList()
+        if changed { steps.add("Simplify each root: " + pieces.joined(separator: "; "), sum(simple).row) }
+        if !adding.isEmpty {
+            let text = adding.joined(separator: "; ")
+            steps.add(text.prefix(1).uppercased() + String(text.dropFirst()), answer.row)
+        }
+        var notes: [String] = []
+        var value = 0.0
+        for t in answerTerms { value += Double(t.front) * pow(Double(t.inside), 1.0 / Double(t.index)) }
+        if !rootsLeft.isEmpty {
+            notes.append("≈ \(Num.approx(value).plainText)")
+            notes.append("Nearest hundredth: " + hundredthText(value))
+        }
+        if rootsLeft.count > 1 {
+            notes.append("Only like roots combine: the same index and the same number inside")
+        }
+        let number: Num = rootsLeft.isEmpty ? .integer(answerTerms.first { $0.inside == 1 }?.front ?? 0) : .approx(value)
+        return MathSolution(problem: e.row, steps: steps.steps, answer: answer.row, answerText: answer.row.plainText,
+                            notes: notes, value: value, number: number)
     }
 
     /// ±√49 = ±7: the same working with ± in front.

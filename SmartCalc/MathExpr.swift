@@ -414,10 +414,11 @@ enum MathParser {
                 run.append(digit)
                 j += 1
             }
-            // ³√8 is a cube root; x³√2 is x³ times √2.
+            // ³√8 is a cube root; x³√2 is x³ times √2, and so is 5²√2. But 2⁴√176 is 2 times ⁴√176, the way radicals are written.
             let before: Character? = i > 0 ? chars[i - 1] : nil
-            let attached = before.map { $0.isLetter || ($0.isASCII && $0.isNumber) || ")]⟧|".contains($0) } ?? false
-            if j < chars.count, chars[j] == "√", !attached, let n = Int(run), n >= 2 {
+            let n = Int(run) ?? 0
+            let attached = before.map { $0.isLetter || ($0.isASCII && $0.isNumber && n <= 3) || ")]⟧|".contains($0) } ?? false
+            if j < chars.count, chars[j] == "√", !attached, n >= 2 {
                 result += n == 2 ? "√" : "√_⟦\(n)⟧"
                 i = j + 1
                 continue

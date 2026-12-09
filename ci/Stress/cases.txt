@@ -651,3 +651,15 @@
 9 word problems ;; text ;; the sum of two consecutive integers is 41. find the integers ;; 20 and 21
 9 word problems ;; val ;; a number increased by 7 is 19. what is the number? ;; 12
 9 word problems ;; val ;; the length of a rectangle is 3 more than its width. the perimeter is 26. find the width ;; 5
+
+# Radicals: adding and subtracting like roots
+9 radicals ;; val ;; ⁶√7 + ⁶√7 ;; 2*root(7, 6)
+9 radicals ;; val ;; −3⁵√2 + 10⁵√2 ;; 7*root(2, 5)
+9 radicals ;; val ;; ∛6 + ∛48 ;; 3*cbrt(6)
+9 radicals ;; val ;; 2⁴√176 − 5⁴√11 ;; -root(11, 4)
+9 radicals ;; val ;; ∛14 − ∛112 ;; -cbrt(14)
+9 radicals ;; val ;; ∛270 + 2∛10 ;; 5*cbrt(10)
+9 radicals ;; val ;; ⁴√2 − ⁴√162 ;; -2*root(2, 4)
+9 radicals ;; val ;; 3⁵√2 − ⁵√64 ;; root(2, 5)
+9 radicals ;; val ;; √8 + √18 − √2 ;; 4*sqrt(2)
+9 radicals ;; val ;; √8 + √3 ;; 2*sqrt(2) + sqrt(3)
