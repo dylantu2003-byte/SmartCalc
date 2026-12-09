@@ -2,7 +2,7 @@
 
 ## How it was tested
 
-- **574 problems** in `ci/Stress/cases.txt`, in nine tiers from easy to hard. Tier 6 covers the new topics, tier 7 covers harder problems in the same topics, tier 8 covers the problem types from a class quiz and an Algebra II worksheet, and tier 9 covers ten topic groups from pre-algebra to word problems.
+- **584 problems** in `ci/Stress/cases.txt`, in nine tiers from easy to hard. Tier 6 covers the new topics, tier 7 covers harder problems in the same topics, tier 8 covers the problem types from a class quiz and an Algebra II worksheet, and tier 9 covers eleven topic groups from pre-algebra to word problems and like radicals.
 - Every answer is checked against **SymPy**.
 - Each failure is logged with the input, the expected answer, SmartCalc's answer and one of these types, from most to least severe:
 
@@ -62,10 +62,12 @@
 | 9. Discrete math and number theory | 19 | 5% | **100%** |
 | 9. Probability and statistics | 14 | 0% | **100%** |
 | 9. Word problems | 11 | 0% | **100%** |
-| **Total** | **574** | **45% (260)** | **100% (574)** |
+| 9. Adding and subtracting like radicals | 10 | 0% | **100%** |
+| **Total** | **584** | **45% (260)** | **100% (584)** |
 
-- After the changes there are no crashes or timeouts, and all 574 answers come with worked steps.
-- The 1,001 logic tests pass. That includes all 707 from before tier 9, so nothing regressed.
+- After the changes there are no crashes or timeouts, and all 584 answers come with worked steps.
+- The 1,038 logic tests pass. That includes all 707 from before tier 9, so nothing regressed.
+- The like-radicals group was added last. Its "before" is the solver at `6e5a6e5`, read from the code rather than run: it gave every one of these as a decimal and read 2⁴√176 as 2⁴ × √176.
 - Tier 7 was added after the first round. Its "before" column is the solver as it was then (`3e35c79`), which passed 18 of 68.
 - Tier 8 was added after tier 7. Its "before" column is the solver at `838229a`, which passed 35 of 55.
 - Tier 9 was added after tier 8. Its "before" column is the solver at `cb80ffd`, which passed 20 of 178. Each group was added, tested and run against the full suite before the next one started.
@@ -147,6 +149,7 @@ Cases are stress problems checked by SymPy. Logic tests are the new checks in `c
 | Discrete math | 19 | 46 | a mod m, powers mod m by repeated squaring, inverses by Euclid, linear congruences and the Chinese remainder theorem, Diophantine equations, P(n, r), C(n, r), letter arrangements, committees, recurrence closed forms, truth tables, Boolean simplification | x ≡ 2 (mod 3), x ≡ 3 (mod 5): x ≡ 8 (mod 15) |
 | Statistics | 14 | 30 | Mean, median, mode, range, variance and standard deviation (population and sample), least-squares line with r, binomial and normal probabilities, z-scores, drawing with or without replacement, addition, multiplication and conditional rules | sample standard deviation of 1, 2, 3, 4, 5 = √10/2 |
 | Word problems | 11 | 24 | Mixture, work, two travellers, d = rt, simple, compound and continuous interest, ages, consecutive integers, number sentences, rectangle perimeter. Each is written as an equation, then solved with the usual steps | 20% and 50% solutions to make 30%: x = 20 liters |
+| Like radicals | 10 | 37 | Adds and subtracts roots: simplifies each root, then adds the numbers in front of roots with the same index and the same number inside. A whole number before ⁴√ or a higher index is the number in front (2⁴√176 is 2 × ∜176) | ∛6 + ∛48 = ∛6 + 2∛6 = 3∛6 |
 
 Smaller display changes: a function after a letter gets a space (x sin(x), not xsin(x)), and ln|x + 1| has no extra brackets.
 
@@ -161,7 +164,7 @@ Smaller display changes: a function after a letter gets a space (x sin(x), not x
 
 ## What still fails
 
-None of the 574 test problems fail. These are known limits beyond the suite:
+None of the 584 test problems fail. These are known limits beyond the suite:
 
 | Limit | Why |
 |---|---|
