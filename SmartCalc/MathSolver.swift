@@ -5589,6 +5589,14 @@ extension MathSolver {
         return result
     }
 
+    /// [2: 4, 3: 1] → "2⁴ × 3". Primes with power 0 are left out.
+    private static func primePowersText(_ factors: [Int: Int]) -> String {
+        factors.keys.sorted().compactMap { p -> String? in
+            guard let count = factors[p], count > 0 else { return nil }
+            return count == 1 ? "\(p)" : "\(p)" + (superscriptText("\(count)") ?? "^\(count)")
+        }.joined(separator: " × ")
+    }
+
     private static func integerPower(_ base: Int, _ exponent: Int) -> Int? {
         guard let r = Rational(base).power(exponent), r.isInteger else { return nil }
         return r.numerator
@@ -5769,6 +5777,11 @@ extension MathSolver {
         if let signStep, let full = numbered(fullNumber, fullFactors) {
             steps.add(signStep, lead + rootRow(n, full.row))
         }
+        // ∛168: 168 = 2³ × 3 × 7 shows where the perfect cube comes from.
+        let primeText = primePowersText(parts.primes)
+        if !hasLetters && (takesOut || g > 1) && primeText != "\(fullNumber)" {
+            steps.add("Factor \(fullNumber) into primes: \(fullNumber) = \(primeText)", lead + rootRow(n, MathRow.text(primeText)))
+        }
         if g > 1 && m > 1, let reduced = numbered(reducedNumber, reducedFactors) {
             steps.add("Divide the index and every power by \(g): \(rootSign(n)) becomes \(rootSign(m))", lead + rootRow(m, reduced.row))
         }
@@ -5872,82 +5885,158 @@ extension MathSolver {
             return result ?? .number(.zero)
         }
 
-        // Simplify each root: ∛48 = ∛(8 × 6) = 2∛6, ∜9 = √3.
+        // Every step shows the whole problem as it stands, so each change is easy to follow.
+        var display: [(negative: Bool, row: MathRow)] = terms.map {
+            (negative: $0.front < 0, row: termExpr(abs($0.front), $0.index, $0.inside).row)
+        }
+        func shown() -> MathRow {
+            var row = MathRow()
+            for (i, item) in display.enumerated() {
+                let sign = i == 0 ? (item.negative ? "−" : "") : (item.negative ? " − " : " + ")
+                if !sign.isEmpty { row = row + MathRow.text(sign) }
+                row = row + item.row
+            }
+            return row
+        }
+        func rootText(_ index: Int, _ inside: Int) -> String {
+            rootExpression(.number(.integer(inside)), index: index).row.plainText
+        }
+        func signed(_ n: Int) -> String { n < 0 ? "−\(-n)" : "\(n)" }
+        func approx(_ d: Double) -> String { (d < 0 ? "−" : "") + String(format: "%.3f", abs(d)) }
+
+        // Simplify each root: factor into primes, group into perfect powers, split the root, take the perfect part out.
+        var steps = StepList()
         var simple: [Term] = []
-        var pieces: [String] = []
         var changed = false
-        for t in terms {
+        for (i, t) in terms.enumerated() {
             guard t.inside != 1 else { simple.append(t); continue }
-            var out = 1, left = 1, g = t.index
+            let k = t.index
             let factors = primeFactors(t.inside)
+            var perfectFactors: [Int: Int] = [:]
+            var leftFactors: [Int: Int] = [:]
+            var out = 1, left = 1, g = k
             for (p, count) in factors {
-                guard let o = integerPower(p, count / t.index), let l = integerPower(p, count % t.index),
+                guard let o = integerPower(p, count / k), let l = integerPower(p, count % k),
                       let newOut = Rational.checkedMultiply(out, o), let newLeft = Rational.checkedMultiply(left, l) else { return nil }
                 out = newOut
                 left = newLeft
-                if count % t.index > 0 { g = Rational.gcd(g, count % t.index) }
+                perfectFactors[p] = (count / k) * k
+                leftFactors[p] = count % k
+                if count % k > 0 { g = Rational.gcd(g, count % k) }
             }
             var inside = 1
-            for (p, count) in factors where count % t.index > 0 {
-                guard let part = integerPower(p, (count % t.index) / g), let next = Rational.checkedMultiply(inside, part) else { return nil }
+            for (p, count) in leftFactors where count > 0 {
+                guard let part = integerPower(p, count / g), let next = Rational.checkedMultiply(inside, part) else { return nil }
                 inside = next
             }
             guard let front = Rational.checkedMultiply(t.front, out) else { return nil }
-            let s: Term = left == 1 ? (front, 1, 1) : (front, t.index / g, inside)
+            let s: Term = left == 1 ? (front, 1, 1) : (front, k / g, inside)
             simple.append(s)
-            guard s.index != t.index || s.inside != t.inside else { continue }
-            changed = true
-            var piece = rootExpression(.number(.integer(t.inside)), index: t.index).row.plainText + " = "
-            if out > 1 && left > 1 { piece += rootSign(t.index) + "(\(t.inside / left) × \(left)) = " }
-            piece += termExpr(out, s.index, s.inside).row.plainText
-            if abs(t.front) != 1 {
-                piece += ", so " + termExpr(abs(t.front), t.index, t.inside).row.plainText + " = "
-                    + termExpr(abs(s.front), s.index, s.inside).row.plainText
+            guard s.index != k || s.inside != t.inside else { continue }
+            if !changed {
+                steps.add("Only like roots, with the same index and the same number inside, can be added or subtracted. "
+                          + "Simplify each root first to see which ones are alike", shown())
             }
-            if !pieces.contains(piece) { pieces.append(piece) }
+            changed = true
+            let lead = abs(t.front) == 1 ? MathRow() : MathRow.text("\(abs(t.front))")
+            let sign = rootSign(k)
+            let primeText = primePowersText(factors)
+            if primeText != "\(t.inside)" {
+                display[i].row = lead + rootRow(k, MathRow.text(primeText))
+                steps.add("Factor \(t.inside) into primes: \(t.inside) = \(primeText)", shown())
+            }
+            if out > 1 {
+                let perfect = t.inside / left
+                display[i].row = lead + rootRow(k, MathRow.text(left > 1 ? "\(perfect) × \(left)" : "\(perfect)"))
+                steps.add("A \(rootWord(k)) takes out factors in groups of \(k): \(primePowersText(perfectFactors)) = \(perfect) "
+                          + "is a perfect \(powerWord(k))" + (left > 1 ? ", and \(left) is left inside" : ""), shown())
+                if left > 1 {
+                    display[i].row = lead + rootRow(k, MathRow.text("\(perfect)")) + MathRow.text(" × ") + rootRow(k, MathRow.text("\(left)"))
+                    steps.add("Split the root in two: \(sign)(\(perfect) × \(left)) = \(sign)\(perfect) × \(sign)\(left)", shown())
+                }
+                let pulled = termExpr(out, k, left).row
+                display[i].row = abs(t.front) == 1 ? pulled : MathRow.text("\(abs(t.front)) × ") + pulled
+                steps.add("\(sign)\(perfect) = \(out), because \(out)" + (superscriptText("\(k)") ?? "^\(k)") + " = \(perfect)", shown())
+                if abs(t.front) != 1 {
+                    display[i].row = termExpr(abs(front), k, left).row
+                    steps.add("Multiply the numbers in front: \(abs(t.front)) × \(out) = \(abs(front))", shown())
+                }
+            }
+            if left > 1 && g > 1 {
+                display[i].row = termExpr(abs(front), s.index, s.inside).row
+                steps.add("Divide the index \(k) and every power inside by \(g): \(sign)(\(primePowersText(leftFactors))) = "
+                          + rootText(s.index, s.inside), shown())
+            }
         }
 
         // Like roots have the same index and the same number inside; add the numbers in front of each.
-        var groups: [(key: Term, fronts: [Int])] = []
-        for t in simple {
-            if let i = groups.firstIndex(where: { $0.key.index == t.index && $0.key.inside == t.inside }) {
-                groups[i].fronts.append(t.front)
+        var groups: [(key: Term, members: [Int])] = []
+        for (i, t) in simple.enumerated() {
+            if let j = groups.firstIndex(where: { $0.key.index == t.index && $0.key.inside == t.inside }) {
+                groups[j].members.append(i)
             } else {
-                groups.append(((1, t.index, t.inside), [t.front]))
+                groups.append(((1, t.index, t.inside), [i]))
             }
         }
         var answerTerms: [Term] = []
         var adding: [String] = []
+        var ones: [String] = []
         var combined = false
         for group in groups {
             var total = 0
-            for f in group.fronts {
-                guard let next = Rational.checkedAdd(total, f) else { return nil }
+            for m in group.members {
+                guard let next = Rational.checkedAdd(total, simple[m].front) else { return nil }
                 total = next
             }
             answerTerms.append((total, group.key.index, group.key.inside))
-            guard group.fronts.count > 1 else { continue }
-            if group.key.inside != 1 { combined = true }
-            var list = group.fronts[0] < 0 ? "−\(-group.fronts[0])" : "\(group.fronts[0])"
-            for f in group.fronts.dropFirst() { list += f < 0 ? " − \(-f)" : " + \(f)" }
-            let label = group.key.inside == 1 ? "the plain numbers"
-                : "the numbers in front of the like roots " + rootExpression(.number(.integer(group.key.inside)), index: group.key.index).row.plainText
-            adding.append("add \(label): \(list) = " + (total < 0 ? "−\(-total)" : "\(total)"))
+            guard group.members.count > 1 else { continue }
+            var list = signed(simple[group.members[0]].front)
+            for m in group.members.dropFirst() { list += simple[m].front < 0 ? " − \(-simple[m].front)" : " + \(simple[m].front)" }
+            guard group.key.inside != 1 else {
+                adding.append("Add the plain numbers: \(list) = \(signed(total))")
+                continue
+            }
+            combined = true
+            let root = rootText(group.key.index, group.key.inside)
+            for m in group.members where abs(simple[m].front) == 1 {
+                display[m].row = MathRow.text("1") + termExpr(1, group.key.index, group.key.inside).row
+                if !ones.contains("\(root) = 1\(root)") { ones.append("\(root) = 1\(root)") }
+            }
+            adding.append("The \(root) terms are like roots. Add the numbers in front and keep \(root), the way x + 2x = 3x: "
+                          + "\(list) = \(signed(total))" + (total == 0 ? ", so they cancel out" : ""))
         }
         let rootsLeft = answerTerms.filter { $0.inside != 1 && $0.front != 0 }
         guard combined || (changed && !rootsLeft.isEmpty) else { return nil }
 
         let answer = sum(answerTerms)
-        var steps = StepList()
-        if changed { steps.add("Simplify each root: " + pieces.joined(separator: "; "), sum(simple).row) }
+        if !ones.isEmpty {
+            steps.add("A root with no number in front has a 1 there: " + ones.joined(separator: ", "), shown())
+        }
         if !adding.isEmpty {
-            let text = adding.joined(separator: "; ")
-            steps.add(text.prefix(1).uppercased() + String(text.dropFirst()), answer.row)
+            display = answerTerms.filter { $0.front != 0 }.map { (t: Term) -> (negative: Bool, row: MathRow) in
+                let row = abs(t.front) == 1 && t.inside != 1 ? MathRow.text("1") + termExpr(1, t.index, t.inside).row
+                    : termExpr(abs(t.front), t.index, t.inside).row
+                return (negative: t.front < 0, row: row)
+            }
+            steps.add(adding.joined(separator: ". "), display.isEmpty ? answer.row : shown())
+            let unit = answerTerms.filter { abs($0.front) == 1 && $0.inside != 1 }.map { rootText($0.index, $0.inside) }
+            if !unit.isEmpty {
+                steps.add("A 1 in front of a root isn't written: " + unit.map { "1\($0) = \($0)" }.joined(separator: ", "), answer.row)
+            }
+        }
+        if rootsLeft.count > 1 {
+            let names = rootsLeft.map { rootText($0.index, $0.inside) }
+            steps.add(names.dropLast().joined(separator: ", ") + " and " + names.last!
+                      + " aren't like roots (the index or the number inside is different), so they stay as they are", answer.row)
         }
         var notes: [String] = []
         var value = 0.0
         for t in answerTerms { value += Double(t.front) * pow(Double(t.inside), 1.0 / Double(t.index)) }
         if !rootsLeft.isEmpty {
+            var before = 0.0
+            for t in terms { before += Double(t.front) * pow(Double(t.inside), 1.0 / Double(t.index)) }
+            steps.add("Check with decimals: \(e.row.plainText) ≈ \(approx(before)) and \(answer.row.plainText) ≈ \(approx(value)), so they match ✓",
+                      answer.row + MathRow.text(" ≈ \(approx(value))"))
             notes.append("≈ \(Num.approx(value).plainText)")
             notes.append("Nearest hundredth: " + hundredthText(value))
         }

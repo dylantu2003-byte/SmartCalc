@@ -810,8 +810,27 @@ check("5²√2 still reads as 5² times √2", (try? MathParser.parse("5²√2")
 check("√2 + √3 doesn't combine, so it's worked out", (try? MathSolver.solve("√2 + √3"))?.answerText.hasPrefix("3.14") == true,
       "got \(String(describing: (try? MathSolver.solve("√2 + √3"))?.answerText))")
 let likeRootSteps = (try? MathSolver.solve("∛6 + ∛48"))?.steps.map(\.explanation) ?? []
-check("∛6 + ∛48 steps", likeRootSteps == ["Simplify each root: ∛48 = ∛(8 × 6) = 2∛6",
-                                         "Add the numbers in front of the like roots ∛6: 1 + 2 = 3"], "steps \(likeRootSteps)")
+check("∛6 + ∛48 steps", likeRootSteps == [
+    "Only like roots, with the same index and the same number inside, can be added or subtracted. Simplify each root first to see which ones are alike",
+    "Factor 48 into primes: 48 = 2⁴ × 3",
+    "A cube root takes out factors in groups of 3: 2³ = 8 is a perfect cube, and 6 is left inside",
+    "Split the root in two: ∛(8 × 6) = ∛8 × ∛6",
+    "∛8 = 2, because 2³ = 8",
+    "A root with no number in front has a 1 there: ∛6 = 1∛6",
+    "The ∛6 terms are like roots. Add the numbers in front and keep ∛6, the way x + 2x = 3x: 1 + 2 = 3",
+    "Check with decimals: ∛6 + ∛48 ≈ 5.451 and 3∛6 ≈ 5.451, so they match ✓",
+], "steps \(likeRootSteps)")
+let fourthRootSteps = (try? MathSolver.solve("2⁴√176 − 5⁴√11"))?.steps.map(\.explanation) ?? []
+check("2⁴√176 − 5⁴√11 multiplies the numbers in front", fourthRootSteps.contains("Multiply the numbers in front: 2 × 2 = 4"),
+      "steps \(fourthRootSteps)")
+check("∛168 starts from its prime factors", (try? MathSolver.solve("∛168"))?.steps.first?.explanation == "Factor 168 into primes: 168 = 2³ × 3 × 7",
+      "steps \(String(describing: (try? MathSolver.solve("∛168"))?.steps.map(\.explanation)))")
+for problem in ["⁶√7 + ⁶√7", "−3⁵√2 + 10⁵√2", "2⁴√176 − 5⁴√11", "⁴√2 − ⁴√162", "3⁵√2 − ⁵√64", "√8 − 2√2", "√8 + √3", "∜9 + √3", "5 + √12 − 2"] {
+    if let worked = try? MathSolver.solve(problem) {
+        print("== \(problem)")
+        for step in worked.steps { print("   \(step.explanation)   |   \(step.math.plainText)") }
+    }
+}
 check("3∛6 to the nearest hundredth", rootNotes("∛6 + ∛48").contains("Nearest hundredth: 5.45"), "notes: \(rootNotes("∛6 + ∛48"))")
 
 let functionCases: [(String, String)] = [
